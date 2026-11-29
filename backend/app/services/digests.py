@@ -212,7 +212,7 @@ Return JSON {"summary": "..."}."""
 
 
 def ai_summary(sections: list[dict]) -> tuple[str | None, str]:
-    from .explain import grounded                     # same number check as shortlist explanations
+    from .explain import numbers_ok                   # same number check as shortlist explanations
     brief = [{"section": s["title"], "items": [i["text"] for i in s["items"]], "more": s["more"], "needing_action": s["actions"]}
              for s in sections]
     data, source = llm.generate_json(SUMMARY_SYSTEM, json.dumps(brief, ensure_ascii=False), _Summary)
@@ -220,7 +220,7 @@ def ai_summary(sections: list[dict]) -> tuple[str | None, str]:
     if not text:
         return None, source
     facts = {"items": brief}
-    if not grounded(text, facts) and len(text) <= 600:
+    if not numbers_ok(text, facts) and len(text) <= 600:
         return None, "template (AI text failed the fact check)"
     return (text, "gemini") if len(text) <= 600 else (None, "template (AI text too long)")
 

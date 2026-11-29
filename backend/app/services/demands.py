@@ -233,3 +233,16 @@ def set_status(conn, demand_id: str, status: str) -> dict:
     conn.execute("UPDATE demands SET status=? WHERE demand_id=?", (status, demand_id))
     conn.commit()
     return get(conn, demand_id)
+
+
+def set_jd_text(conn, demand_id: str, text: str) -> dict:
+    text = (text or "").strip()
+    if not text:
+        raise BadRequest("The job description is empty")
+    if len(text) > 8000:
+        raise BadRequest("The job description is too long (max 8,000 characters)")
+    if not one(conn, "SELECT 1 FROM demands WHERE demand_id=?", (demand_id,)):
+        raise NotFound(f"Demand {demand_id} not found")
+    conn.execute("UPDATE demands SET jd_text=? WHERE demand_id=?", (text, demand_id))
+    conn.commit()
+    return get(conn, demand_id)

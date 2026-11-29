@@ -244,3 +244,20 @@ def test_semantic_endpoints(client):
     mh, _ = login(client, "manager")
     assert client.post("/api/admin/semantic/build", headers=mh).status_code == 200
     assert client.post("/api/admin/semantic/build", headers=h).status_code == 403
+
+
+def test_jd_quality_endpoints(client):
+    h, _ = login(client, "lead")
+    draft = {"role_title": "Senior Data Engineer", "mandatory_skills": [{"skill": "PySpark"}, {"skill": "Manual Testing"}]}
+    q = client.post("/api/demands/quality", headers=h, json=draft)
+    assert q.status_code == 200, q.text
+    assert q.json()["role_family"] == "DATA_ENG" and q.json()["issues"]
+    assert client.post("/api/demands/quality/ai-review", headers=h, json=draft).json()["available"] is False
+    jd = client.post("/api/demands/jd-draft", headers=h, json=draft).json()
+    assert jd["source"] == "template" and "PySpark" in jd["text"]
+    did = client.get("/api/demands", headers=h).json()["items"][0]["demand_id"]
+    assert "issues" in client.get(f"/api/demands/{did}/quality", headers=h).json()
+    saved = client.post(f"/api/demands/{did}/jd", headers=h, json={"jd_text": jd["text"]})
+    assert saved.status_code == 200 and saved.json()["jd_text"] == jd["text"]
+    eh, _ = login(client, "employee")
+    assert client.post("/api/demands/quality", headers=eh, json=draft).status_code == 403

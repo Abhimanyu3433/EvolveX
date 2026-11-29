@@ -385,7 +385,7 @@ def extract(text: str, asked: str | None, ctx, draft: dict | None = None) -> dic
                                                                 r"knowledge of|hands[- ]on|proficien|expertise|skilled in|strong in|"
                                                                 r"good (?:at|in)|who (?:know|knows)|using)\b", t) or len(t.split()) > 25 \
         or re.search(r"\b(engineers?|developers?|testers?|analysts?|consultants?|architects?|scientists?|people|resources)\s+"
-                     r"(?:with|having|knowing|in)\b", t)
+                     r"(?:with|having|knowing|in)\b", t) or re.search(NICE_MARKERS, t)
     if asked in ("mandatory", "nice") and len(t.split()) <= 25 and not re.search(NICE_MARKERS, t):
         items = split_skill_list(raw)
         key = "mandatory_skills" if asked == "mandatory" else "nice_skills"
@@ -398,8 +398,10 @@ def extract(text: str, asked: str | None, ctx, draft: dict | None = None) -> dic
         if hits:
             nice_from = cut.start() if cut else 10 ** 9
             lvl_text = {sid: _level_near(t, ctx.skills.get(sid)["name"].lower()) for sid, _ in hits}
-            mand = [{"skill": sid, "min_proficiency": lvl_text[sid]} for sid, pos in hits if pos < nice_from]
-            nice = [{"skill": sid} for sid, pos in hits if pos >= nice_from]
+            trailing = {sid for sid, _ in hits
+                        if _nice_after(t, [norm(ctx.skills.get(sid)["name"])] + [norm(x) for x in ctx.skills.synonyms.get(sid, [])])}
+            mand = [{"skill": sid, "min_proficiency": lvl_text[sid]} for sid, pos in hits if pos < nice_from and sid not in trailing]
+            nice = [{"skill": sid} for sid, pos in hits if pos >= nice_from or sid in trailing]
             if asked == "nice" and not cut:
                 nice, mand = nice + [{"skill": m["skill"]} for m in mand], []
             if mand:
@@ -418,6 +420,17 @@ def extract(text: str, asked: str | None, ctx, draft: dict | None = None) -> dic
             p["role_title"] = _title(m.group(1))
     p["intent"] = "provide" if any(k != "intent" for k in p) else "unknown"
     return p
+
+
+def _nice_after(t: str, keys: list[str]) -> bool:
+    """'Airflow is good to have', 'add Kafka as nice-to-have', 'Snowflake (optional)': the marker right after the skill,
+    in the same sentence (a list like 'PySpark, Kafka optional' only makes the last one optional)."""
+    for k in keys:
+        for m in re.finditer(rf"(?<![\w+#.]){re.escape(k)}(?![\w+#])", t):
+            after = re.split(r"\n|[.;](?:\s|$)|,", t[m.end(): m.end() + 40])[0]
+            if re.match(rf"\s*(?:\(\s*)?(?:is|are|as|would be|=|:|-)?\s*(?:an?\s+|also\s+)?{NICE_MARKERS}", after):
+                return True
+    return False
 
 
 def _level_near(t: str, name: str) -> int | None:

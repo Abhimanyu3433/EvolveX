@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Body, Depends, Query
 
 from ..deps import current_user, get_db, privileged
 from ..schemas import DemandIn, DemandStatusIn, MatchActionIn, ReleaseDecisionIn
 from ..services import demands as svc
-from ..services import explain, matching
+from ..services import explain, jd_quality, jd_writer, matching
 
 router = APIRouter(prefix="/api", tags=["demands & matching"])
 
@@ -25,6 +25,25 @@ def supply_check(body: DemandIn, user=Depends(privileged), conn=Depends(get_db))
     """Live check while a JD is being written: how many internal people fit, and which skill is the bottleneck."""
     p = svc.normalize_payload(conn, body.model_dump())
     return matching.supply_check(conn, svc.to_spec(conn, p)) | {"role_family": p["role_family"]}
+
+
+@router.post("/demands/quality")
+def jd_quality_check(body: dict = Body(...), supply: bool = False, user=Depends(privileged), conn=Depends(get_db)):
+    """JD quality for a (possibly half-filled) draft: usual skills for the role vs the ones entered, and other checks."""
+    return jd_quality.analyse(conn, body, with_supply=supply)
+
+
+@router.post("/demands/quality/ai-review")
+def jd_ai_review(body: dict = Body(...), user=Depends(privileged), conn=Depends(get_db)):
+    """Gemini's view of the skills for this exact title and seniority (catalogue skills only, fact-checked)."""
+    return jd_quality.ai_review(conn, body)
+
+
+@router.post("/demands/jd-draft")
+def jd_draft(body: dict = Body(...), user=Depends(privileged), conn=Depends(get_db)):
+    """Write a job description from the demand fields (Gemini, fact-checked, or a template)."""
+    r = jd_writer.draft(conn, body)
+    return {"text": r["text"], "source": r["source"]}
 
 
 @router.get("/demands/{demand_id}")
@@ -51,6 +70,17 @@ def get_matches(demand_id: str, user=Depends(privileged), conn=Depends(get_db)):
 def explanations(demand_id: str, top: int = Query(10, ge=1, le=25), user=Depends(privileged), conn=Depends(get_db)):
     """One or two sentences per top candidate on why they fit (Gemini, fact-checked, or a template)."""
     return explain.for_demand(conn, demand_id, top)
+
+
+@router.get("/demands/{demand_id}/quality")
+def demand_quality(demand_id: str, user=Depends(privileged), conn=Depends(get_db)):
+    return jd_quality.for_demand(conn, demand_id)
+
+
+@router.post("/demands/{demand_id}/jd")
+def save_jd(demand_id: str, body: dict = Body(...), user=Depends(privileged), conn=Depends(get_db)):
+    from ..services import demands as dsvc
+    return dsvc.set_jd_text(conn, demand_id, str(body.get("jd_text") or ""))
 
 
 @router.post("/demands/{demand_id}/matches/{emp_id}/action")

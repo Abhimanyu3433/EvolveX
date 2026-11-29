@@ -111,12 +111,16 @@ def _numbers(s: str) -> set[str]:
            {n.split(".")[0].lstrip("0") or "0" for n in re.findall(r"\d+\.\d+", s)}
 
 
-def grounded(text: str, f: dict) -> bool:
-    """Every number in the generated text must appear in the candidate's facts; length is capped."""
-    if not text or len(text) > MAX_CHARS:
-        return False
-    allowed = _numbers(json.dumps(f)) | {str(int(x)) for x in re.findall(r"\d+", json.dumps(f))}
+def numbers_ok(text: str, f) -> bool:
+    """Every number in the generated text appears somewhere in the facts (no invented years, counts, levels or dates)."""
+    blob = json.dumps(f, ensure_ascii=False, default=str)
+    allowed = _numbers(blob) | {str(int(x)) for x in re.findall(r"\d+", blob)}
     return _numbers(text) <= allowed
+
+
+def grounded(text: str, f: dict) -> bool:
+    """Short AI text: numbers must come from the facts, and the length is capped."""
+    return bool(text) and len(text) <= MAX_CHARS and numbers_ok(text, f)
 
 
 def _sig(f: dict) -> str:

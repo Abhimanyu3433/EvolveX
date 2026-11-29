@@ -204,6 +204,20 @@ manual testing just because QA demand is high).
   (same fact check), cached per digest.
 Without `GEMINI_API_KEY` everything works with the templates. Gemini calls have short timeouts and pause for 2 minutes after an outage.
 
+## JD quality check and JD writer — `services/jd_quality.py`, `services/jd_writer.py`
+On the demand form, in the demand assistant's side panel and on each demand page:
+- **Usual skills for the role**, from data: the role family's core/common skills, how often each skill was mandatory in past
+  demands for that role, and the chosen project's stack. Missing ones can be added in one click (mandatory or good-to-have).
+- **Checks** with a 0–100 score and one-click fixes: missing core skills · core skills only under good-to-have · unusual
+  mandatory skills for the role · too many mandatory skills (vs the role's usual count, with how many full matches each
+  costs) · alternatives both mandatory (Snowflake *and* Databricks) · levels too high for the grade · experience vs grade ·
+  start date too close for the supply · no good-to-have skills.
+- **Ask AI to review**: Gemini's view for the exact title and seniority — must-haves, questionable mandatory skills,
+  good-to-have ideas and short notes — restricted to real catalogue skills and fact-checked.
+- **JD writer**: drafts a clean JD from the fields (Gemini; rejected if it drops a mandatory skill or invents a number;
+  template otherwise). Editable; on a demand page it can be saved as the demand's JD.
+- Email intake replies include the role's usual skills and any serious JD issues.
+
 ## Semantic matching and talent search (Stage B) — `backend/app/services/semantic.py`
 Every delivery employee gets a text profile (role, skills with levels, recent project work, verified certificates), embedded
 once and refreshed nightly (only changed profiles are re-embedded).
@@ -274,6 +288,7 @@ page and emailed to linked addresses. Managers/HR can generate it any time.
 | GET/POST/DELETE | `/api/mail/aliases` (link a real email address to a profile) | self (manager/hr: anyone) |
 | POST / GET | `/api/demands/{id}/share` · `/api/demands/{id}/shares` · DELETE `/api/share/{token}` | lead, manager, hr |
 | GET | `/api/share/{token}` (shared shortlist) | public, by link |
+| POST | `/api/demands/quality` (draft) · `/api/demands/quality/ai-review` · `/api/demands/jd-draft` · GET `/api/demands/{id}/quality` · POST `/api/demands/{id}/jd` | lead, manager, hr |
 | GET | `/api/semantic/search?q=…` (plain-English talent search) · `/api/semantic/status` · POST `/api/admin/semantic/build` (manager/hr) | lead, manager, hr |
 | GET / POST | `/api/digests/me` · `/api/digests/me/{id}/read` · `/api/admin/digests/run` (manager/hr) | self |
 | GET / POST | `/api/certifications?status=pending` · `/api/certifications/{id}/review` (verify needs proof; reject needs a note) | hr |

@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from ... import config
 from ...db import connect, one, rows
 from ...migrations import ensure_schema
-from .. import demands, documents, explain, matching, sharing
+from .. import demands, documents, explain, jd_quality, matching, sharing
 from ..chat import graph, jd_file, service as chat
 from ..errors import BadRequest, Forbidden, NotFound, ServiceError
 from . import compose, message, transport
@@ -262,8 +262,22 @@ def handle(conn, raw: bytes) -> dict:
              if not p.startswith("**Internal supply") and not p.startswith("Here's the demand")]
     notes = [n[0].upper() + n[1:] for n in notes if n]
     supply = graph._supply_line(v["supply"]) if v.get("supply") else None
+    notes += _jd_notes(conn, v["payload"], suggest=True)
     out = reply(compose.need_more(user["first_name"], v, notes, supply, att_notes, started), session_id=sid, user_id=user["user_id"])
     return done("needs_details", reply_id=out.get("id"))
+
+
+def _jd_notes(conn, payload: dict, suggest: bool = False) -> list[str]:
+    """JD quality hints for email replies: serious issues, and (before creation) the role's usual skills."""
+    try:
+        q = jd_quality.analyse(conn, payload)
+    except Exception:
+        return []
+    out = [f"JD check: {i['message']}" for i in q["issues"] if i["severity"] in ("high", "medium") and i["code"] != "missing_core"][:2]
+    if suggest and q["suggested_mandatory"] and payload.get("mandatory_skills"):
+        out.insert(0, f"Usually required for a {q['role_family_name']} role: "
+                      f"{', '.join(e['name'] for e in q['suggested_mandatory'][:4])} — add them if they apply.")
+    return out
 
 
 def _defaults_used(v: dict) -> list[str]:
@@ -280,6 +294,11 @@ def _send_shortlist(conn, user, sid, demand_id, reply, done, extra):
         share = sharing.create(conn, user, demand_id, source="email")
     except ServiceError:
         pass                                            # no candidates → no link
+    try:
+        extra = list(extra) + [f"JD check: {i['message']}" for i in jd_quality.for_demand(conn, demand_id)["issues"]
+                               if i["severity"] in ("high", "medium")][:2]
+    except Exception:
+        pass
     top = [c for c in m["candidates"] if c.get("status") not in ("rejected", "release_rejected", "client_rejected")][:10]
     whys = explain.for_candidates(conn, demand_id, top)
     out = reply(compose.shortlist(user["first_name"], d, m, share, extra, whys=whys), session_id=sid, user_id=user["user_id"],

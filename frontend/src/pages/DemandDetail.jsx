@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Badge, Card, ErrorBox, Kpi, Loading, fmtDate, fmtMonths, useApi } from "../components/ui";
 import { daysLeft } from "./DemandsList";
 import ShareDialog from "../components/ShareDialog";
+import JDQuality from "../components/JDQuality";
 
 const FIT_TONE = { Strong: "green", Good: "blue", Trainable: "amber", Weak: "grey" };
 const STATUS_TONE = { suggested: "grey", shortlisted: "blue", nominated: "green", release_requested: "amber",
@@ -35,6 +36,23 @@ export default function DemandDetail() {
   const [err, setErr] = useState(null);
   const [allAlloc, setAllAlloc] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [jd, setJd] = useState(null);
+  const [jdBusy, setJdBusy] = useState(false);
+  const draftJd = async () => {
+    setJdBusy(true); setErr(null);
+    try {
+      const dem = d.data;
+      const r = await api("/api/demands/jd-draft", { method: "POST", body: {
+        ...dem, mandatory_skills: dem.skills.filter((s) => s.mandatory).map((s) => ({ skill: s.skill_id, min_proficiency: s.min_proficiency })),
+        nice_skills: dem.skills.filter((s) => !s.mandatory).map((s) => ({ skill: s.skill_id })) } });
+      setJd(r);
+    } catch (e) { setErr(e); } finally { setJdBusy(false); }
+  };
+  const saveJd = async () => {
+    setJdBusy(true); setErr(null);
+    try { await api(`/api/demands/${demandId}/jd`, { method: "POST", body: { jd_text: jd.text } }); setJd(null); d.reload(); }
+    catch (e) { setErr(e); } finally { setJdBusy(false); }
+  };
   const meta = useApi("/api/meta");
 
   const rerun = async () => {
@@ -103,6 +121,23 @@ export default function DemandDetail() {
                sub={Object.entries(m.data.status_counts).map(([k, v]) => `${v} ${label(k)}`).join(" · ")} />
         </div>
       )}
+
+      <JDQuality demandId={demandId} payload={null} title="JD quality">
+        <div className="form-row jd-actions">
+          <button className="btn btn-ghost btn-sm" disabled={jdBusy} onClick={draftJd}>{jdBusy && !jd ? "Writing…" : "Write a clean JD"}</button>
+          <span className="muted small">Drafts a job description from this demand's fields — review it, then save it as the demand's JD.</span>
+        </div>
+        {jd && (
+          <div className="jd-draft">
+            <div className="small">{jd.source === "gemini" ? <span className="ai-tag">Gemini</span> : <span className="muted">template{jd.source !== "template" ? ` (${jd.source.replace("template ", "")})` : ""}</span>}</div>
+            <textarea rows={14} value={jd.text} onChange={(e) => setJd({ ...jd, text: e.target.value })} />
+            <div className="form-row">
+              <button className="btn btn-primary btn-sm" disabled={jdBusy} onClick={saveJd}>Save as this demand's JD</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(jd.text)}>Copy</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setJd(null)}>Discard</button>
+            </div>
+          </div>)}
+      </JDQuality>
 
       <Card title={`Ranked candidates (${cands.length})`} actions={
         <div className="filters-inline">

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import JDQuality from "../components/JDQuality";
 import { api } from "../api";
 import { Badge, Card, ErrorBox, fmtDate, useApi } from "../components/ui";
 
@@ -229,6 +230,13 @@ export default function DemandAssistant() {
                 {s.top.map((t) => <div key={t.emp_id} className="small">{t.name} · <b>{t.score}</b> <span className="muted">{t.availability_label}</span></div>)}</>}
             </Card>
           )}
+          {d && view.phase !== "created" && view.payload?.mandatory_skills?.length > 0 && (
+            <JDQuality compact payload={{ ...view.payload, jd_text: undefined }} fixes={["add_mandatory", "add_nice", "move_to_nice", "make_mandatory"]}
+                       onApply={(fix) => {
+                         const n = fix.skills.map((x) => x.name).join(", ");
+                         send(fix.action === "move_to_nice" ? `make ${n} good-to-have`
+                           : fix.action === "add_nice" ? `Good to have: ${n}` : `Add ${n} as mandatory skills`);
+                       }} />)}
           {recent.data?.length > 1 && (
             <Card title="Recent chats">
               {recent.data.filter((r) => r.session_id !== view?.session_id).slice(0, 6).map((r) => (

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import JDQuality, { applyFixToForm } from "../components/JDQuality";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import SkillPicker from "../components/SkillPicker";
@@ -31,6 +32,8 @@ export default function DemandForm() {
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [jdBusy, setJdBusy] = useState(false);
+  const [jdSource, setJdSource] = useState(null);
 
   const [params] = useSearchParams();
   const chatId = params.get("chat");
@@ -88,6 +91,13 @@ export default function DemandForm() {
     setF((s) => ({ ...s, project_id: pid || "", ...(p ? {
       locations: p.delivery_locations.split(";"), work_mode: p.work_mode, shift: p.shift, ibu_id: p.ibu_id,
     } : {}) }));
+  };
+  const qualityPayload = useMemo(() => ({ ...payload, role_title: f.role_title, jd_text: undefined }), [payload, f.role_title]);
+  const applyFix = (fix, q) => setF((s) => applyFixToForm(s, fix, q));
+  const writeJd = async () => {
+    setJdBusy(true); setError(null);
+    try { const r = await api("/api/demands/jd-draft", { method: "POST", body: qualityPayload }); set("jd_text", r.text); setJdSource(r.source); }
+    catch (e) { setError(e); } finally { setJdBusy(false); }
   };
   const relax = (name) => setF((s) => ({
     ...s, mandatory: s.mandatory.filter((m) => m.skill.toLowerCase() !== name.toLowerCase()),
@@ -182,8 +192,11 @@ export default function DemandForm() {
               <label>Over-provisioning factor: <b>×{Number(f.overprovision_factor).toFixed(2)}</b> → shortlist/train {needed}
                 <input type="range" min="1" max="3" step="0.25" value={f.overprovision_factor} onChange={(e) => set("overprovision_factor", e.target.value)} />
                 <span className="small muted">Set by you; HR approves it when the training plan is created (Stage 5).</span></label>
-              <label className="span2">Job description (optional — generated from the fields if left empty)
-                <textarea rows="3" value={f.jd_text} onChange={(e) => set("jd_text", e.target.value)} /></label>
+              <label className="span2"><span className="jd-head">Job description (optional — generated from the fields if left empty)
+                <button type="button" className="btn btn-ghost btn-sm" disabled={jdBusy || !f.role_title || !payload.mandatory_skills.length} onClick={writeJd}
+                        title="Draft a clean JD from the fields above">{jdBusy ? "Writing…" : f.jd_text ? "Rewrite JD" : "Write JD"}</button>
+                {jdSource && <span className={jdSource === "gemini" ? "ai-tag" : "muted small"}>{jdSource === "gemini" ? "Gemini" : "template"}</span>}</span>
+                <textarea rows={f.jd_text ? 14 : 3} value={f.jd_text} onChange={(e) => { set("jd_text", e.target.value); setJdSource(null); }} /></label>
             </div>
           </Card>
           <ErrorBox error={error} />
@@ -194,6 +207,7 @@ export default function DemandForm() {
         </div>
 
         <aside className="supply">
+          <JDQuality payload={qualityPayload} onApply={applyFix} />
           <Card title={<>Internal supply {checking && <span className="muted small">checking…</span>}</>}>
             {!ready && <p className="muted small">Add a mandatory skill, an IBU/account, a location (or remote) and a date to see how many internal people fit.</p>}
             <ErrorBox error={supplyErr} />
