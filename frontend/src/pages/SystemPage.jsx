@@ -88,7 +88,7 @@ export default function SystemPage() {
   );
 }
 
-const METHODS = ["popular", "role popular", "co-occurrence", "similar people", "rules", "GNN", "rules + GNN"];
+const METHODS = ["popular", "role popular", "role + industry popular", "co-occurrence", "similar people", "rules", "GNN graph only", "GNN", "rules + GNN"];
 
 function CareersCard({ c, busy, onRetrain }) {
   const ev = c.evaluation;

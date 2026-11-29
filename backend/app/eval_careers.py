@@ -12,10 +12,12 @@ Set-up (nothing after the cut-off is seen in training):
 Methods compared
   popular        skills most often gained by anyone
   role popular   skills most often gained by people in the same role family
+  role + industry popular   the same, for the person's role family and industry (IBU) combined
   co-occurrence  "people who know X went on to learn Y", averaged over the skills the person holds
   similar people the 50 people whose profile looked most like theirs, and what those people gained next
   rules          the current upskilling rules' static parts (adjacency to held skills + role-family tier)
-  GNN            the career-path model
+  GNN graph only the graph neural network on its own
+  GNN            the career-path model: graph score blended 50/50 with role + industry popularity
   rules + GNN    the rules plus the GNN's bounded "fit by similar careers" component (what upskilling now uses)
 
 Metrics: recall@5 / recall@10 (share of the skills they gained that are in the top 5 / 10), hit@5 (at least one
@@ -116,6 +118,7 @@ def evaluate(conn, epochs: int = careers.EPOCHS) -> dict:
     scores = {
         "popular": np.tile(pop / pop.max(), (len(test.B), 1)),
         "role popular": test.Q[:, :len(hist.roles)] @ rp + 1e-3 * pop / pop.max(),
+        "role + industry popular": test.Q @ careers.role_prior(hist, train_snaps),
         "co-occurrence": test.Bn @ trans + 1e-3 * pop / pop.max(),
     }
     # similar people: profiles a year before the cut-off and what they gained by the cut-off (cosine on skill sets)
@@ -141,6 +144,8 @@ def evaluate(conn, epochs: int = careers.EPOCHS) -> dict:
     t1 = time.time()
     model, losses = careers.train(hist, train_snaps, epochs=epochs)
     train_s = time.time() - t1
+    H = model.people(test)
+    scores["GNN graph only"] = H @ model.skills(hist.K, test, H).T + model.b
     gnn = model.scores(hist.K, test)
     scores["GNN"] = gnn
     scores["rules + GNN"] = rules + _gnn_component(gnn, test.B > 0)
@@ -160,9 +165,9 @@ def main(argv: list[str]) -> int:
     out = evaluate(conn)
     print(f"cut-off {out['cut_off']} · {out['test_people']} people gained {out['avg_gained']} skills each on average · "
           f"GNN trained on {out['train_examples']} examples in {out['train_seconds']}s")
-    print(f"\n{'method':16} {'recall@5':>9} {'recall@10':>10} {'hit@5':>7} {'ndcg@10':>8}")
+    print(f"\n{'method':24} {'recall@5':>9} {'recall@10':>10} {'hit@5':>7} {'ndcg@10':>8}")
     for name, m in out["results"].items():
-        print(f"{name:16} {m['recall@5']:>9} {m['recall@10']:>10} {m['hit@5']:>7} {m['ndcg@10']:>8}")
+        print(f"{name:24} {m['recall@5']:>9} {m['recall@10']:>10} {m['hit@5']:>7} {m['ndcg@10']:>8}")
     path = careers._model_file(conn).parent / "careers-eval.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=2))

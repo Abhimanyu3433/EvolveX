@@ -229,6 +229,9 @@ rule-based upskilling score lacks. Pure numpy, no extra packages; trains in ~20 
 - **Model**: two rounds of LightGCN-style message passing. Only skills, roles, IBUs and project types have learned vectors;
   a person's vector is built from their neighbours (inductive), so it follows profile changes and works for new joiners.
   A skill's vector also averages the people who hold it, which is what carries "people like you".
+- **Blend with role + industry popularity:** the final fit is ½ standardised graph score + ½ standardised popularity of the
+  skill among people gaining skills in the same role family and IBU (`COFORCE_CAREERS_GRAPH_WEIGHT`, default 0.5; 1 = graph
+  only). Popularity gets the obvious next skill right; the graph adds the career-specific ones. Together they beat both.
 - **Training data**: skill first-used dates rebuild everyone's profile at six past dates (half a year apart) and the skills
   they actually gained in the following year (projects, training, certification) — 36,473+ examples. BPR loss
   (a skill they gained must outrank one they didn't), Adam. Nothing after a cut-off is seen in training.
@@ -245,13 +248,16 @@ the next 12 months (3.2 each on average), ranked among all skills they didn't ha
 |---|---|---|---|---|
 | popular | 0.117 | 0.198 | 0.313 | 0.146 |
 | role popular | 0.465 | 0.634 | 0.821 | 0.502 |
+| role + industry popular | 0.493 | 0.739 | 0.83 | 0.533 |
 | co-occurrence | 0.435 | 0.622 | 0.786 | 0.47 |
 | similar people | 0.45 | 0.616 | 0.787 | 0.481 |
 | rules | 0.283 | 0.38 | 0.595 | 0.312 |
-| GNN | 0.486 | 0.737 | 0.815 | 0.528 |
-| rules + GNN | 0.322 | 0.491 | 0.652 | 0.37 |
+| GNN graph only | 0.486 | 0.737 | 0.815 | 0.528 |
+| GNN | 0.517 | 0.756 | 0.839 | 0.549 |
+| rules + GNN | 0.32 | 0.497 | 0.647 | 0.372 |
 
-The GNN is the best predictor of where careers actually go. The rules score low here by design — they rank by company
+The blended GNN is the best predictor of where careers actually go — ahead of role + industry popularity (the strongest
+simple method) and of the graph on its own. The rules score low here by design — they rank by company
 demand (unlocks, open positions), not by what people tend to learn — and the GNN component lifts them on every metric.
 
 ## Semantic matching and talent search (Stage B) — `backend/app/services/semantic.py`

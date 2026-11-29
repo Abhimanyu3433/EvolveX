@@ -58,8 +58,9 @@ def test_gnn_predicts_real_skill_gains_better_than_baselines(conn):
     r = out["results"]
     assert out["test_people"] > 1000
     assert r["GNN"]["recall@10"] > r["role popular"]["recall@10"] > r["popular"]["recall@10"]
-    assert r["GNN"]["recall@10"] > r["co-occurrence"]["recall@10"]
-    assert r["GNN"]["recall@10"] > r["similar people"]["recall@10"]
+    for other in ("co-occurrence", "similar people", "role + industry popular", "GNN graph only"):
+        for k in ("recall@5", "recall@10", "ndcg@10"):
+            assert r["GNN"][k] > r[other][k], (other, k)          # the blend beats each of its parts and the baselines
     assert r["rules + GNN"]["ndcg@10"] > r["rules"]["ndcg@10"]          # the hybrid adds direction to the rules
 
 

@@ -11,7 +11,9 @@ The model (inductive, LightGCN-style, two rounds of message passing, pure numpy 
     joiners too.
         h(person) = mean(vectors of their skills) + role vector + IBU vector + mean(vectors of project types worked on)
         z(skill)  = x(skill) + mean(x of related skills) + mean(h of the people who hold it)
-        fit(person, skill) = h(person) · z(skill) + b(skill)
+        graph(person, skill) = h(person) · z(skill) + b(skill)
+        fit = ½ × standardised graph score + ½ × standardised role/IBU popularity of the skill
+              (COFORCE_CAREERS_GRAPH_WEIGHT, default 0.5; the blend beat either part alone in the offline test)
     The second hop (people who hold a skill) is what carries "people like you": a skill's vector is pulled towards
     the people who have it, so it lands near people who are one step away from it.
 
@@ -56,7 +58,8 @@ BATCH = 1024
 LR = 0.01
 L2 = 1e-5
 NEIGHBOURS = 50
-VERSION = 1
+GRAPH_WEIGHT = min(1.0, max(0.0, float(os.getenv("COFORCE_CAREERS_GRAPH_WEIGHT", "0.5"))))  # vs role/IBU popularity
+VERSION = 2
 
 
 def enabled() -> bool:
@@ -144,9 +147,20 @@ class Model:
         self.A = (rng.standard_normal((n_attr, dim)) * 0.1).astype(np.float32)
         self.T = (rng.standard_normal((n_ptypes, dim)) * 0.1).astype(np.float32)
         self.b = np.zeros(n_skills, dtype=np.float32)
+        self.E = np.zeros((n_attr, n_skills), dtype=np.float32)   # role / IBU → skill popularity (fixed, see role_prior)
+        self.w = 0.0                                               # graph share of the blend (0 → graph score only)
 
     def params(self):
         return [self.X, self.A, self.T, self.b]
+
+    def blend(self, graph: np.ndarray, q: np.ndarray) -> np.ndarray:
+        """Per person: (1 - w) × standardised role/IBU popularity + w × standardised graph score.
+        With no popularity table (w = 0) the graph score is returned unchanged."""
+        if not self.w:
+            return graph
+        pop = q @ self.E
+        z = lambda a: (a - a.mean(-1, keepdims=True)) / (a.std(-1, keepdims=True) + 1e-9)
+        return (1 - self.w) * z(pop) + self.w * z(graph)
 
     # forward
     def people(self, snap: Snapshot) -> np.ndarray:
@@ -158,12 +172,12 @@ class Model:
     def scores(self, K, snap, H=None, Z=None):
         H = self.people(snap) if H is None else H
         Z = self.skills(K, snap, H) if Z is None else Z
-        return H @ Z.T + self.b
+        return self.blend(H @ Z.T + self.b, snap.Q)
 
     def save(self, path: Path, meta: dict):
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.stem + ".tmp.npz")         # np.savez appends .npz unless present
-        np.savez_compressed(tmp, X=self.X, A=self.A, T=self.T, b=self.b, meta=np.array(json.dumps(meta)))
+        np.savez_compressed(tmp, X=self.X, A=self.A, T=self.T, b=self.b, E=self.E, w=np.array(self.w), meta=np.array(json.dumps(meta)))
         os.replace(tmp, path)
 
     @classmethod
@@ -171,11 +185,30 @@ class Model:
         with np.load(path, allow_pickle=False) as z:
             m = cls.__new__(cls)
             m.X, m.A, m.T, m.b = z["X"], z["A"], z["T"], z["b"]
+            m.E = z["E"] if "E" in z.files else np.zeros((m.A.shape[0], m.X.shape[0]), dtype=np.float32)
+            m.w = float(z["w"]) if "w" in z.files else 0.0
             return m, json.loads(str(z["meta"]))
 
 
-def train(hist: History, snaps: list[Snapshot], epochs: int = EPOCHS, seed: int = 7, log_every: int = 0) -> tuple[Model, list[float]]:
-    """BPR over (person, skill they gained, skill they didn't) triples from every snapshot; Adam; full-graph forward."""
+def role_prior(hist: History, snaps: list[Snapshot], smoothing: float = 1.0) -> np.ndarray:
+    """Starting point for the role / IBU → skill table: log of how often people in that role (or industry) gained each
+    skill in the training years, centred per row and halved (a person has one role and one IBU, and both add up)."""
+    S = len(hist.skills)
+    counts = np.zeros((len(hist.roles) + len(hist.ibus), S))
+    for snap in snaps:
+        for row, g in enumerate(snap.gains):
+            if len(g):
+                attrs = np.flatnonzero(snap.Q[row])
+                counts[np.ix_(attrs, g)] += 1
+    p = (counts + smoothing) / (counts.sum(1, keepdims=True) + smoothing * S)
+    lp = np.log(p)
+    return (0.5 * (lp - lp.mean(1, keepdims=True))).astype(np.float32)
+
+
+def train(hist: History, snaps: list[Snapshot], epochs: int = EPOCHS, seed: int = 7, log_every: int = 0,
+          graph_weight: float | None = None) -> tuple[Model, list[float]]:
+    """BPR over (person, skill they gained, skill they didn't) triples from every snapshot; Adam; full-graph forward.
+    The trained graph score is then blended with role / IBU popularity (graph_weight, default GRAPH_WEIGHT; 1 = graph only)."""
     rng = np.random.default_rng(seed)
     m = Model(len(hist.skills), len(hist.roles) + len(hist.ibus), len(hist.ptypes))
     K = hist.K
@@ -239,6 +272,9 @@ def train(hist: History, snaps: list[Snapshot], epochs: int = EPOCHS, seed: int 
         losses.append(tot / len(triples))
         if log_every and (ep + 1) % log_every == 0:
             log.info("careers epoch %d loss %.4f", ep + 1, losses[-1])
+    w = GRAPH_WEIGHT if graph_weight is None else graph_weight
+    if w < 1:
+        m.E, m.w = role_prior(hist, snaps), float(w)
     return m, losses
 
 
@@ -266,7 +302,7 @@ def _model_file(conn) -> Path:
 
 def _data_signature(conn) -> str:
     """Changes when skill history, allocations or the skill graph change, so the model is retrained only then."""
-    parts = [str(VERSION), config.as_of().isoformat()]
+    parts = [str(VERSION), config.as_of().isoformat(), str(GRAPH_WEIGHT)]
     for q in ("SELECT count(*), max(first_used), sum(length(skill_id)) FROM employee_skills",
               "SELECT count(*), max(start_date) FROM allocations", "SELECT count(*), sum(strength) FROM skill_relations",
               "SELECT count(*) FROM employees WHERE function='Delivery'"):
@@ -295,7 +331,7 @@ class Trained:
         h = self._vector(emp_id, held)
         if h is None:
             return None
-        sc = self.Z @ h + self.model.b
+        sc = self.model.blend(self.Z @ h + self.model.b, self.now.Q[self.row[emp_id]])
         return {s: float(sc[i]) for i, s in enumerate(self.hist.skills)}
 
     def _vector(self, emp_id: str, held: dict | None):
@@ -357,7 +393,7 @@ def build(conn, force: bool = False) -> dict:
                         "snapshots": [s.at.isoformat() for s in snaps],
                         "examples": int(sum(len(g) for s in snaps for g in s.gains)), "epochs": len(losses),
                         "final_loss": round(losses[-1], 4) if losses else None, "seconds": round(time.time() - t0, 1),
-                        "dim": DIM, "version": VERSION}
+                        "dim": DIM, "version": VERSION, "graph_weight": model.w or 1.0}
                 model.save(path, meta)
                 log.info("careers model trained in %.1fs on %d examples", meta["seconds"], meta["examples"])
             _CACHE[key] = Trained(hist, model, meta)
@@ -407,7 +443,8 @@ def status(conn) -> dict:
     if _STATE.get(key, {}).get("error"):
         out["error"] = _STATE[key]["error"]
     if t:
-        out |= {k: t.meta.get(k) for k in ("trained_on", "as_of", "snapshots", "examples", "epochs", "final_loss", "seconds", "dim")}
+        out |= {k: t.meta.get(k) for k in ("trained_on", "as_of", "snapshots", "examples", "epochs", "final_loss", "seconds", "dim",
+                                           "graph_weight")}
         out["people"] = len(t.now.emp_ids)
         out["skills"] = len(t.hist.skills)
         ev = _eval_summary(conn)
