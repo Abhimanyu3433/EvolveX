@@ -22,7 +22,8 @@ SCAN_STOP_KEYS = {"hiring", "recruitment", "rest", "express", "glue", "elastic",
                   "estimation", "client management", "project management", "forecasting", "containers", "lambda", "linux",
                   "excel", "spark core", "spring", "test design", "functional testing", "l&d", "rmg", "resource management"}
 SHORT_SKILL_KEYS = {"s3", "js", "ts", "ml", "dl", "k8s", "adf", "gcp", "aws", "sql", "dbt", "nlp", "rag", "iam", "uat", "lwc", "bdd",
-                    "itil", "git", "jcl"}
+                    "itil", "git", "jcl", "dax", "db2", "dwh", "edw", "aks", "eks", "gke", "hl7", "ios", "iac", "llm", "jpa",
+                    "vue", "css", "bq", "es6", "vba", "plm", "mes", "elk", "py"}
 YES = {"yes", "y", "yeah", "yep", "sure", "ok", "okay", "correct", "true", "required", "needed"}
 NO = {"no", "n", "nope", "not required", "not needed", "false"}
 CONFIRM = re.compile(r"^\s*(yes|y|create( it| the demand| demand)?|confirm|submit|go ahead|looks good|lgtm|raise it|done|perfect|ok(ay)?)\W*$", re.I)

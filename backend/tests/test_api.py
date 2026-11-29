@@ -229,3 +229,18 @@ def test_email_share_and_digest_endpoints(client):
     me = client.get("/api/digests/me", headers=h).json()
     assert "history" in me and me["linked_address"] == "lead.demo@example.com"
     assert client.delete("/api/mail/aliases/lead.demo@example.com", headers=h).status_code == 200
+
+
+def test_semantic_endpoints(client):
+    h, _ = login(client, "lead")
+    st = client.get("/api/semantic/status", headers=h).json()
+    assert st["backend"] in ("tfidf", "transformer", "off")
+    r = client.get("/api/semantic/search", headers=h, params={"q": "analyst who builds management dashboards", "limit": 5})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert "results" in body and (not body["ready"] or len(body["results"]) <= 5)
+    eh, _ = login(client, "employee")
+    assert client.get("/api/semantic/search", headers=eh, params={"q": "anything here"}).status_code == 403
+    mh, _ = login(client, "manager")
+    assert client.post("/api/admin/semantic/build", headers=mh).status_code == 200
+    assert client.post("/api/admin/semantic/build", headers=h).status_code == 403

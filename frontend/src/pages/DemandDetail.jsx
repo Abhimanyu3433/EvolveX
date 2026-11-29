@@ -10,7 +10,8 @@ const STATUS_TONE = { suggested: "grey", shortlisted: "blue", nominated: "green"
   release_approved: "green", release_rejected: "red", selected: "green", rejected: "red", client_rejected: "red" };
 const POOLS = [["all", "All"], ["bench", "Bench"], ["training", "In training"], ["rolling_off", "Rolling off"], ["rotation", "Rotation (24m+)"], ["allocated", "Allocated"]];
 const COMPONENTS = [["mandatory", "Mandatory skills"], ["nice", "Good-to-have"], ["experience", "Experience"], ["role", "Role family"],
-  ["context", "Domain / IBU / project type"], ["availability", "Availability"], ["location", "Location"], ["bench_priority", "Bench priority"], ["gap_penalty", "Gap penalty"]];
+  ["context", "Domain / IBU / project type"], ["availability", "Availability"], ["location", "Location"], ["bench_priority", "Bench priority"], ["gap_penalty", "Gap penalty"],
+  ["semantic", "Profile similarity"]];
 const ACTIONS = {
   suggested: [["shortlist", "Shortlist"], ["nominate", "Nominate"], ["reject", "Reject"]],
   shortlisted: [["nominate", "Nominate"], ["reject", "Reject"]],
@@ -159,8 +160,11 @@ export default function DemandDetail() {
                             <div key={k} className="bar-row">
                               <span className="bar-label">{l}</span>
                               <span className="bar-track"><span className={`bar-fill ${c.breakdown[k].points < 0 ? "g5" : ""}`}
-                                style={{ width: `${c.breakdown[k].max ? (100 * Math.max(0, c.breakdown[k].points)) / c.breakdown[k].max : Math.min(100, -c.breakdown[k].points * 10)}%` }} /></span>
-                              <span className="bar-value">{c.breakdown[k].points}{c.breakdown[k].max ? `/${c.breakdown[k].max}` : ""}</span>
+                                style={{ width: `${k === "semantic" ? (100 * Math.abs(c.breakdown[k].points)) / c.breakdown[k].max
+                                  : c.breakdown[k].max ? (100 * Math.max(0, c.breakdown[k].points)) / c.breakdown[k].max : Math.min(100, -c.breakdown[k].points * 10)}%` }} /></span>
+                              <span className="bar-value" title={k === "semantic" ? `How close this profile is to the demand text compared with the other candidates (${c.breakdown[k].backend})` : undefined}>
+                                {k === "semantic" ? `${c.breakdown[k].points > 0 ? "+" : ""}${c.breakdown[k].points} (±${c.breakdown[k].max})`
+                                  : <>{c.breakdown[k].points}{c.breakdown[k].max ? `/${c.breakdown[k].max}` : ""}</>}</span>
                             </div>))}
                         </div>
                         <div>

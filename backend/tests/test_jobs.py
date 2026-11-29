@@ -58,6 +58,6 @@ def test_status_follows_active_courses(conn):
 def test_full_nightly_run_is_logged(conn):
     res = jobs.run_nightly(conn, triggered_by="test")
     assert res["status"] == "ok"
-    assert set(res["detail"]) == {"training", "residency", "matching", "upskilling", "digests"}
+    assert set(res["detail"]) == {"training", "residency", "semantic", "matching", "upskilling", "digests"}
     last = jobs.recent_runs(conn, 1)[0]
     assert last["triggered_by"] == "test" and last["status"] == "ok"

@@ -11,6 +11,7 @@ Every component is returned in `breakdown`, so rankings are explainable.
 from __future__ import annotations
 
 import json
+import logging
 import math
 from datetime import date, datetime, timedelta, timezone
 
@@ -19,6 +20,7 @@ from ..db import one, rows, scalar
 from .errors import BadRequest, Forbidden, NotFound
 
 GRADES = ["A1", "A2", "A3", "B1", "B2", "C1", "C2", "D1", "D2"]
+log = logging.getLogger("coforce.matching")
 WEIGHTS = {"mandatory": 40, "nice": 15, "experience": 10, "role": 10, "context": 10, "availability": 10, "location": 5}
 MIN_MANDATORY_COVERAGE = 0.5
 ROLLOFF_WINDOW_DAYS = 30
@@ -97,6 +99,7 @@ def load_spec(conn, demand_id: str) -> dict:
         "work_mode": d["work_mode"], "remote_allowed": bool(d["remote_allowed"]), "needed_by": d["needed_by"],
         "positions": d["positions"], "overprovision_factor": d["overprovision_factor"] or 1.0,
         "mandatory": [s for s in sk if s["mandatory"]], "nice": [s for s in sk if not s["mandatory"]],
+        "role_title": d["role_title"], "jd_text": d["jd_text"],
     }
     return with_context(conn, spec)
 
@@ -361,13 +364,24 @@ def run(conn, spec: dict, limit: int = 50, include_all_allocated: bool = False) 
             results.append(r)
         else:
             excluded[why] = excluded.get(why, 0) + 1
+    sem = None
+    if results and spec.get("semantic", True):
+        from . import semantic                     # profile similarity: a bounded re-ordering among similar skill scores
+        try:
+            sims = semantic.similarities(conn, semantic.demand_text(conn, spec), [r["emp_id"] for r in results])
+            if sims:
+                kind = semantic.status(conn).get("backend")
+                semantic.adjust(results, sims, kind)
+                sem = kind
+        except Exception as e:                     # never let the optional layer break matching
+            log.warning("profile similarity skipped: %s", e)
     results.sort(key=lambda r: (-r["score"], r["availability_date"], r["emp_id"]))
     for i, r in enumerate(results, 1):
         r["rank"] = i
     full = [r for r in results if r["mandatory_met"] == r["mandatory_total"]]
     return {
         "pool_size": len(pool), "eligible": len(results), "excluded": excluded,
-        "fully_matching": len(full),
+        "fully_matching": len(full), "semantic": sem,
         "fully_matching_in_time": sum(1 for r in full if r["availability_date"] <= spec["needed_by"]),
         "ready_in_time_with_training": sum(1 for r in results if r["ready_in_time"]),
         "by_pool": {p: sum(1 for r in results if r["pool"] == p) for p in ("bench", "training", "rolling_off", "rotation", "allocated")},

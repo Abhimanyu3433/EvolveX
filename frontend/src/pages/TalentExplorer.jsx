@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import SemanticSearch from "../components/SemanticSearch";
 import SkillPicker from "../components/SkillPicker";
 import {
   Badge, Card, ErrorBox, Loading, Pagination, Select, SkillChip, StatusBadge,
@@ -31,6 +32,8 @@ export default function TalentExplorer() {
         </div>
         <button className="btn btn-ghost" onClick={() => { setF(EMPTY); setPage(1); }}>Clear filters</button>
       </div>
+
+      <SemanticSearch />
 
       <div className="explorer">
         <Card className="filters">

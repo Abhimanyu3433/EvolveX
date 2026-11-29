@@ -1,0 +1,5 @@
+# Optional: transformer-based semantic matching & talent search (Stage B).
+# Without these the app uses the built-in TF-IDF fallback. Installs PyTorch (CPU) — a few hundred MB.
+#   pip install -r requirements-ml.txt
+# The model (sentence-transformers/all-MiniLM-L6-v2, ~90 MB) downloads on first use and is cached by Hugging Face.
+sentence-transformers>=3.0

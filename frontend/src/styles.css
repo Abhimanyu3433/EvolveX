@@ -340,3 +340,8 @@ tr.clickable:hover td { background: var(--grey-soft); }
 .ai-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 600;
   background: #eef2ff; color: #4338ca; vertical-align: 1px; }
 .digest-summary { background: var(--grey-soft); padding: 10px 12px; border-radius: 8px; margin: 6px 0 10px; }
+
+/* ---------- semantic search */
+.sim { height: 6px; background: var(--grey-soft); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.sim span { display: block; height: 100%; background: var(--brand); }
+.sem-results td { vertical-align: top; }

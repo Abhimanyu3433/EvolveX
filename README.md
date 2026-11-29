@@ -204,6 +204,28 @@ manual testing just because QA demand is high).
   (same fact check), cached per digest.
 Without `GEMINI_API_KEY` everything works with the templates. Gemini calls have short timeouts and pause for 2 minutes after an outage.
 
+## Semantic matching and talent search (Stage B) — `backend/app/services/semantic.py`
+Every delivery employee gets a text profile (role, skills with levels, recent project work, verified certificates), embedded
+once and refreshed nightly (only changed profiles are re-embedded).
+- **Backends:** `transformer` — sentence-transformers `all-MiniLM-L6-v2`, local on the CPU, no API cost
+  (`pip install -r backend/requirements-ml.txt`; the model downloads once, ~90 MB; first embedding of 10,000 profiles takes a
+  few minutes and is cached in `data/embeddings/`). Without it, `tfidf` (word-based, no extra packages) is used and labelled as such.
+- **Matching:** profile similarity to the demand text is a bounded adjustment of up to ±6 points relative to the eligible pool
+  (shown as "Profile similarity" in the score breakdown). It re-orders people with similar skill scores; it never overrides
+  the skill rules and the fit labels still describe skill fit. `COFORCE_SEMANTIC=off` gives exactly the skill engine.
+- **Talent search:** *Talent explorer → Describe who you need* — plain-English search over profiles, combined with skill names
+  when the request names skills (hybrid).
+- **Evaluation:** `cd backend && python -m app.eval_semantic` compares the old skill-keyword approach, TF-IDF and the
+  transformer on 18 labelled plain-English requests (half naming skills, half paraphrased) and reports how matching rankings
+  change; results are saved to `data/eval/semantic_eval.md`. On this database (TF-IDF, before the transformer):
+
+  | Method | Requests naming skills | Paraphrased requests | All (P@20) |
+  |---|---|---|---|
+  | Skill keywords (before) | 0.88 | 0.05 | 0.46 |
+  | TF-IDF + keywords (hybrid) | 0.78 | 0.69 | 0.74 |
+
+  Synthetic data and our own relevance rule — a comparison between methods, not real-world accuracy.
+
 ## Email intake, shareable shortlists and weekly digests — `backend/app/services/mail/`, `sharing.py`, `digests.py`
 People keep emailing HR instead of opening a tool, so the tool answers email.
 
@@ -252,6 +274,7 @@ page and emailed to linked addresses. Managers/HR can generate it any time.
 | GET/POST/DELETE | `/api/mail/aliases` (link a real email address to a profile) | self (manager/hr: anyone) |
 | POST / GET | `/api/demands/{id}/share` · `/api/demands/{id}/shares` · DELETE `/api/share/{token}` | lead, manager, hr |
 | GET | `/api/share/{token}` (shared shortlist) | public, by link |
+| GET | `/api/semantic/search?q=…` (plain-English talent search) · `/api/semantic/status` · POST `/api/admin/semantic/build` (manager/hr) | lead, manager, hr |
 | GET / POST | `/api/digests/me` · `/api/digests/me/{id}/read` · `/api/admin/digests/run` (manager/hr) | self |
 | GET / POST | `/api/certifications?status=pending` · `/api/certifications/{id}/review` (verify needs proof; reject needs a note) | hr |
 | GET | `/api/skills/search?q=` · `/api/skills/normalize?text=` · `/api/meta` · `/api/projects?account_id=` | all |

@@ -119,7 +119,8 @@ def to_spec(conn, p: dict) -> dict:
             "role_family": p.get("role_family"), "grade_min": p["grade_min"], "grade_max": p["grade_max"],
             "exp_min": p["exp_min"], "exp_max": p["exp_max"], "locations": p["locations"], "work_mode": p["work_mode"],
             "remote_allowed": p["remote_allowed"], "needed_by": p["needed_by"], "positions": p["positions"],
-            "overprovision_factor": p["overprovision_factor"], "mandatory": p["mandatory"], "nice": p["nice"]}
+            "overprovision_factor": p["overprovision_factor"], "mandatory": p["mandatory"], "nice": p["nice"],
+            "role_title": p.get("role_title"), "jd_text": p.get("jd_text")}
     return matching.with_context(conn, spec)
 
 

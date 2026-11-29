@@ -64,6 +64,12 @@ async def lifespan(app: FastAPI):
         ensure_schema(conn, refresh_residency=True)    # recompute residency on every start
     finally:
         conn.close()
+    from .services import semantic
+    if semantic.backend() == "transformer":          # embed the 10,000 profiles once in the background (cached after)
+        semantic.start_background_build(config.DB_PATH)
+        log.info("semantic matching: transformer %s (building profile embeddings in the background)", semantic.MODEL)
+    else:
+        log.info("semantic matching: %s", semantic.backend())
     tasks = []
     if NIGHTLY_AT.lower() != "off":
         tasks.append(asyncio.create_task(_nightly_loop()))

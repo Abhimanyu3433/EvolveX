@@ -6,6 +6,12 @@ export default function SystemPage() {
   const health = useApi("/api/health");
   const runs = useApi("/api/admin/jobs", { limit: 15 });
   const chat = useApi("/api/chat/demand/status");
+  const sem = useApi("/api/semantic/status");
+  const [semBusy, setSemBusy] = useState(false);
+  const rebuild = async () => {
+    setSemBusy(true); setErr(null);
+    try { await api("/api/admin/semantic/build", { method: "POST" }); sem.reload(); } catch (e) { setErr(e); } finally { setSemBusy(false); }
+  };
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const runNow = async () => {
@@ -32,6 +38,22 @@ export default function SystemPage() {
             <div><div className="muted small">Demand assistant</div><b>{chat.data ? (chat.data.mode === "gemini" ? `Gemini (${chat.data.model})` : "Built-in parser") : "…"}</b></div>
           </div>
           <p className="small muted">Database: <code>{h.db}</code></p>
+        </Card>
+      )}
+      {sem.data && (
+        <Card title="Semantic matching" actions={<button className="btn btn-ghost btn-sm" disabled={semBusy || sem.data.building} onClick={rebuild}>
+          {sem.data.building ? "Building…" : semBusy ? "Starting…" : "Rebuild profile index"}</button>}>
+          <div className="grid-3">
+            <div><div className="muted small">Backend</div><b>{sem.data.backend === "transformer" ? "Transformer embeddings" : sem.data.backend === "tfidf" ? "TF-IDF (word-based fallback)" : "Off"}</b>
+              <div className="small muted">{sem.data.model}</div></div>
+            <div><div className="muted small">Profiles indexed</div><b>{sem.data.ready && sem.data.profiles != null ? Number(sem.data.profiles).toLocaleString("en-IN") : sem.data.building ? "building…" : "not built yet"}</b>
+              {sem.data.built_on && <div className="small muted">built {sem.data.built_on} · {sem.data.recomputed} embedded · {sem.data.seconds}s</div>}</div>
+            <div><div className="muted small">Effect on matching</div><b>±{sem.data.points} points</b>
+              <div className="small muted">re-orders similar skill scores; labels unchanged</div></div>
+          </div>
+          {sem.data.error && <div className="error small">{sem.data.error}</div>}
+          {!sem.data.transformer_installed && <p className="small muted">For true semantic matching: <code>pip install -r requirements-ml.txt</code> in
+            the backend venv, then restart. The first build downloads the model (~90 MB) and embeds all profiles (a few minutes).</p>}
         </Card>
       )}
       <Card title="Job runs">
