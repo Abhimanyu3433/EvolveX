@@ -257,7 +257,7 @@ def extract(text: str, asked: str | None, ctx, draft: dict | None = None) -> dic
             p["project_hint"] = m.group(1).strip()
 
     # --- free text extraction (works for any message, including pasted JDs)
-    m = re.search(r"\b(\d+|" + "|".join(NUM_WORDS) + r")\s*(?:x\s+)?(?:nos?\.?\s+)?(?:senior|sr\.?|junior|jr\.?|lead|principal)?\s*"
+    m = re.search(r"\b(\d+|(?:" + "|".join(NUM_WORDS) + r")\b)\s*(?:x\s+)?(?:nos?\.?\s+)?(?:senior|sr\.?|junior|jr\.?|lead|principal)?\s*"
                   r"[a-z.#/ ]{0,30}?(?:engineers?|developers?|testers?|analysts?|consultants?|architects?|scientists?|"
                   r"managers?|leads?|admins?|administrators?|specialists?|resources?|people|positions?|roles?)\b", t)
     if m and _num(m.group(1)) and not re.search(r"years?|yrs", t[m.end(): m.end() + 6]) and "positions" not in p:
