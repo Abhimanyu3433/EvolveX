@@ -95,3 +95,23 @@ class MatchActionIn(BaseModel):
 class ReleaseDecisionIn(BaseModel):
     approve: bool
     note: str | None = None
+
+
+class ShareIn(BaseModel):
+    emp_ids: list[str] | None = Field(default=None, max_length=50, description="Candidates to include, in order (default: top 10)")
+    note: str | None = Field(default=None, max_length=1000)
+    notes: dict[str, str] | None = Field(default=None, description="Optional note per candidate (emp_id → text)")
+    days: int | None = Field(default=None, ge=1, le=90)
+
+
+class TestMailIn(BaseModel):
+    subject: str = Field(default="", max_length=300)
+    body: str = Field(default="", max_length=20000)
+    reply_to: int | None = Field(default=None, description="id of an earlier reply from the demand inbox, to answer on that thread")
+    attachment_name: str | None = Field(default=None, max_length=255)
+    attachment_base64: str | None = Field(default=None, max_length=7_200_000)
+
+
+class AliasIn(BaseModel):
+    address: str = Field(min_length=5, max_length=254)
+    user: str | None = Field(default=None, description="employee ID or email; managers and HR can link for others")

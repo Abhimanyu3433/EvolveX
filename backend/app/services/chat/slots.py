@@ -183,17 +183,25 @@ def summary(s: dict) -> str:
     if d.get("project_name"):
         eng += f" / {d['project_name']}"
     lines = [
-        f"**{d.get('positions') or '?'} × {d.get('role_title') or '?'}** ({d.get('grade_min', '?')}–{d.get('grade_max', '?')}, "
-        f"{_num(d.get('exp_min'))}–{_num(d.get('exp_max'))} yrs)",
+        f"**{d.get('positions') or '?'} × {d.get('role_title') or '?'}**" + _band(d),
         f"• Engagement: {eng}",
         f"• Mandatory: {mand}",
         f"• Good to have: {nice}",
         f"• Location: {where} ({d.get('work_mode') or '—'}{remote}) · shift {d.get('shift') or '—'}",
         f"• Needed by {d.get('needed_by') or '—'} for {d.get('duration_months') or '—'} months · priority {d.get('priority') or '—'}"
-        f" · client interview: {'yes' if d.get('client_interview') else 'no'}",
+        f" · client interview: {'yes' if d.get('client_interview') else 'no' if d.get('client_interview') is not None else '—'}",
         f"• Over-provisioning ×{d.get('overprovision_factor') or 1.0} → {_need(d)} candidates (HR approves)",
     ]
     return "\n".join(lines)
+
+
+def _band(d) -> str:
+    bits = []
+    if d.get("grade_min"):
+        bits.append(f"{d['grade_min']}–{d.get('grade_max') or d['grade_min']}")
+    if d.get("exp_min") is not None:
+        bits.append(f"{_num(d.get('exp_min'))}–{_num(d.get('exp_max'))} yrs")
+    return f" ({', '.join(bits)})" if bits else ""
 
 
 def _num(x):

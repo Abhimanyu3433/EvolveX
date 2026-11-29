@@ -233,6 +233,19 @@ def extract(text: str, asked: str | None, ctx, draft: dict | None = None) -> dic
             title = re.split(r"\s*[(\[|,]|\s+-\s+", m.group(1))[0].strip(" .")
             if title and not re.match(r"^\d+$", title):
                 p["role_title"] = _title(title)
+        m = re.match(r"\s*(?:client|customer)\s*interview(?:\s*(?:round|required))?\s*[:\-–]\s*(.+)$", line, re.I)
+        if m:
+            p["client_interview"] = bool(re.match(r"\s*(yes|y|yeah|required|true|needed|1)\b", m.group(1), re.I))
+            continue
+        m = re.match(r"\s*over[- ]?provision(?:ing)?(?:\s*factor)?\s*[:\-–]\s*[x×]?\s*(\d+(?:\.\d+)?)", line, re.I)
+        if m:
+            p["overprovision_factor"] = float(m.group(1))
+            continue
+        m = re.match(r"\s*(client|account|customer|project)(?:\s*name)?\s*[:\-–]\s*(none|nil|n/?a|no|internal|not applicable|"
+                     r"not for (?:a|any) (?:specific )?(?:client|account|project)|no (?:client|account|project)|-+)\s*\.?$", line, re.I)
+        if m:
+            p["project_none" if m.group(1).lower() == "project" else "engagement_none"] = True
+            continue
         m = re.match(r"\s*(?:client|account|customer)\s*(?:name)?\s*[:\-–]\s*(.{2,60})$", line, re.I)
         if m and "account" not in p:
             acc, _ = ctx.find_account(m.group(1))
@@ -320,9 +333,12 @@ def extract(text: str, asked: str | None, ctx, draft: dict | None = None) -> dic
         p["shift"] = "UK Overlap"
     elif re.search(r"\b(general|ist|day shift|normal shift)\b", t):
         p["shift"] = "General (IST)"
-    if re.search(r"\b(client|customer)\s+(?:will\s+|would\s+|may\s+|wants\s+to\s+|to\s+)?(?:also\s+)?(interview|round|screening|screen)", t) or \
+    if "client_interview" in p:
+        pass                                                         # stated on a labelled line ("Client interview: no")
+    elif re.search(r"\b(client|customer)\s+(?:will\s+|would\s+|may\s+|wants\s+to\s+|to\s+)?(?:also\s+)?(interview|round|screening|screen)", t) or \
             re.search(r"\binterview(?:ed|s)?\s+(?:round\s+)?(?:by|with)\s+(?:the\s+)?(client|customer)", t):
-        p["client_interview"] = not re.search(r"\b(no|without|not|won'?t|will not)\b[^.]{0,25}(interview|round|screening)", t)
+        p["client_interview"] = not (re.search(r"\b(no|without|not|won'?t|will not)\b[^.]{0,25}(interview|round|screening)", t) or
+                                     re.search(r"interview(?:\s*round)?(?:\s*required)?\s*[:\-–]\s*(?:no|none|nil|n/?a|not required|false)\b", t))
     if re.search(r"\b(high|urgent|critical|p1|top) priority\b|\bpriority\s*[:\-–]?\s*(is\s*)?(high|p1|urgent|critical)\b|\burgent(ly)?\b", t) or (asked == "priority" and re.search(r"\b(high|urgent|critical)\b", t)):
         p["priority"] = "High"
     elif re.search(r"\blow priority\b|\bpriority\s*[:\-–]?\s*(is\s*)?low\b", t) or (asked == "priority" and "low" in t):
@@ -330,10 +346,14 @@ def extract(text: str, asked: str | None, ctx, draft: dict | None = None) -> dic
     elif re.search(r"\b(medium|normal) priority\b|\bpriority\s*[:\-–]?\s*(is\s*)?(medium|normal)\b", t) or (asked == "priority" and re.search(r"\b(medium|normal)\b", t)):
         p["priority"] = "Medium"
     m = re.search(r"\b(\d(?:\.\d+)?)\s*(?:x|×|times)\b", t)
-    if m and (asked == "overprovision_factor" or re.search(r"over[- ]?provision|shortlist|train", t)):
+    if m and "overprovision_factor" not in p and (asked == "overprovision_factor" or re.search(r"over[- ]?provision|shortlist|train", t)):
         p["overprovision_factor"] = float(m.group(1))
 
     # engagement
+    if "engagement_none" not in p and "account" not in p and re.search(
+            r"\b(?:client|account|customer)\s*[:\-–]\s*(?:none|n/?a|nil)\b|\bno (?:specific |particular )?(?:client|account|customer)\b|"
+            r"\bnot for (?:a|any) (?:specific |particular )?(?:client|account|customer)\b|\binternal (?:demand|requirement|need)\b", t):
+        p["engagement_none"] = True
     acc, acc_cands = ctx.find_account(raw) if asked in ("engagement", None) or re.search(r"\b(account|client|for)\b", t) else (None, [])
     if acc:
         p["account"] = acc["account_id"]
@@ -361,7 +381,10 @@ def extract(text: str, asked: str | None, ctx, draft: dict | None = None) -> dic
 
     # skills
     skill_context = asked in ("mandatory", "nice") or re.search(r"\b(skills?|must[- ]have|mandatory|required|experience (in|with)|"
-                                                                r"knowledge of|hands[- ]on|proficien|expertise)\b", t) or len(t.split()) > 25
+                                                                r"knowledge of|hands[- ]on|proficien|expertise|skilled in|strong in|"
+                                                                r"good (?:at|in)|who (?:know|knows)|using)\b", t) or len(t.split()) > 25 \
+        or re.search(r"\b(engineers?|developers?|testers?|analysts?|consultants?|architects?|scientists?|people|resources)\s+"
+                     r"(?:with|having|knowing|in)\b", t)
     if asked in ("mandatory", "nice") and len(t.split()) <= 25 and not re.search(NICE_MARKERS, t):
         items = split_skill_list(raw)
         key = "mandatory_skills" if asked == "mandatory" else "nice_skills"

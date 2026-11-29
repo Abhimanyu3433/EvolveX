@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import { Badge, Card, ErrorBox, Kpi, Loading, fmtDate, fmtMonths, useApi } from "../components/ui";
 import { daysLeft } from "./DemandsList";
+import ShareDialog from "../components/ShareDialog";
 
 const FIT_TONE = { Strong: "green", Good: "blue", Trainable: "amber", Weak: "grey" };
 const STATUS_TONE = { suggested: "grey", shortlisted: "blue", nominated: "green", release_requested: "amber",
@@ -31,6 +32,7 @@ export default function DemandDetail() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const [allAlloc, setAllAlloc] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const meta = useApi("/api/meta");
 
   const rerun = async () => {
@@ -79,6 +81,8 @@ export default function DemandDetail() {
               {["Open", "On Hold", "Fulfilled - Internal", "Fulfilled - External", "Cancelled"].map((s) => <option key={s}>{s}</option>)}
             </select>
             <button className="btn btn-primary" onClick={rerun} disabled={busy}>{busy ? "Matching…" : "Re-run matching"}</button>
+            <button className="btn btn-ghost" disabled={!m.data?.candidates?.length} onClick={() => setSharing(true)}
+                    title="Make a read-only link to paste into an email">Share shortlist</button>
             {dem.status === "Open" && <Link className="btn btn-ghost" to={`/training/new?demand=${dem.demand_id}`}>Plan training for gaps</Link>}
             <label className="check small"><input type="checkbox" checked={allAlloc} onChange={(e) => setAllAlloc(e.target.checked)} /> include all allocated people</label>
             {m.data?.computed_on && <span className="muted small">Last run {new Date(m.data.computed_on).toLocaleString()}</span>}
@@ -176,6 +180,7 @@ export default function DemandDetail() {
           </table>
         )}
       </Card>
+      {sharing && <ShareDialog demand={dem} candidates={m.data?.candidates || []} onClose={() => setSharing(false)} />}
     </div>
   );
 }

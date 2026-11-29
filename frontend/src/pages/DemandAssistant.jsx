@@ -148,6 +148,7 @@ export default function DemandAssistant() {
                       </>)}
                     </div>
                   ) : <Rich text={m.content} />}
+                  {m.role === "user" && m.via === "email" && <span className="via">received by email{m.auto ? " · created automatically" : ""}</span>}
                   {m.kind === "created" && m.demand_id && <Link className="btn btn-primary btn-sm" to={`/demands/${m.demand_id}`}>Open {m.demand_id}</Link>}
                   {m.role === "assistant" && m.source && (
                     <span className={`via ${m.source === "gemini" ? "via-gemini" : m.source.includes("Gemini") ? "via-error" : ""}`}>

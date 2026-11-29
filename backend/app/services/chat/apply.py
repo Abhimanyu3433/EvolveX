@@ -136,6 +136,13 @@ def apply_patch(state: dict, patch: dict, ctx) -> tuple[list[str], list[str]]:
                 d["exp_max"] = float(dict(slots.GRADE_MIN_EXP)[gmax]) + 3
 
     # ---- engagement
+    if patch.get("engagement_none") and not patch.get("account"):         # "Client: none" (email / JD)
+        d["ibu_id"] = d.get("ibu_id") or ctx.user["ibu_id"]
+        _answer(state, "engagement")
+        if not d.get("account_id"):
+            _answer(state, "project")
+    if patch.get("project_none") and not patch.get("project"):
+        _answer(state, "project")
     if patch.get("ibu") and not d.get("account_id"):
         d["ibu_id"] = patch["ibu"]
     if patch.get("account"):

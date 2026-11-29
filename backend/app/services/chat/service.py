@@ -62,7 +62,9 @@ def start(conn, user: dict) -> dict:
     return view(conn, sid, user)
 
 
-def post(conn, user: dict, sid: str, text: str, meta: dict | None = None, max_chars: int = 6000) -> dict:
+def post(conn, user: dict, sid: str, text: str, meta: dict | None = None, max_chars: int = 6000,
+         free_form: bool = False) -> dict:
+    """free_form: read the message on its own terms (email, pasted JD), not as the answer to the last question asked."""
     text = (text or "").strip()
     if not text:
         raise BadRequest("Message is empty")
@@ -80,6 +82,8 @@ def post(conn, user: dict, sid: str, text: str, meta: dict | None = None, max_ch
         return view(conn, sid, user, new_from=len(rows(conn, "SELECT id FROM chat_messages WHERE session_id=?", (sid,))) - 2)
     ctx = ChatContext(conn, user)
     before = len(rows(conn, "SELECT id FROM chat_messages WHERE session_id=?", (sid,))) - 1
+    if free_form and state["phase"] == "collect":
+        state["last_asked"] = None
     out = graph.run_turn(ctx, state, text)
     for r in out["replies"]:
         r["source"] = out.get("source")

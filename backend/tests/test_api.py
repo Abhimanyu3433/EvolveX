@@ -192,3 +192,40 @@ def test_resume_upload(client):
     assert a.status_code == 200 and len(a.json()["added"]) + len(a.json()["updated"]) == len(picks)
     bad = client.post("/api/me/resume/parse", headers=h, json={"filename": "cv.txt", "data_base64": base64.b64encode(b"plain text here").decode()})
     assert bad.status_code == 400
+
+
+def test_email_share_and_digest_endpoints(client):
+    h, lead = login(client, "lead")
+    st = client.get("/api/mail/status", headers=h).json()
+    assert st["mode"] == "test" and st["address"]
+    r = client.post("/api/mail/test/send", headers=h, json={
+        "subject": "Need 2 data engineers",
+        "body": "need 2 data engineers with PySpark and Databricks in Pune, needed by 15 Jan 2027. Client: none"})
+    assert r.status_code == 200, r.text
+    res = r.json()
+    assert res["status"] == "shortlist_sent" and res["reply"]["to_addr"] == lead["email"]
+    did = res["demand_id"]
+    msgs = client.get("/api/mail/messages", headers=h).json()
+    assert {m["direction"] for m in msgs} >= {"in", "out"}
+    assert client.get(f"/api/mail/messages/{res['reply_id']}", headers=h).json()["body_html"]
+    # shareable shortlist: public read without a token, revocable
+    links = client.get(f"/api/demands/{did}/shares", headers=h).json()
+    assert links and links[0]["source"] == "email"
+    s = client.post(f"/api/demands/{did}/share", headers=h, json={"note": "For the client call", "days": 7}).json()
+    pub = client.get(f"/api/share/{s['token']}")
+    assert pub.status_code == 200 and pub.json()["note"] == "For the client call" and pub.json()["candidates"]
+    assert client.delete(f"/api/share/{s['token']}", headers=h).status_code == 200
+    assert client.get(f"/api/share/{s['token']}").status_code == 404
+    eh, _ = login(client, "employee")
+    assert client.post(f"/api/demands/{did}/share", headers=eh, json={}).status_code == 403
+    assert client.post("/api/mail/test/send", headers=eh, json={"subject": "x", "body": "y"}).status_code == 403
+    # linked address + digests
+    assert client.post("/api/mail/aliases", headers=h, json={"address": "lead.demo@example.com"}).status_code == 200
+    assert any(a["address"] == "lead.demo@example.com" for a in client.get("/api/mail/aliases", headers=h).json())
+    mh, _ = login(client, "manager")
+    run = client.post("/api/admin/digests/run", headers=mh)
+    assert run.status_code == 200 and run.json()["digests"] > 0
+    assert client.post("/api/admin/digests/run", headers=h).status_code == 403
+    me = client.get("/api/digests/me", headers=h).json()
+    assert "history" in me and me["linked_address"] == "lead.demo@example.com"
+    assert client.delete("/api/mail/aliases/lead.demo@example.com", headers=h).status_code == 200

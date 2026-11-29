@@ -297,3 +297,40 @@ tr.muted td { color: var(--muted); }
 .modal-body img { max-width: 100%; max-height: 65vh; object-fit: contain; }
 .modal-foot { border-top: 1px solid var(--line); padding-top: 8px; }
 .modal-foot .review input { width: 280px; }
+
+/* ---------- email intake, share links, weekly digest */
+.text-red { color: var(--red); }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--grey-soft); }
+.mail-preview { max-width: 520px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-compose label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.mail-compose textarea { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.email-body { background: #fff; align-items: stretch; }
+.email-body iframe { width: 100%; height: 65vh; border: 0; }
+.email-body pre { white-space: pre-wrap; padding: 12px; margin: 0; font-size: 13px; }
+.share-modal { width: min(1040px, 100%); }
+.share-body { align-items: flex-start; background: none; max-height: 52vh; }
+.share-body table { width: 100%; }
+.share-body input { width: 100%; }
+.share-links { border-top: 1px solid var(--line); padding-top: 8px; max-height: 26vh; overflow: auto; }
+.share-made .form-row { margin: 8px 0; }
+.share-page { min-height: 100vh; background: var(--bg, #f4f5f7); padding: 32px 16px; display: flex; justify-content: center; }
+.share-card { background: #fff; border-radius: 12px; padding: 24px 28px; width: min(1100px, 100%); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.share-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.share-top .brand { color: var(--ink); padding: 0; }
+.share-actions { display: flex; gap: 6px; }
+.share-actions a { text-decoration: none; }
+.share-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; }
+.share-table { margin-top: 12px; }
+.share-note { margin-top: 4px; font-size: 12px; background: var(--blue-soft); color: #1b4f8c; padding: 3px 8px; border-radius: 6px; display: inline-block; }
+.share-foot { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+.digest-headline { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.digest-section h4 { margin: 14px 0 4px; }
+.digest-section ul { margin: 0; padding-left: 18px; }
+.digest-section li { margin: 3px 0; }
+.digest-grid { align-items: start; }
+@media print {
+  .no-print { display: none !important; }
+  .share-page { background: #fff; padding: 0; }
+  .share-card { box-shadow: none; padding: 0; }
+}

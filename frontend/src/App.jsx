@@ -17,6 +17,9 @@ import PlanBuilder from "./pages/PlanBuilder";
 import PlanDetail from "./pages/PlanDetail";
 import UpskillAdvisor from "./pages/UpskillAdvisor";
 import SystemPage from "./pages/SystemPage";
+import Mailbox from "./pages/Mailbox";
+import Digest from "./pages/Digest";
+import SharedShortlist from "./pages/SharedShortlist";
 
 const PRIV = ["lead", "manager", "hr"];
 
@@ -37,12 +40,15 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/share/:token" element={<SharedShortlist />} />
       <Route element={<Guard><Layout /></Guard>}>
         <Route index element={<Home />} />
         <Route path="dashboard" element={<Guard roles={["lead", "manager", "hr"]}><ResidencyDashboard /></Guard>} />
         <Route path="talent" element={<Guard roles={["lead", "manager", "hr"]}><TalentExplorer /></Guard>} />
         <Route path="employees/:empId" element={<EmployeePage />} />
         <Route path="me" element={<MyProfile />} />
+        <Route path="digest" element={<Digest />} />
+        <Route path="mailbox" element={<Guard roles={PRIV}><Mailbox /></Guard>} />
         <Route path="certifications" element={<Guard roles={["hr"]}><CertQueue /></Guard>} />
         <Route path="demands" element={<Guard roles={PRIV}><DemandsList /></Guard>} />
         <Route path="demands/new" element={<Guard roles={PRIV}><DemandForm /></Guard>} />

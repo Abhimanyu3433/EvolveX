@@ -51,6 +51,28 @@ CORS_ORIGINS = os.getenv("COFORCE_CORS", "http://localhost:5173,http://127.0.0.1
 
 PRIVILEGED_ROLES = {"lead", "manager", "hr"}
 
+# Links in emails and shared shortlists point here (the React app). With the built frontend served by the backend: :8000
+PUBLIC_URL = os.getenv("COFORCE_PUBLIC_URL", "http://localhost:5173").rstrip("/")
+SHARE_DAYS = int(os.getenv("COFORCE_SHARE_DAYS", "14"))
+
+# Email intake & digests. MAIL_MODE: "test" = built-in test mailbox (no real email), "imap" = real mailbox, "off"
+MAIL_MODE = os.getenv("COFORCE_MAIL_MODE", "test").lower()
+MAIL_ADDRESS = os.getenv("COFORCE_MAIL_ADDRESS", "demands@coforce.com")
+MAIL_USERNAME = os.getenv("COFORCE_MAIL_USERNAME", "") or MAIL_ADDRESS
+MAIL_PASSWORD = os.getenv("COFORCE_MAIL_PASSWORD", "")
+MAIL_IMAP_HOST = os.getenv("COFORCE_MAIL_IMAP_HOST", "")
+MAIL_IMAP_PORT = int(os.getenv("COFORCE_MAIL_IMAP_PORT", "993"))
+MAIL_SMTP_HOST = os.getenv("COFORCE_MAIL_SMTP_HOST", "")
+MAIL_SMTP_PORT = int(os.getenv("COFORCE_MAIL_SMTP_PORT", "465"))
+MAIL_SMTP_SECURITY = os.getenv("COFORCE_MAIL_SMTP_SECURITY", "ssl").lower()       # ssl (465) | starttls (587)
+MAIL_POLL_SECONDS = int(os.getenv("COFORCE_MAIL_POLL_SECONDS", "60"))
+# senders from these domains who aren't app users get a "not registered" reply; anyone else is ignored silently
+MAIL_ALLOWED_DOMAINS = [d.strip().lower() for d in os.getenv("COFORCE_MAIL_ALLOWED_DOMAINS", "coforce.com").split(",") if d.strip()]
+# require the receiving server's SPF/DKIM verdict (Authentication-Results: pass) before acting on an email
+MAIL_REQUIRE_AUTH = os.getenv("COFORCE_MAIL_REQUIRE_AUTH", "0") == "1"
+MAIL_MAX_REPLIES_PER_HOUR = int(os.getenv("COFORCE_MAIL_MAX_REPLIES_PER_HOUR", "30"))
+DIGEST_DAY = os.getenv("COFORCE_DIGEST_DAY", "mon").lower()[:3]                 # weekly digest day (runs with the nightly job)
+
 
 def as_of() -> date:
     return date.fromisoformat(AS_OF_DATE) if AS_OF_DATE else date.today()

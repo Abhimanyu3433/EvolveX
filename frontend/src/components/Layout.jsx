@@ -16,8 +16,10 @@ export default function Layout() {
           {isPrivileged && <NavLink to="/demands" end>Demands</NavLink>}
           {isPrivileged && <NavLink to="/demands/assistant">Demand assistant</NavLink>}
           {isPrivileged && <NavLink to="/demands/new">Raise demand (form)</NavLink>}
+          {isPrivileged && <NavLink to="/mailbox">Email intake</NavLink>}
           {["lead", "manager"].includes(user.app_role) && <NavLink to="/approvals">Release approvals</NavLink>}
           <NavLink to="/me">My profile</NavLink>
+          <NavLink to="/digest">Weekly digest</NavLink>
           {user.app_role === "hr" && <NavLink to="/certifications">Certification reviews</NavLink>}
           {isPrivileged && <NavLink to="/training">Training planner</NavLink>}
           {isPrivileged && <NavLink to="/upskilling">Upskilling advisor</NavLink>}

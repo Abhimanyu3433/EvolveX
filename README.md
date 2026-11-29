@@ -186,6 +186,37 @@ Managers see the **Upskilling advisor**: the most-recommended skills across the 
 planner) and every bench person's top 3, longest on bench first. The bench snapshot (`upskill_recs`) takes ~5 s to
 compute and is refreshed with *Recompute*.
 
+## Email intake, shareable shortlists and weekly digests — `backend/app/services/mail/`, `sharing.py`, `digests.py`
+People keep emailing HR instead of opening a tool, so the tool answers email.
+
+**Email intake.** A lead, manager or HR person emails the demand inbox (`COFORCE_MAIL_ADDRESS`) in plain words, optionally with
+the JD attached (PDF/Word). The email thread becomes a demand-assistant chat (same Gemini + rules parser):
+- everything needed is there → the demand is created (optional details default), matching runs, and the reply has the top 10
+  internal candidates, a shareable shortlist link and a link to the demand;
+- something is missing → one reply lists everything still needed, with a fill-in block (`Location:`, `Needed by:` …).
+  Replying on the same thread continues it (threading by subject tag and `In-Reply-To`; quoted history is ignored).
+
+Safety: only app users (or addresses linked to them) are served and only leads/managers/HR can raise demands; non-users from
+`COFORCE_MAIL_ALLOWED_DOMAINS` get a "not registered" note, anyone else is ignored; auto-replies/bounces are never answered;
+replies are rate-limited per sender; `COFORCE_MAIL_REQUIRE_AUTH=1` acts only on mail that passed SPF/DKIM.
+
+Modes (`COFORCE_MAIL_MODE`): **test** (default) — the *Email intake* page has a test mailbox: send an email as yourself, read
+the automatic reply, answer on the thread; nothing leaves the laptop. **imap** — a real mailbox, checked every
+`COFORCE_MAIL_POLL_SECONDS`. With Gmail: turn on 2-step verification, create an app password, then in `backend/.env` set
+`COFORCE_MAIL_MODE=imap`, `COFORCE_MAIL_ADDRESS`, `COFORCE_MAIL_PASSWORD`, `COFORCE_MAIL_IMAP_HOST=imap.gmail.com`,
+`COFORCE_MAIL_SMTP_HOST=smtp.gmail.com` (see `.env.example`). Demo users have made-up `@coforce.com` addresses, so link your
+real address to a demo user on the *Email intake* page — mail from it then counts as that user.
+
+**Shareable shortlists.** *Share shortlist* on a demand (and every email reply) makes a read-only link with a frozen snapshot of
+the chosen candidates — work details only, no contact data — that opens without signing in. HR links are marked
+"HR-reviewed"; per-candidate notes, expiry (default 14 days), view counts and revoke are supported.
+
+**Weekly digests.** Every `COFORCE_DIGEST_DAY` (default Monday) the nightly job builds a digest per person: leads/managers get
+their open demands, release approvals waiting and their people past or near 24 months / rolling off; HR gets certificate and
+plan approvals, demands with ready candidates nobody has acted on, and long bench in their IBU; everyone gets where they were
+shortlisted, training starting, certificates needing action and (on bench) the top skill to learn. It's on the *Weekly digest*
+page and emailed to linked addresses. Managers/HR can generate it any time.
+
 ## Key API endpoints
 | Method | Path | Who |
 |---|---|---|
@@ -198,6 +229,12 @@ compute and is refreshed with *Recompute*.
 | POST | `/api/me/resume/parse` (PDF/DOCX → suggested skills, nothing saved) · `/api/me/resume/apply` | self |
 | POST | `/api/me/certifications/{id}/proof` (attach / replace proof; a rejected certificate goes back to pending) | self |
 | GET | `/api/certifications/{id}/proof` (the file; stored under `data/uploads/`) | owner, hr |
+| POST | `/api/mail/test/send` (test mailbox) · `/api/mail/poll` (check real mailbox, manager/hr) | lead, manager, hr |
+| GET | `/api/mail/status` · `/api/mail/messages` · `/api/mail/messages/{id}` | lead, manager, hr |
+| GET/POST/DELETE | `/api/mail/aliases` (link a real email address to a profile) | self (manager/hr: anyone) |
+| POST / GET | `/api/demands/{id}/share` · `/api/demands/{id}/shares` · DELETE `/api/share/{token}` | lead, manager, hr |
+| GET | `/api/share/{token}` (shared shortlist) | public, by link |
+| GET / POST | `/api/digests/me` · `/api/digests/me/{id}/read` · `/api/admin/digests/run` (manager/hr) | self |
 | GET / POST | `/api/certifications?status=pending` · `/api/certifications/{id}/review` (verify needs proof; reject needs a note) | hr |
 | GET | `/api/skills/search?q=` · `/api/skills/normalize?text=` · `/api/meta` · `/api/projects?account_id=` | all |
 | GET / POST | `/api/demands` · `/api/demands/supply-check` · `/api/demands/{id}` · PATCH `/api/demands/{id}/status` | lead/manager/hr |

@@ -9,6 +9,7 @@ Steps, in order:
   2. residency  recompute the residency snapshot
   3. matching   re-run matching for every open demand (pipeline statuses are kept)
   4. upskilling refresh the bench-wide recommendation snapshot
+  5. digests    on COFORCE_DIGEST_DAY (default Monday) build the weekly digests and email linked addresses
 Each run is logged in `job_runs`. The app also runs this daily at COFORCE_NIGHTLY_AT (default 02:00, "off" disables).
 """
 from __future__ import annotations
@@ -22,7 +23,7 @@ from datetime import datetime, timezone
 from . import config
 from .db import connect, rows
 from .migrations import ensure_schema
-from .services import matching, residency, upskilling
+from .services import digests, matching, residency, upskilling
 
 log = logging.getLogger("coforce.jobs")
 LEVEL_FOR_COURSE = {"Beginner": 2, "Intermediate": 3, "Advanced": 4}
@@ -69,8 +70,14 @@ def rematch_open(conn) -> dict:
     return {"open_demands_rematched": len(ids)}
 
 
+def weekly_digests(conn) -> dict:
+    if not digests.weekly_due():
+        return {"skipped": f"digests are made on {config.DIGEST_DAY.capitalize()} (COFORCE_DIGEST_DAY)"}
+    return digests.generate(conn)
+
+
 STEPS = [("training", roll_training), ("residency", lambda c: residency.refresh(c)), ("matching", rematch_open),
-         ("upskilling", upskilling.refresh_bench)]
+         ("upskilling", upskilling.refresh_bench), ("digests", weekly_digests)]
 
 
 def run_nightly(conn=None, triggered_by: str = "schedule") -> dict:

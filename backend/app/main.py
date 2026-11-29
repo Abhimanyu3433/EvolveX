@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from . import config, jobs
 from .db import connect, scalar
 from .migrations import ensure_schema
-from .routers import admin, auth, chat, demands, employees, reference, residency, training, upskilling
+from .routers import admin, auth, chat, demands, digests, employees, mail, reference, residency, share, training, upskilling
 from .services.errors import ServiceError
 
 logging.basicConfig(level=os.getenv("COFORCE_LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -42,6 +42,18 @@ async def _nightly_loop():
             log.exception("scheduled nightly job failed")
 
 
+async def _mail_loop():
+    from .services.mail import intake
+    while True:
+        try:
+            res = await asyncio.to_thread(intake.poll_once)
+            if res.get("processed"):
+                log.info("demand inbox: processed %s email(s)", res["processed"])
+        except Exception:  # never let the loop die
+            log.exception("mailbox check failed")
+        await asyncio.sleep(max(15, config.MAIL_POLL_SECONDS))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if not Path(config.DB_PATH).exists():
@@ -52,16 +64,21 @@ async def lifespan(app: FastAPI):
         ensure_schema(conn, refresh_residency=True)    # recompute residency on every start
     finally:
         conn.close()
-    task = None
+    tasks = []
     if NIGHTLY_AT.lower() != "off":
-        task = asyncio.create_task(_nightly_loop())
+        tasks.append(asyncio.create_task(_nightly_loop()))
         log.info("nightly job scheduled daily at %s", NIGHTLY_AT)
+    if config.MAIL_MODE == "imap" and config.MAIL_POLL_SECONDS > 0:
+        tasks.append(asyncio.create_task(_mail_loop()))
+        log.info("demand inbox %s checked every %ss", config.MAIL_ADDRESS, config.MAIL_POLL_SECONDS)
+    else:
+        log.info("email intake mode: %s (demand inbox %s)", config.MAIL_MODE, config.MAIL_ADDRESS)
     yield
-    if task:
-        task.cancel()
+    for t in tasks:
+        t.cancel()
 
 
-app = FastAPI(title="Coforce Talent Platform", version="0.7.0", lifespan=lifespan)
+app = FastAPI(title="Coforce Talent Platform", version="0.8.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
@@ -72,7 +89,7 @@ async def service_error_handler(request: Request, exc: ServiceError):
 
 
 for r in (auth.router, employees.router, residency.router, reference.router, demands.router, chat.router,
-          training.router, upskilling.router, admin.router):
+          training.router, upskilling.router, admin.router, mail.router, share.router, digests.router):
     app.include_router(r)
 
 
