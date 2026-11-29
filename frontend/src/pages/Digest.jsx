@@ -46,6 +46,8 @@ export default function Digest() {
             {d ? (
               <Card title={`Week of ${fmtDate(d.period)}`} actions={<span className="muted small">{d.emailed ? "also emailed to you" : "in the app only"}</span>}>
                 <div className="digest-headline">{d.headline}</div>
+                {d.summary && <p className="digest-summary">{d.summary}
+                  {d.summary_source === "gemini" && <span className="ai-tag" title="Summarised by Gemini from the items below, then fact-checked">Gemini</span>}</p>}
                 {d.items.map((s) => (
                   <div key={s.key + s.title} className="digest-section">
                     <h4>{s.title}</h4>

@@ -26,6 +26,7 @@ export default function DemandDetail() {
   const { demandId } = useParams();
   const d = useApi(`/api/demands/${demandId}`);
   const m = useApi(`/api/demands/${demandId}/matches`);
+  const why = useApi(m.data ? `/api/demands/${demandId}/explanations` : null, { top: 15 }, [m.data?.computed_on]);
   const [pool, setPool] = useState("all");
   const [statusF, setStatusF] = useState("all");
   const [open, setOpen] = useState(null);
@@ -120,7 +121,11 @@ export default function DemandDetail() {
                     <td className="num">{c.rank}</td>
                     <td><Link to={`/employees/${c.emp_id}`}>{c.name}</Link>
                       <div className="muted small">{c.designation} · {c.grade} · {c.total_exp_years} yrs · {c.base_location}</div>
-                      <div className="small">{c.flags.map((f) => <Badge key={f} tone={f === "rotation_due" ? "red" : "grey"}>{label(f)}</Badge>)}</div></td>
+                      <div className="small">{c.flags.map((f) => <Badge key={f} tone={f === "rotation_due" ? "red" : "grey"}>{label(f)}</Badge>)}</div>
+                      {why.data?.explanations?.[c.emp_id] ? (
+                        <div className="why">{why.data.explanations[c.emp_id].text}
+                          {why.data.explanations[c.emp_id].source === "gemini" && <span className="ai-tag" title="Written by Gemini from the match facts, then fact-checked">Gemini</span>}</div>
+                      ) : why.loading && c.rank <= 15 && !["rejected", "release_rejected", "client_rejected"].includes(c.status) ? <div className="why muted">Writing explanation…</div> : null}</td>
                     <td><div className="score"><span style={{ width: `${c.score}%` }} /></div>
                       <b>{c.score}</b> <Badge tone={FIT_TONE[c.fit_label]}>{c.fit_label}</Badge></td>
                     <td><Badge tone={POOL_TONE[c.pool]}>{label(c.pool)}</Badge>

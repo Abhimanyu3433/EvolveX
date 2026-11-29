@@ -126,6 +126,9 @@ builds the Docker image.
 
 Weights and thresholds are constants at the top of `matching.py`.
 
+Someone from an unrelated role family (not their own, the one they were hired for, or a related family) is considered only
+when they meet every mandatory skill — partially matching skill lists alone don't rank them (`different_role` exclusion).
+
 ## Demand assistant (Stage 4) — `backend/app/services/chat/`
 A slot-filling conversation that asks, one question at a time, for everything a demand needs: role & positions →
 mandatory skills (+ levels) → good-to-have → experience/grade → account → project → locations & remote → work mode →
@@ -185,6 +188,21 @@ as a prerequisite in a higher-ranked path are not repeated. Employees can **star
 Managers see the **Upskilling advisor**: the most-recommended skills across the bench (→ “Plan batch” in the training
 planner) and every bench person's top 3, longest on bench first. The bench snapshot (`upskill_recs`) takes ~5 s to
 compute and is refreshed with *Recompute*.
+
+Only skills on the person's path are recommended: part of their current or hired-for role, building on a skill they hold
+at level 2+ (prerequisite / adjacent / same family), one they already have at a low level, or domain knowledge in an
+industry they already work in. Anything else would be a career switch, not upskilling (a data engineer is never pointed at
+manual testing just because QA demand is high).
+
+## Where AI is used
+- **Demand assistant** (chat and email intake): Gemini turns free text / JD files into demand fields; the rule parser fills gaps and takes over if Gemini is off.
+- **Shortlist explanations** (`services/explain.py`): one or two sentences per top candidate — why they fit, gaps and training,
+  availability, approvals — on the demand page, in shortlist emails and on share links. Gemini writes them from the match
+  facts in one call per demand; any sentence with a number not in that candidate's facts is discarded (fact check) and a
+  deterministic template is used instead. Cached until the candidate's facts change.
+- **Digest summaries**: every digest gets a template summary; when opened or emailed, Gemini rewrites it from the digest items
+  (same fact check), cached per digest.
+Without `GEMINI_API_KEY` everything works with the templates. Gemini calls have short timeouts and pause for 2 minutes after an outage.
 
 ## Email intake, shareable shortlists and weekly digests — `backend/app/services/mail/`, `sharing.py`, `digests.py`
 People keep emailing HR instead of opening a tool, so the tool answers email.

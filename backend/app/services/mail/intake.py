@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from ... import config
 from ...db import connect, one, rows
 from ...migrations import ensure_schema
-from .. import demands, documents, matching, sharing
+from .. import demands, documents, explain, matching, sharing
 from ..chat import graph, jd_file, service as chat
 from ..errors import BadRequest, Forbidden, NotFound, ServiceError
 from . import compose, message, transport
@@ -280,7 +280,10 @@ def _send_shortlist(conn, user, sid, demand_id, reply, done, extra):
         share = sharing.create(conn, user, demand_id, source="email")
     except ServiceError:
         pass                                            # no candidates → no link
-    out = reply(compose.shortlist(user["first_name"], d, m, share, extra), session_id=sid, user_id=user["user_id"], demand_id=demand_id)
+    top = [c for c in m["candidates"] if c.get("status") not in ("rejected", "release_rejected", "client_rejected")][:10]
+    whys = explain.for_candidates(conn, demand_id, top)
+    out = reply(compose.shortlist(user["first_name"], d, m, share, extra, whys=whys), session_id=sid, user_id=user["user_id"],
+                demand_id=demand_id)
     return done("shortlist_sent", demand_id=demand_id, reply_id=out.get("id"))
 
 

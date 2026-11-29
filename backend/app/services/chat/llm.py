@@ -121,16 +121,35 @@ class GeminiExtractor:
         self.models = [model] + [m for m in FALLBACK_MODELS if m != model]
         self.last_model = model
 
-    def _config(self):
-        kw = dict(system_instruction=SYSTEM, temperature=0, response_mime_type="application/json", response_schema=Patch)
+    def _config(self, system: str = SYSTEM, schema=Patch, temperature: float = 0):
+        kw = dict(system_instruction=system, temperature=temperature, response_mime_type="application/json", response_schema=schema)
         try:
             kw["automatic_function_calling"] = self.types.AutomaticFunctionCallingConfig(disable=True)
         except Exception:
             pass
         return self.types.GenerateContentConfig(**kw)
 
-    def _call(self, model: str, prompt: str) -> str:
-        return self.client.models.generate_content(model=model, contents=prompt, config=self._config()).text
+    def _call(self, model: str, prompt: str, config=None) -> str:
+        return self.client.models.generate_content(model=model, contents=prompt, config=config or self._config()).text
+
+    def generate(self, system: str, prompt: str, schema, temperature: float = 0.2):
+        """Any structured generation (explanations, summaries) with the same model fallbacks and time budget."""
+        cfg = self._config(system, schema, temperature)
+        start, last_err = time.monotonic(), None
+        for model in self.models:
+            if time.monotonic() - start > TURN_BUDGET_S - CALL_TIMEOUT_S and last_err:
+                break
+            try:
+                raw = self._call(model, prompt, cfg)
+                self.last_model = model
+                return json.loads(raw)
+            except Exception as e:
+                last_err = e
+                kind = _kind(e)
+                log.warning("Gemini model %s failed (%s): %s", model, kind, str(e)[:300])
+                if kind == "auth":
+                    break
+        raise last_err or RuntimeError("Gemini unavailable")
 
     def extract(self, text: str, asked: str | None, ctx, draft: dict) -> dict:
         prompt = _prompt(text, asked, ctx, draft)
@@ -220,3 +239,20 @@ def understand(text: str, asked: str | None, ctx, draft: dict) -> tuple[dict, st
     if g.get("intent") in (None, "unknown") and rb.get("intent") not in (None, "unknown"):
         merged["intent"] = rb["intent"]
     return merged, "gemini"
+
+
+def generate_json(system: str, prompt: str, schema) -> tuple[dict | list | None, str]:
+    """Structured generation for features other than the chat. Returns (data, source); data is None when Gemini is off,
+    paused after an outage, or fails — callers then use their own deterministic text."""
+    global _COOLDOWN_UNTIL
+    if mode()["mode"] != "gemini":
+        return None, "template"
+    if time.monotonic() < _COOLDOWN_UNTIL:
+        return None, "template (Gemini paused after an outage)"
+    try:
+        return _EXTRACTOR.generate(system, prompt, schema), "gemini"
+    except Exception as e:
+        log.warning("Gemini generation failed, using template: %s", str(e)[:300])
+        if _kind(e) == "busy":
+            _COOLDOWN_UNTIL = time.monotonic() + COOLDOWN_S
+        return None, "template (Gemini error)"

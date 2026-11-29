@@ -8,6 +8,7 @@ ADD_COLUMNS = {
                        "proof_file": "TEXT", "proof_name": "TEXT", "proof_kind": "TEXT", "proof_size": "INTEGER",
                        "proof_uploaded_on": "TEXT", "proof_checks": "TEXT"},
     "employee_skills": {"updated_on": "TEXT"},
+    "digests": {"summary": "TEXT", "summary_source": "TEXT"},
     "demands": {"last_matched_on": "TEXT", "last_matched_by": "TEXT", "match_stats": "TEXT", "source": "TEXT"},
     "training_batches": {"plan_id": "TEXT"},
     "training_enrollments": {"plan_id": "TEXT"},
@@ -56,6 +57,9 @@ CREATE_TABLES = [
     """CREATE TABLE IF NOT EXISTS digests (
         id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, period TEXT NOT NULL, created_on TEXT, headline TEXT,
         items TEXT, item_count INTEGER, emailed INTEGER DEFAULT 0, email_status TEXT, read_on TEXT, UNIQUE(user_id, period))""",
+    """CREATE TABLE IF NOT EXISTS match_explanations (
+        demand_id TEXT NOT NULL, emp_id TEXT NOT NULL, sig TEXT, text TEXT, source TEXT, created_on TEXT,
+        PRIMARY KEY (demand_id, emp_id))""",
     """CREATE TABLE IF NOT EXISTS match_events (
         id INTEGER PRIMARY KEY AUTOINCREMENT, demand_id TEXT, emp_id TEXT, action TEXT, actor_id TEXT, at TEXT, note TEXT)""",
 ]

@@ -7,6 +7,8 @@ Score (0-100) for each skill s the person doesn't have at level 3+:
     20 · Adjacency   how close s is to skills they already have (prerequisites, related tools, same family)
     15 · Role fit    s is core/common for their role family (or the role they were hired for)
     −5 · Effort      course days including missing prerequisites (30 working days = full penalty)
+Only skills on the person's path are scored: part of their role, building on what they know, or domain knowledge in an
+industry they already work in — anything else would be a career switch, not upskilling.
 Each recommendation comes with reasons, an ordered learning path and any open seats in scheduled batches.
 """
 from __future__ import annotations
@@ -96,6 +98,24 @@ def load_person(conn, emp_id: str) -> dict:
 
 
 # ---------------------------------------------------------------- core
+BUILD_ON_STRENGTH = 0.3
+
+
+def _on_path(ctx: Context, person: dict, sid: str, fam: dict, hired: dict) -> bool:
+    """Recommend a skill only if it is part of the person's role (current or hired-for), builds on a skill they hold at
+    level 2+ (prerequisite / adjacent / same family, strength 0.3+), they already have it at a low level, or it is domain
+    knowledge in an industry they already work in."""
+    held = person["skills"]
+    if sid in fam or sid in hired or sid in held:
+        return True
+    if any(o in held and held[o][0] >= 2 and strength >= BUILD_ON_STRENGTH for o, strength in ctx.ref.adj.get(sid, [])):
+        return True
+    s = ctx.skills.get(sid, {})
+    if s.get("type") == "domain":
+        return any(ctx.skills.get(o, {}).get("category") == s.get("category") for o in held)
+    return False
+
+
 def recommend(ctx: Context, person: dict, top: int = 5) -> dict:
     if person["function"] != "Delivery":
         return {"emp_id": person["emp_id"], "recommendations": [], "relevant_demands": 0, "note": "Not a delivery role"}
@@ -140,6 +160,8 @@ def recommend(ctx: Context, person: dict, top: int = 5) -> dict:
 
     recs = []
     for sid in cands:
+        if not _on_path(ctx, person, sid, fam, hired):
+            continue                                     # a career switch, not upskilling
         u = unlock.get(sid, {"eligible": 0, "full": 0, "gain": 0.0, "demands": []})
         u_raw = u["full"] + 0.5 * u["eligible"] + u["gain"] / 100
         f_unlock = 1 - math.exp(-u_raw / 2.5)

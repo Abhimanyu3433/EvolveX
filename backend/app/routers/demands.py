@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query
 from ..deps import current_user, get_db, privileged
 from ..schemas import DemandIn, DemandStatusIn, MatchActionIn, ReleaseDecisionIn
 from ..services import demands as svc
-from ..services import matching
+from ..services import explain, matching
 
 router = APIRouter(prefix="/api", tags=["demands & matching"])
 
@@ -45,6 +45,12 @@ def run_match(demand_id: str, include_all_allocated: bool = False, user=Depends(
 @router.get("/demands/{demand_id}/matches")
 def get_matches(demand_id: str, user=Depends(privileged), conn=Depends(get_db)):
     return matching.list_matches(conn, demand_id)
+
+
+@router.get("/demands/{demand_id}/explanations")
+def explanations(demand_id: str, top: int = Query(10, ge=1, le=25), user=Depends(privileged), conn=Depends(get_db)):
+    """One or two sentences per top candidate on why they fit (Gemini, fact-checked, or a template)."""
+    return explain.for_demand(conn, demand_id, top)
 
 
 @router.post("/demands/{demand_id}/matches/{emp_id}/action")

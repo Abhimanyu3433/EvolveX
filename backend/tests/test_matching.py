@@ -148,3 +148,22 @@ def test_existing_generated_demand(conn):
     did = one(conn, "SELECT demand_id FROM demands WHERE status='Open' ORDER BY demand_id LIMIT 1")["demand_id"]
     res = matching.run_and_store(conn, did)
     assert res["stats"]["pool_size"] > 0
+
+
+def test_unrelated_role_needs_every_mandatory_skill(conn):
+    spec = matching.load_spec(conn, one(conn, "SELECT demand_id FROM demands WHERE status='Open' AND role_family='QA' LIMIT 1")["demand_id"])
+    ref = matching.get_reference(conn)
+    today = config.as_of()
+    pool = [p for p in matching.load_pool(conn, spec) if p["role_family"] == "DATA_ENG"
+            and matching._role_fit(p, spec["role_family"]) == matching.UNRELATED_ROLE_FIT]     # not hired as QA either
+    assert pool
+    reasons = {matching.score_candidate(p, spec, ref, today)[1] for p in pool}
+    assert "different_role" in reasons or reasons <= {"grade", "location", "skills", "cool_off", "already_on_project", None}
+    for p in pool:
+        r, why = matching.score_candidate(p, spec, ref, today)
+        if r:                                              # a data engineer only ranks for QA with every mandatory skill
+            assert r["mandatory_met"] == r["mandatory_total"]
+    # give one of them every mandatory skill: now they rank
+    p = dict(pool[0], skills={**pool[0]["skills"], **{m["skill_id"]: (5, today.isoformat(), True) for m in spec["mandatory"]}})
+    r, why = matching.score_candidate(p, spec, ref, today)
+    assert why != "different_role"

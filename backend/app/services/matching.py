@@ -198,6 +198,9 @@ def _experience_fit(exp, lo, hi):
     return max(0.4, 1 - (exp - hi) * 0.15)
 
 
+UNRELATED_ROLE_FIT = 0.1
+
+
 def _role_fit(cand, fam):
     if not fam:
         return 1.0
@@ -207,7 +210,7 @@ def _role_fit(cand, fam):
         return 0.7
     if fam in RELATED_FAMILIES.get(cand["role_family"], set()):
         return 0.45
-    return 0.1
+    return UNRELATED_ROLE_FIT
 
 
 def _availability(cand, spec, today):
@@ -277,6 +280,9 @@ def score_candidate(cand, spec, ref, today):
     m_cov, m_detail = _coverage(cand, spec["mandatory"], ref, today)
     if m_cov < MIN_MANDATORY_COVERAGE:
         return None, "skills"
+    role_fit = _role_fit(cand, spec.get("role_family"))
+    if role_fit <= UNRELATED_ROLE_FIT and not all(g["met"] for g in m_detail):
+        return None, "different_role"          # an unrelated role family ranks only when it meets every mandatory skill
     n_cov, n_detail = _coverage(cand, spec["nice"], ref, today)
     avail, pool, avail_label = _availability(cand, spec, today)
     needed = _d(spec["needed_by"])
@@ -284,7 +290,7 @@ def score_candidate(cand, spec, ref, today):
     fits = {
         "mandatory": m_cov, "nice": n_cov,
         "experience": _experience_fit(cand["total_exp_years"], spec["exp_min"], spec["exp_max"]),
-        "role": _role_fit(cand, spec.get("role_family")),
+        "role": role_fit,
         "context": _context_fit(cand, spec),
         "availability": 1.0 if late <= 0 else max(0.0, 1 - late / 60),
         "location": loc_fit,

@@ -18,8 +18,11 @@ import time
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 
+from pydantic import BaseModel
+
 from .. import config
 from ..db import one, rows
+from .chat import llm
 from .errors import NotFound
 
 LIMIT = 8
@@ -173,6 +176,68 @@ def build(conn) -> dict[str, list[dict]]:
     return {uid: s.list() for uid, s in out.items()}
 
 
+# ---------------------------------------------------------------- summaries
+PHRASES = {                     # section key → how to say "n" of them
+    "demands": lambda n, a: f"{n} open demand{'s' if n != 1 else ''}" + (f" ({a} need{'s' if a == 1 else ''} action)" if a else ""),
+    "approvals": lambda n, a: f"{n} release approval{'s' if n != 1 else ''} waiting for you",
+    "residency": lambda n, a: f"{n} of your people past the residency limit",
+    "residency_soon": lambda n, a: f"{n} more reaching it soon",
+    "rolloff": lambda n, a: f"{n} rolling off in the next 30 days",
+    "hr": lambda n, a: f"{n} HR item{'s' if n != 1 else ''} for your IBU",
+    "me": lambda n, a: f"{n} update{'s' if n != 1 else ''} about you",
+}
+ORDER = ["approvals", "demands", "residency", "residency_soon", "rolloff", "hr", "me"]
+
+
+def template_summary(sections: list[dict]) -> str:
+    by = {s["key"]: s for s in sections}
+    bits = [PHRASES[k](len(by[k]["items"]) + by[k]["more"], by[k]["actions"]) for k in ORDER if k in by]
+    if not bits:
+        return "Nothing needs your attention this week."
+    first = next((by[k]["items"][0]["text"] for k in ORDER if k in by and by[k]["actions"]), None)
+    text = "This week: " + "; ".join(bits) + "."
+    if first:
+        text += f" Start with: {first}."
+    return text
+
+
+class _Summary(BaseModel):
+    summary: str
+
+
+SUMMARY_SYSTEM = """You write the opening paragraph of a weekly work digest for one person at an IT services company.
+Write 2-3 plain sentences (max 70 words): what needs their attention first and why, then what else is there.
+Use ONLY the items given — never invent names, numbers, dates or advice. No greeting, no sign-off, no bullet points.
+Return JSON {"summary": "..."}."""
+
+
+def ai_summary(sections: list[dict]) -> tuple[str | None, str]:
+    from .explain import grounded                     # same number check as shortlist explanations
+    brief = [{"section": s["title"], "items": [i["text"] for i in s["items"]], "more": s["more"], "needing_action": s["actions"]}
+             for s in sections]
+    data, source = llm.generate_json(SUMMARY_SYSTEM, json.dumps(brief, ensure_ascii=False), _Summary)
+    text = (data or {}).get("summary", "").strip() if isinstance(data, dict) else ""
+    if not text:
+        return None, source
+    facts = {"items": brief}
+    if not grounded(text, facts) and len(text) <= 600:
+        return None, "template (AI text failed the fact check)"
+    return (text, "gemini") if len(text) <= 600 else (None, "template (AI text too long)")
+
+
+def ensure_ai_summary(conn, d: dict) -> dict:
+    """Upgrade a digest's template summary to a Gemini one (cached) when Gemini is available."""
+    if d.get("summary_source") == "gemini" or llm.mode()["mode"] != "gemini":
+        return d
+    items = d["items"] if isinstance(d["items"], list) else json.loads(d["items"])
+    text, source = ai_summary(items)
+    if text:
+        conn.execute("UPDATE digests SET summary=?, summary_source='gemini' WHERE id=?", (text, d["id"]))
+        conn.commit()
+        d = {**d, "summary": text, "summary_source": "gemini"}
+    return d
+
+
 def _headline(sections: list[dict]) -> str:
     acts = sum(s["actions"] for s in sections)
     total = sum(len(s["items"]) + s["more"] for s in sections)
@@ -195,8 +260,9 @@ def generate(conn, send_email: bool = True) -> dict:
             continue
         head = _headline(sections)
         n = sum(len(s["items"]) + s["more"] for s in sections)
-        conn.execute("INSERT INTO digests (user_id, period, created_on, headline, items, item_count) VALUES (?,?,?,?,?,?)",
-                     (uid, period, _now(), head, json.dumps(sections), n))
+        conn.execute("""INSERT INTO digests (user_id, period, created_on, headline, items, item_count, summary, summary_source)
+                        VALUES (?,?,?,?,?,?,?, 'template')""",
+                     (uid, period, _now(), head, json.dumps(sections), n, template_summary(sections)))
         made += 1
     conn.commit()
     if send_email:
@@ -204,7 +270,8 @@ def generate(conn, send_email: bool = True) -> dict:
             d = one(conn, "SELECT * FROM digests WHERE user_id=? AND period=?", (uid, period))
             if not d:
                 continue
-            text, h = compose.digest(names.get(uid, ""), _fmt(period), d["headline"], json.loads(d["items"]))
+            d = ensure_ai_summary(conn, d)
+            text, h = compose.digest(names.get(uid, ""), _fmt(period), d["headline"], json.loads(d["items"]), d.get("summary"))
             res = intake.send(conn, addr, f"Your Coforce Talent digest — week of {_fmt(period)}: {d['headline']}", text, h,
                               "digest", user_id=uid)
             ok = res.get("status") not in ("failed", "off")
@@ -225,6 +292,7 @@ def for_user(conn, user_id: str, period: str | None = None) -> dict:
     if d:
         d["items"] = json.loads(d["items"])
         d["emailed"] = bool(d["emailed"])
+        d = ensure_ai_summary(conn, d)
     last = one(conn, "SELECT max(created_on) at FROM digests")
     return {"digest": d, "history": hist, "last_generated": last["at"] if last else None,
             "linked_address": (one(conn, "SELECT address FROM mail_aliases WHERE user_id=? LIMIT 1", (user_id,)) or {}).get("address")}

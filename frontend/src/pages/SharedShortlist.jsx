@@ -49,6 +49,7 @@ export default function SharedShortlist() {
               <tr key={c.emp_id}>
                 <td className="num">{i + 1}</td>
                 <td><b>{c.name}</b><div className="muted small">{c.emp_id} · {c.designation} · {c.grade} · {c.experience_years} yrs · {c.location}</div>
+                  {c.why && <div className="why">{c.why}{c.why_source === "gemini" && <span className="ai-tag">Gemini</span>}</div>}
                   {c.note && <div className="share-note">{c.note}</div>}</td>
                 <td><Badge tone={FIT_TONE[c.fit]}>{c.fit}</Badge><div className="small">{c.score} · {c.mandatory_met}/{c.mandatory_total} mandatory</div></td>
                 <td className="small">{POOL[c.pool] || c.pool}<div>{c.availability}</div>

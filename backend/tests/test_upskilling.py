@@ -99,3 +99,34 @@ def test_bench_overview(conn):
 def test_corporate_staff_get_nothing(conn, ctx):
     hr = one(conn, "SELECT emp_id FROM employees WHERE function='Corporate' LIMIT 1")["emp_id"]
     assert upskilling.recommend(ctx, upskilling.load_person(conn, hr))["recommendations"] == []
+
+
+def test_no_career_switch_recommendations(conn, ctx):
+    """A data engineer on bench is never pointed at skills unrelated to their role and knowledge (e.g. manual testing)."""
+    des = [r["emp_id"] for r in rows(conn, """SELECT emp_id FROM employees WHERE status='bench' AND role_family='DATA_ENG'
+                                             ORDER BY emp_id LIMIT 12""")]
+    assert des
+    qa_only = {r["skill_id"] for r in rows(conn, """SELECT skill_id FROM role_family_skills WHERE role_family='QA'
+                                                    AND skill_id NOT IN (SELECT skill_id FROM role_family_skills
+                                                                         WHERE role_family='DATA_ENG')""")}
+    for eid in des:
+        person = upskilling.load_person(conn, eid)
+        fam = ctx.family_tier.get(person["role_family"], {})
+        hired = ctx.family_tier.get(person["hired_role_family"], {})
+        for r in upskilling.recommend(ctx, person, top=10)["recommendations"]:
+            assert upskilling._on_path(ctx, person, r["skill_id"], fam, hired), r["skill"]
+            if r["skill_id"] in qa_only:                          # only if it genuinely builds on what they know
+                assert any(o in person["skills"] for o, _ in ctx.ref.adj.get(r["skill_id"], []))
+
+
+def test_on_path_rules(conn, ctx):
+    eid = bench_ids(conn, 1)[0]
+    person = upskilling.load_person(conn, eid)
+    fam = ctx.family_tier.get(person["role_family"], {})
+    held_id = next(iter(person["skills"]))
+    assert upskilling._on_path(ctx, person, held_id, fam, {})                     # already has it
+    role_skill = next(iter(fam))
+    assert upskilling._on_path(ctx, {**person, "skills": {}}, role_skill, fam, {})  # part of the role
+    unrelated = next(s for s in ctx.skills if s not in fam and s not in person["skills"]
+                     and ctx.skills[s]["type"] not in ("domain",) and not ctx.ref.adj.get(s))
+    assert not upskilling._on_path(ctx, {**person, "skills": {}}, unrelated, fam, {})

@@ -126,7 +126,9 @@ def need_more(first_name: str, view: dict, notes: list[str], supply_line: str | 
 
 
 # ---------------------------------------------------------------- shortlist
-def shortlist(first_name: str, demand: dict, matches: dict, share: dict | None, extra: list[str], top: int = 10) -> tuple[str, str]:
+def shortlist(first_name: str, demand: dict, matches: dict, share: dict | None, extra: list[str], top: int = 10,
+              whys: dict | None = None) -> tuple[str, str]:
+    whys = whys or {}
     st = matches.get("stats") or demand.get("match_stats") or {}
     cands = [c for c in matches["candidates"] if c.get("status") not in ("rejected", "release_rejected", "client_rejected")][:top]
     app_url = f"{config.PUBLIC_URL}/demands/{demand['demand_id']}"
@@ -154,6 +156,8 @@ def shortlist(first_name: str, demand: dict, matches: dict, share: dict | None, 
             lines.append(f"{c['rank']:>2}. {c['name']} ({c['emp_id']}) — {c['designation']}, {c['grade']}, {c.get('base_location')}")
             lines.append(f"    {c['fit_label']} fit, score {c['score']:.0f} · mandatory {c['mandatory_met']}/{c['mandatory_total']} · "
                          f"{avail(c)} · gaps: {gaps(c)}")
+            if whys.get(c["emp_id"]):
+                lines.append(f"    Why: {whys[c['emp_id']]['text']}")
     else:
         lines += ["", "No internal candidates passed the filters (grade, location, availability, skills). "
                       "Consider relaxing a mandatory skill or the location, or plan training in the app."]
@@ -168,7 +172,9 @@ def shortlist(first_name: str, demand: dict, matches: dict, share: dict | None, 
     trs = "".join(
         f"<tr><td style='{CSS_TD}'>{c['rank']}</td>"
         f"<td style='{CSS_TD}'><b>{html.escape(c['name'])}</b><br><span style='color:#6b7280'>{html.escape(c['emp_id'])} · "
-        f"{html.escape(c['designation'])} · {html.escape(c['grade'])}</span></td>"
+        f"{html.escape(c['designation'])} · {html.escape(c['grade'])}</span>"
+        + (f"<div style='margin-top:4px;color:#374151;font-size:12px'>{html.escape(whys[c['emp_id']]['text'])}</div>"
+           if whys.get(c["emp_id"]) else "") + "</td>"
         f"<td style='{CSS_TD}'>{html.escape(c.get('base_location') or '')}</td>"
         f"<td style='{CSS_TD}'>{html.escape(avail(c))}</td>"
         f"<td style='{CSS_TD}'>{html.escape(c['fit_label'])}<br><span style='color:#6b7280'>{c['score']:.0f} · "
@@ -202,11 +208,14 @@ def notice(first_name: str | None, message: str) -> tuple[str, str]:
 
 
 # ---------------------------------------------------------------- weekly digest
-def digest(first_name: str, period: str, headline: str, sections: list[dict]) -> tuple[str, str]:
+def digest(first_name: str, period: str, headline: str, sections: list[dict], summary: str | None = None) -> tuple[str, str]:
     url = f"{config.PUBLIC_URL}/digest"
     lines = [f"Hi {first_name},", "", f"Your Coforce Talent digest for the week of {period}: {headline}", ""]
     h = [f"<p style='{CSS_P}'>Hi {html.escape(first_name)},</p>",
          f"<p style='{CSS_P}'>Your Coforce Talent digest for the week of {html.escape(period)}: <b>{html.escape(headline)}</b></p>"]
+    if summary:
+        lines += [summary, ""]
+        h.append(f"<p style='{CSS_P};background:#f3f4f6;padding:8px 10px;border-radius:6px'>{html.escape(summary)}</p>")
     for s in sections:
         lines.append(s["title"] + ":")
         lis = []

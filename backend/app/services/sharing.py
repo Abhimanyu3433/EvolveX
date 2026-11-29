@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 from .. import config
 from ..db import one, rows
-from . import demands, matching
+from . import demands, explain, matching
 from .errors import BadRequest, Forbidden, NotFound
 
 DROPPED = {"rejected", "release_rejected", "client_rejected"}
@@ -28,7 +28,7 @@ def url(token: str) -> str:
     return f"{config.PUBLIC_URL}/share/{token}"
 
 
-def _candidate(c: dict, note: str | None) -> dict:
+def _candidate(c: dict, note: str | None, why: dict | None = None) -> dict:
     return {
         "rank": c["rank"], "emp_id": c["emp_id"], "name": c["name"], "designation": c["designation"], "grade": c["grade"],
         "role_family": c.get("role_family_name"), "experience_years": c.get("total_exp_years"),
@@ -39,6 +39,7 @@ def _candidate(c: dict, note: str | None) -> dict:
         "gaps": [{"name": g["name"], "kind": g.get("kind"), "training_days": g.get("training_days")} for g in c.get("gaps", [])],
         "ready_by": c.get("ready_by"), "release_approval_needed": bool(c.get("requires_approval")),
         "pipeline_status": c.get("status"), "note": (note or "").strip()[:300] or None,
+        "why": (why or {}).get("text"), "why_source": (why or {}).get("source"),
     }
 
 
@@ -61,6 +62,7 @@ def create(conn, user: dict, demand_id: str, emp_ids: list[str] | None = None, n
     days = int(days or config.SHARE_DAYS)
     if not 1 <= days <= 90:
         raise BadRequest("Links can last between 1 and 90 days")
+    whys = explain.for_candidates(conn, demand_id, picked)
     me = one(conn, "SELECT first_name || ' ' || last_name AS name, designation FROM employees WHERE emp_id=?", (user["user_id"],))
     snapshot = {
         "demand": {k: d.get(k) for k in ("demand_id", "role_title", "positions", "grade_min", "grade_max", "exp_min", "exp_max",
@@ -70,7 +72,7 @@ def create(conn, user: dict, demand_id: str, emp_ids: list[str] | None = None, n
                      "nice": [s["name"] for s in d["skills"] if not s["mandatory"]]},
         "stats": {k: (d.get("match_stats") or {}).get(k) for k in ("eligible", "fully_matching", "fully_matching_in_time",
                                                                     "ready_in_time_with_training")},
-        "candidates": [_candidate(c, (notes or {}).get(c["emp_id"])) for c in picked],
+        "candidates": [_candidate(c, (notes or {}).get(c["emp_id"]), whys.get(c["emp_id"])) for c in picked],
         "shared_by": {"name": me["name"] if me else user["user_id"], "designation": me["designation"] if me else None,
                       "role": user["app_role"]},
         "note": (note or "").strip()[:1000] or None,
