@@ -41,12 +41,13 @@ def test_tfidf_search_and_hybrid(conn):
     st = semantic.build(conn, "tfidf")
     assert st["ready"] and st["backend"] == "tfidf" and st["profiles"] > 9000
     r = semantic.search(conn, "analyst who builds interactive management dashboards and reports", limit=10)
-    assert r["ready"] and r["skills_named"] == [] and len(r["results"]) == 10
+    assert r["ready"] and r["skills_named"] == [] and len(r["results"]) == 10 and r["mode"] == "tfidf"
     fams = {x["role_family_name"] for x in r["results"]}
     assert any("BI" in f or "Analytics" in f or "Business Intelligence" in f for f in fams), fams
     assert all(x["evidence"] for x in r["results"])
     h = semantic.search(conn, "Power BI developer with DAX", limit=10, statuses=["bench"])
     assert set(h["skills_named"]) == {"Power BI", "DAX"} and all(x["status"] == "bench" for x in h["results"])
+    assert h["mode"] == "tfidf + keywords"
     assert semantic.search(conn, "zzzz qqqq", limit=5)["results"] == []
 
 
@@ -102,8 +103,11 @@ def test_transformer_path_with_fake_encoder(conn, monkeypatch, tmp_path):
     eid = one(conn, "SELECT emp_id FROM employees WHERE function='Delivery' ORDER BY emp_id LIMIT 1")["emp_id"]
     employees.add_or_update_skill(conn, eid, "dbt", 3)
     assert semantic.build(conn)["recomputed"] == 1                         # only the changed profile is re-embedded
-    r = semantic.search(conn, "data engineer with spark pipelines", limit=5)
-    assert r["ready"] and r["backend"] == "transformer" and len(r["results"]) == 5
+    r = semantic.search(conn, "someone who builds large data processing jobs", limit=5)
+    assert r["ready"] and r["backend"] == "transformer" and len(r["results"]) == 5 and r["mode"] == "transformer"
+    k = semantic.search(conn, "data engineer with PySpark and Databricks", limit=5)
+    assert k["mode"] == "transformer + keywords" and {"PySpark", "Databricks"} <= set(k["skills_named"])
+    assert semantic.status(conn)["search"] == "transformer + keywords"
     did = one(conn, "SELECT demand_id FROM demands WHERE status='Open' ORDER BY demand_id LIMIT 1")["demand_id"]
     assert matching.run(conn, matching.load_spec(conn, did), limit=3)["semantic"] == "transformer"
     semantic.reset()
@@ -115,3 +119,13 @@ def test_adjust_edge_cases():
     assert "semantic" not in r[0]["breakdown"]
     semantic.adjust(r, {"a": 0.1, "b": 0.9}, "tfidf")
     assert r[0]["breakdown"]["semantic"]["points"] < 0 < r[1]["breakdown"]["semantic"]["points"] and r[1]["score"] <= 100
+
+
+def test_hybrid_weight():
+    sim = np.array([1.0, 0.5, 0.0], dtype=np.float32)
+    ids = ["a", "b", "c"]
+    kw = {"c": 4.0}
+    assert np.allclose(semantic.hybrid(sim, ids, kw, 0.5), [0.5, 0.25, 0.5])
+    assert np.allclose(semantic.hybrid(sim, ids, kw, 0.0), sim)            # meaning only
+    assert np.allclose(semantic.hybrid(sim, ids, {}, 0.5), sim)            # no skill named → similarity only
+    assert np.allclose(semantic.hybrid(sim, ids, kw, 1.0), [0, 0, 1])

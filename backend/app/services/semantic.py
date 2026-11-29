@@ -35,6 +35,7 @@ log = logging.getLogger("coforce.semantic")
 MODE = os.getenv("COFORCE_SEMANTIC", "auto").lower()
 MODEL = os.getenv("COFORCE_EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 POINTS = float(os.getenv("COFORCE_SEMANTIC_POINTS", "6"))
+KEYWORD_WEIGHT = min(1.0, max(0.0, float(os.getenv("COFORCE_SEARCH_KEYWORD_WEIGHT", "0.5"))))   # search: share given to skill names
 LEVEL = {1: "basic", 2: "beginner", 3: "working", 4: "advanced", 5: "expert"}
 STOP = set("a an and are as at be by for from has have in is it of on or the to with was were will this that their our "
            "coforce looking engagement experience years year location shift hybrid office remote work mandatory good "
@@ -289,6 +290,8 @@ def status(conn) -> dict:
     s.setdefault("ready", key in _INDEX)
     s["mode"] = MODE
     s["points"] = POINTS
+    s["search"] = search_mode(s["backend"], True) if s["backend"] != "off" else "keywords only"
+    s["keyword_weight"] = KEYWORD_WEIGHT
     s["model"] = s.get("model") or (MODEL if s["backend"] == "transformer" else "tf-idf (words + word pairs)" if s["backend"] == "tfidf" else None)
     s["transformer_installed"] = backend() == "transformer" or _transformer_installed()
     return s
@@ -347,14 +350,21 @@ def keyword_scores(conn, query: str) -> tuple[dict[str, float], list[str]]:
     return dict(score), found
 
 
-def hybrid(sim: np.ndarray, ids: list[str], kw: dict[str, float]) -> np.ndarray:
-    """Half similarity, half skill keywords (each scaled to its best score); pure similarity when no skill is named."""
-    if not kw:
+def hybrid(sim: np.ndarray, ids: list[str], kw: dict[str, float], weight: float | None = None) -> np.ndarray:
+    """Similarity blended with skill keywords (each scaled to its best score; KEYWORD_WEIGHT to keywords, default half).
+    Pure similarity when no skill is named. Transformer + keywords was the best method in the evaluation (P@20 0.91)."""
+    w = KEYWORD_WEIGHT if weight is None else weight
+    if not kw or w <= 0:
         return sim
     top_s = float(sim.max()) or 1.0
     top_k = max(kw.values()) or 1.0
     k = np.array([kw.get(e, 0.0) for e in ids], dtype=np.float32)
-    return 0.5 * np.clip(sim, 0, None) / top_s + 0.5 * k / top_k
+    return (1 - w) * np.clip(sim, 0, None) / top_s + w * k / top_k
+
+
+def search_mode(kind: str, skills_named: bool) -> str:
+    """What a search actually used: 'transformer + keywords', 'transformer', 'tfidf + keywords' or 'tfidf'."""
+    return f"{kind} + keywords" if skills_named and KEYWORD_WEIGHT > 0 else kind
 
 
 def search(conn, query: str, limit: int = 25, statuses: list[str] | None = None) -> dict:
@@ -381,8 +391,9 @@ def search(conn, query: str, limit: int = 25, statuses: list[str] | None = None)
             break
     from .skills import get_index
     named = [get_index(conn).get(s)["name"] for s in found]
+    mode = search_mode(idx.kind, bool(found))
     if not picked:
-        return {"ready": True, "backend": idx.kind, "model": idx.model, "skills_named": named, "results": []}
+        return {"ready": True, "backend": idx.kind, "mode": mode, "model": idx.model, "skills_named": named, "results": []}
     info = {r["emp_id"]: r for r in rows(conn, f"""SELECT e.emp_id, e.first_name || ' ' || e.last_name AS name, e.designation, e.grade,
                                                        e.role_family_name, e.base_location, e.status, e.total_exp_years, e.ibu_id,
                                                        r.availability_date, r.bench_aging_days
@@ -396,4 +407,4 @@ def search(conn, query: str, limit: int = 25, statuses: list[str] | None = None)
         sentences = re.split(r"(?<=[.:])\s+(?=[A-Z])", t)
         best = max(sentences, key=lambda x: len(q & set(_tokens(x)))) if sentences else ""
         out.append({**info.get(e, {"emp_id": e}), "similarity": round(s, 3), "evidence": best[:220]})
-    return {"ready": True, "backend": idx.kind, "model": idx.model, "skills_named": named, "results": out}
+    return {"ready": True, "backend": idx.kind, "mode": mode, "model": idx.model, "skills_named": named, "results": out}

@@ -54,6 +54,9 @@ export default function SystemPage() {
               <div className="small muted">{sem.data.model}</div></div>
             <div><div className="muted small">Profiles indexed</div><b>{sem.data.ready && sem.data.profiles != null ? Number(sem.data.profiles).toLocaleString("en-IN") : sem.data.building ? "building…" : "not built yet"}</b>
               {sem.data.built_on && <div className="small muted">built {sem.data.built_on} · {sem.data.recomputed} embedded · {sem.data.seconds}s</div>}</div>
+            <div><div className="muted small">Talent search</div><b>{sem.data.search === "transformer + keywords" ? "Transformer + skill names"
+              : sem.data.search === "tfidf + keywords" ? "TF-IDF + skill names" : sem.data.search}</b>
+              <div className="small muted">{Math.round(100 * (1 - sem.data.keyword_weight))}% meaning · {Math.round(100 * sem.data.keyword_weight)}% skill names</div></div>
             <div><div className="muted small">Effect on matching</div><b>±{sem.data.points} points</b>
               <div className="small muted">re-orders similar skill scores; labels unchanged</div></div>
           </div>

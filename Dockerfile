@@ -10,6 +10,12 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
+# Transformer for semantic search (CPU-only PyTorch keeps the image smaller). docker build --build-arg WITH_ML=0 to skip.
+ARG WITH_ML=1
+COPY backend/requirements-ml.txt backend/requirements-ml.txt
+RUN if [ "$WITH_ML" = "1" ]; then \
+      pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch && \
+      pip install --no-cache-dir -r backend/requirements-ml.txt; fi
 COPY data_generator data_generator
 COPY backend backend
 COPY --from=web /web/dist frontend/dist

@@ -1,4 +1,6 @@
 # One-time setup on Windows (PowerShell):   .\scripts\setup.ps1
+#   -NoML   skip the transformer for semantic search (~1 GB with PyTorch); the app then uses word-based TF-IDF
+param([switch]$NoML)
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 $v = (python -c "import sys; print('%d.%d' % sys.version_info[:2])")
@@ -7,6 +9,10 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js 18+ 
 if (-not (Test-Path .venv)) { python -m venv .venv }
 & .\.venv\Scripts\python.exe -m pip install --upgrade pip
 & .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+if (-not $NoML) {
+  Write-Host "Installing the transformer for semantic search (sentence-transformers + PyTorch, a few minutes)..."
+  & .\.venv\Scripts\python.exe -m pip install -r backend\requirements-ml.txt
+}
 if (-not (Test-Path data\coforce.db)) {
   Write-Host "Generating synthetic data (about 30 s)..."
   & .\.venv\Scripts\python.exe -m data_generator.generate --out data

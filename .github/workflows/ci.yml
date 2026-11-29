@@ -37,4 +37,4 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t coforce-talent .
+      - run: docker build --build-arg WITH_ML=0 -t coforce-talent .   # the ML layer is only skipped to keep CI fast

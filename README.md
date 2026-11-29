@@ -48,7 +48,7 @@ coforce/
 ### Quick start with the scripts
 | | Windows (PowerShell) | macOS / Linux |
 |---|---|---|
-| One-time setup (venv, packages, data, `backend/.env`) | `.\scripts\setup.ps1` | `sh scripts/setup.sh` |
+| One-time setup (venv, packages incl. the transformer, data, `backend/.env`) | `.\scripts\setup.ps1` (`-NoML` to skip the transformer) | `sh scripts/setup.sh` (`--no-ml`) |
 | Run (backend :8000 + frontend :5173) | `.\scripts\dev.ps1` | `sh scripts/dev.sh` |
 | Tests | `.\scripts\test.ps1` | `sh scripts/test.sh` |
 | Regenerate clean data (stop the backend first) | `.\scripts\reset-data.ps1` | `sh scripts/reset-data.sh` |
@@ -61,6 +61,7 @@ Open http://localhost:5173 — the login page lists a demo account per role (pas
 ```bash
 python -m venv .venv && .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r backend/requirements.txt
+pip install -r backend/requirements-ml.txt               # transformer for semantic search (optional, ~1 GB)
 python -m data_generator.generate --out data              # only if data/coforce.db is missing
 cd backend && uvicorn app.main:app --reload --port 8000   # terminal 1  → http://localhost:8000/docs
 cd frontend && npm install && npm run dev                 # terminal 2  → http://localhost:5173
@@ -68,6 +69,7 @@ cd backend && pytest                                      # tests
 ```
 
 ### Docker
+The image includes the transformer (CPU PyTorch); `WITH_ML=0 docker compose up --build` builds a smaller one without it.
 ```bash
 docker compose up --build          # → http://localhost:8000 (UI + API in one container)
 ```
@@ -261,16 +263,21 @@ once and refreshed nightly (only changed profiles are re-embedded).
 - **Matching:** profile similarity to the demand text is a bounded adjustment of up to ±6 points relative to the eligible pool
   (shown as "Profile similarity" in the score breakdown). It re-orders people with similar skill scores; it never overrides
   the skill rules and the fit labels still describe skill fit. `COFORCE_SEMANTIC=off` gives exactly the skill engine.
-- **Talent search:** *Talent explorer → Describe who you need* — plain-English search over profiles, combined with skill names
-  when the request names skills (hybrid).
+- **Talent search (transformer + keywords, the default):** *Talent explorer → Describe who you need* — plain-English search
+  over profile embeddings, blended 50/50 with skill-name scores when the request names skills (`COFORCE_SEARCH_KEYWORD_WEIGHT`).
+  The result header says which mode ran ("semantic + skill names"); the System page shows the search setting.
 - **Evaluation:** `cd backend && python -m app.eval_semantic` compares the old skill-keyword approach, TF-IDF and the
   transformer on 18 labelled plain-English requests (half naming skills, half paraphrased) and reports how matching rankings
-  change; results are saved to `data/eval/semantic_eval.md`. On this database (TF-IDF, before the transformer):
+  change; results are saved to `data/eval/semantic_eval.md`. Results with the transformer installed:
 
   | Method | Requests naming skills | Paraphrased requests | All (P@20) |
   |---|---|---|---|
-  | Skill keywords (before) | 0.88 | 0.05 | 0.46 |
-  | TF-IDF + keywords (hybrid) | 0.78 | 0.69 | 0.74 |
+  | Skill keywords (before) | 0.97 | 0.05 | 0.51 |
+  | TF-IDF + keywords | 0.86 | 0.68 | 0.77 |
+  | Transformer alone | 0.50 | 0.82 | 0.66 |
+  | **Transformer + keywords (default)** | **0.98** | **0.83** | **0.91** |
+
+  In matching the transformer kept 86% of each top 10 and changed no fit labels.
 
   Synthetic data and our own relevance rule — a comparison between methods, not real-world accuracy.
 

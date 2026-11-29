@@ -1,6 +1,9 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        WITH_ML: ${WITH_ML:-1}      # transformer for semantic search; WITH_ML=0 docker compose up --build to skip
     ports:
       - "8000:8000"
     volumes:

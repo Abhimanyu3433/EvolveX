@@ -28,8 +28,12 @@ export default function SemanticSearch() {
 
   return (
     <Card title="Describe who you need" actions={res?.ready && (
-      <span className="muted small" title={res.backend === "transformer" ? "Sentence-transformer embeddings of every profile" : "Word-based fallback; install requirements-ml.txt for semantic search"}>
-        {res.backend === "transformer" ? `semantic · ${res.model.split("/").pop()}` : "word-based (TF-IDF) — install the transformer for semantic search"}</span>)}>
+      <span className="muted small" title={res.backend === "transformer"
+        ? "Sentence-transformer embeddings of every profile, blended with the skills named in the request"
+        : "Word-based fallback; pip install -r requirements-ml.txt for semantic search"}>
+        {res.backend === "transformer"
+          ? `${res.mode === "transformer + keywords" ? "semantic + skill names" : "semantic"} · ${res.model.split("/").pop()}`
+          : `word-based (TF-IDF${res.mode === "tfidf + keywords" ? " + skill names" : ""}) — install the transformer for semantic search`}</span>)}>
       <form className="form-row" onSubmit={(e) => { e.preventDefault(); run(); }}>
         <input className="grow" value={q} onChange={(e) => setQ(e.target.value)} maxLength={500}
                placeholder="e.g. someone who builds streaming data pipelines on Azure for banks" />
