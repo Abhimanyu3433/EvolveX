@@ -4,7 +4,8 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { Badge, Card, ErrorBox, Loading, fmtDate, useApi } from "./ui";
 
-const PARTS = [["unlock", "Unlocks demands"], ["demand", "Market demand"], ["adjacency", "Close to your skills"], ["role", "Role fit"], ["effort", "Effort"]];
+const PARTS = [["unlock", "Unlocks demands"], ["demand", "Market demand"], ["adjacency", "Close to your skills"], ["role", "Role fit"], ["careers", "Fit by similar careers"], ["effort", "Effort"]];
+const MAX = { unlock: 35, demand: 25, adjacency: 20, role: 15, careers: 15, effort: 5 };
 
 /** Recommendations for the signed-in user (empId omitted, editable) or for any employee (read-only). */
 export default function UpskillRecs({ empId, editable = false, onStarted }) {
@@ -65,13 +66,16 @@ export default function UpskillRecs({ empId, editable = false, onStarted }) {
                 </div>
                 {open === r.skill_id && (
                   <div className="rec-detail">
-                    {PARTS.map(([k, l]) => (
+                    {PARTS.filter(([k]) => k in r.components).map(([k, l]) => (
                       <div key={k} className="bar-row">
                         <span className="bar-label">{l}</span>
                         <span className="bar-track"><span className={`bar-fill ${k === "effort" ? "g5" : ""}`}
-                          style={{ width: `${(100 * Math.abs(r.components[k])) / ({ unlock: 35, demand: 25, adjacency: 20, role: 15, effort: 5 })[k]}%` }} /></span>
+                          style={{ width: `${Math.min(100, (100 * Math.abs(r.components[k])) / MAX[k])}%` }} /></span>
                         <span className="bar-value">{r.components[k]}</span>
                       </div>))}
+                    {r.career && <p className="small muted">Fit by similar careers comes from a graph model trained on who learned
+                      what next: of the {r.career.similar} people whose profile a year ago looked most like yours now, {r.career.similar_gained} picked
+                      up {r.skill} within the year.</p>}
                     {r.demands.length > 0 && <>
                       <h4>Demands this opens up</h4>
                       {r.demands.map((d) => (

@@ -7,8 +7,11 @@ Score (0-100) for each skill s the person doesn't have at level 3+:
     20 · Adjacency   how close s is to skills they already have (prerequisites, related tools, same family)
     15 · Role fit    s is core/common for their role family (or the role they were hired for)
     −5 · Effort      course days including missing prerequisites (30 working days = full penalty)
-Only skills on the person's path are scored: part of their role, building on what they know, or domain knowledge in an
-industry they already work in — anything else would be a career switch, not upskilling.
+   +15 · Careers     fit by similar careers: the career-path GNN's ranking of this skill among the person's candidates
+                     (services/careers.py; only when the model is built and COFORCE_CAREERS isn't off)
+Only skills on the person's path are scored: part of their role, building on what they know, domain knowledge in an
+industry they already work in, or (with the career model) a skill that people with careers like theirs actually went on
+to learn — anything else would be a career switch, not upskilling.
 Each recommendation comes with reasons, an ordered learning path and any open seats in scheduled batches.
 """
 from __future__ import annotations
@@ -20,7 +23,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from .. import config
 from ..db import one, rows, scalar
-from . import matching, training
+from . import careers, matching, training
 from .errors import BadRequest, NotFound
 
 W = {"unlock": 35, "demand": 25, "adjacency": 20, "role": 15, "effort": 5}
@@ -68,6 +71,7 @@ class Context:
                 pull[r["skill_id"]] += w * r["positions"] / 6 * 2
         top = max(pull.values(), default=1)
         self.pull = {k: math.sqrt(v / top) for k, v in pull.items()}      # sqrt: keep niche-but-real demand visible
+        self.careers = careers.get(conn)                                  # None → rule-based score only
         self.batches = defaultdict(list)                                  # skill → scheduled batches with free seats
         for b in rows(conn, """SELECT b.batch_id, b.skill_id, b.course_id, c.title, b.start_date, b.end_date, b.capacity,
                                       b.enrolled, b.location, b.delivery FROM training_batches b JOIN courses c USING(course_id)
@@ -99,9 +103,11 @@ def load_person(conn, emp_id: str) -> dict:
 
 # ---------------------------------------------------------------- core
 BUILD_ON_STRENGTH = 0.3
+CAREER_TOP = 10           # the model's top skills for a person …
+CAREER_EVIDENCE = 5       # … count as on their path when at least this many of their 50 most similar people learned it
 
 
-def _on_path(ctx: Context, person: dict, sid: str, fam: dict, hired: dict) -> bool:
+def _on_path(ctx: Context, person: dict, sid: str, fam: dict, hired: dict, career: set[str] = frozenset()) -> bool:
     """Recommend a skill only if it is part of the person's role (current or hired-for), builds on a skill they hold at
     level 2+ (prerequisite / adjacent / same family, strength 0.3+), they already have it at a low level, or it is domain
     knowledge in an industry they already work in."""
@@ -113,7 +119,7 @@ def _on_path(ctx: Context, person: dict, sid: str, fam: dict, hired: dict) -> bo
     s = ctx.skills.get(sid, {})
     if s.get("type") == "domain":
         return any(ctx.skills.get(o, {}).get("category") == s.get("category") for o in held)
-    return False
+    return sid in career
 
 
 def recommend(ctx: Context, person: dict, top: int = 5) -> dict:
@@ -156,12 +162,18 @@ def recommend(ctx: Context, person: dict, top: int = 5) -> dict:
     fam = ctx.family_tier.get(person["role_family"], {})
     hired = ctx.family_tier.get(person["hired_role_family"], {})
     cands = set(unlock) | set(fam) | {o for s in held for o, _ in ctx.ref.adj.get(s, [])}
+    career_top = careers.top_skills(ctx.careers, person["emp_id"], held, have, CAREER_TOP)
+    cands |= set(career_top)
     cands = {s for s in cands if s not in have and ctx.skills.get(s, {}).get("category") != "HR"}
+    career_path = set()
+    if career_top:
+        _, gained = ctx.careers.evidence(person["emp_id"], held)
+        career_path = {s for s in career_top if gained.get(s, 0) >= CAREER_EVIDENCE}
+    cands = {s for s in cands if _on_path(ctx, person, s, fam, hired, career_path)}   # the rest would be a career switch
+    cfit = careers.components(ctx.careers, person["emp_id"], held, cands)
 
     recs = []
     for sid in cands:
-        if not _on_path(ctx, person, sid, fam, hired):
-            continue                                     # a career switch, not upskilling
         u = unlock.get(sid, {"eligible": 0, "full": 0, "gain": 0.0, "demands": []})
         u_raw = u["full"] + 0.5 * u["eligible"] + u["gain"] / 100
         f_unlock = 1 - math.exp(-u_raw / 2.5)
@@ -178,7 +190,9 @@ def recommend(ctx: Context, person: dict, top: int = 5) -> dict:
         path = learning_path(ctx, person, sid)
         days = sum(step["days"] for step in path)
         f_effort = min(1.0, days / 30)
+        cf = cfit.get(sid)
         score = W["unlock"] * f_unlock + W["demand"] * f_demand + W["adjacency"] * best_adj + W["role"] * f_role - W["effort"] * f_effort
+        score += cf["points"] if cf else 0.0
         if score < 8:
             continue
         reasons = []
@@ -199,13 +213,20 @@ def recommend(ctx: Context, person: dict, top: int = 5) -> dict:
             reasons.append(f"You're at level {held[sid][0]} — reaching level 3 makes it count for demands.")
         if fam.get(sid) in ("core", "common"):
             reasons.append(f"{fam[sid].capitalize()} skill for {person['role_family_name']}.")
+        if cf and cf["similar_gained"] >= CAREER_EVIDENCE:
+            reasons.append(f"People with careers like yours learn it next: {cf['similar_gained']} of the {cf['similar']} most "
+                           f"similar profiles picked it up within a year.")
+        components = {"unlock": round(W["unlock"] * f_unlock, 1), "demand": round(W["demand"] * f_demand, 1),
+                      "adjacency": round(W["adjacency"] * best_adj, 1), "role": round(W["role"] * f_role, 1),
+                      "effort": -round(W["effort"] * f_effort, 1)}
+        if cfit:
+            components["careers"] = cf["points"] if cf else 0.0
         demands = sorted(u["demands"], key=lambda x: (not x[2], -x[1]))[:5]
         recs.append({
             "skill_id": sid, "skill": ctx.skills[sid]["name"], "type": ctx.skills[sid]["type"], "category": ctx.skills[sid]["category"],
             "score": round(score, 1), "current_level": held.get(sid, (0,))[0],
-            "components": {"unlock": round(W["unlock"] * f_unlock, 1), "demand": round(W["demand"] * f_demand, 1),
-                           "adjacency": round(W["adjacency"] * best_adj, 1), "role": round(W["role"] * f_role, 1),
-                           "effort": -round(W["effort"] * f_effort, 1)},
+            "components": components,
+            "career": {"similar": cf["similar"], "similar_gained": cf["similar_gained"]} if cf else None,
             "unlocks": {"full": u["full"], "eligible": u["eligible"], "score_gain": round(u["gain"], 1)},
             "demands": [{"demand_id": d, **{k: ctx.demand_info.get(d, {}).get(k) for k in ("role_title", "account_name", "needed_by")},
                          "score_with_skill": s, "full_match": full} for d, s, full in demands],

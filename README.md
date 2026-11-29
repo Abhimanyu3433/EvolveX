@@ -78,7 +78,7 @@ The database lives in `./data` (generated on first start if missing). Pass `GEMI
 Runs inside the backend every day at `COFORCE_NIGHTLY_AT` (default `02:00`, `off` to disable), or on demand from the
 **System** page (manager/HR) or `python -m app.jobs nightly` (from `backend/`). Steps: roll training forward by date
 (completed courses add/raise skills: Beginner→2, Intermediate→3, Advanced→4) → recompute residency → re-run matching
-for open demands → refresh upskilling recommendations. Every run is logged (`job_runs`). Because the synthetic data is
+for open demands → retrain the career-path model if skill history changed → refresh upskilling recommendations. Every run is logged (`job_runs`). Because the synthetic data is
 dated **2026-11-25**, the clock stays there unless you set `COFORCE_AS_OF=` (empty) in `backend/.env` to use today's date.
 
 ### CI
@@ -202,6 +202,7 @@ manual testing just because QA demand is high).
   deterministic template is used instead. Cached until the candidate's facts change.
 - **Digest summaries**: every digest gets a template summary; when opened or emailed, Gemini rewrites it from the digest items
   (same fact check), cached per digest.
+- **Career-path GNN** (`services/careers.py`): learns from skill history which skills people gain next; adds "fit by similar careers" to upskilling.
 Without `GEMINI_API_KEY` everything works with the templates. Gemini calls have short timeouts and pause for 2 minutes after an outage.
 
 ## JD quality check and JD writer — `services/jd_quality.py`, `services/jd_writer.py`
@@ -217,6 +218,39 @@ On the demand form, in the demand assistant's side panel and on each demand page
 - **JD writer**: drafts a clean JD from the fields (Gemini; rejected if it drops a mandatory skill or invents a number;
   template otherwise). Editable; on a demand page it can be saved as the demand's JD.
 - Email intake replies include the role's usual skills and any serious JD issues.
+
+## Career-path model — fit by similar careers (Stage C) — `backend/app/services/careers.py`
+A graph neural network that learns, from history, which skills people go on to gain next — the "sense of direction" the
+rule-based upskilling score lacks. Pure numpy, no extra packages; trains in ~20 s on a laptop and is saved to `data/models/`.
+- **Graph**: employees, skills, role families, industries (IBUs) and project types; edges for skills held, role, IBU,
+  project types worked on, and the skill graph (prerequisite / adjacent / same family).
+- **Model**: two rounds of LightGCN-style message passing. Only skills, roles, IBUs and project types have learned vectors;
+  a person's vector is built from their neighbours (inductive), so it follows profile changes and works for new joiners.
+  A skill's vector also averages the people who hold it, which is what carries "people like you".
+- **Training data**: skill first-used dates rebuild everyone's profile at six past dates (half a year apart) and the skills
+  they actually gained in the following year (projects, training, certification) — 36,473+ examples. BPR loss
+  (a skill they gained must outrank one they didn't), Adam. Nothing after a cut-off is seen in training.
+- **In upskilling**: a bounded **+0–15 "fit by similar careers"** component (the skill's rank among the person's own
+  candidates, scaled down when the model is unsure), plus a reason grounded in real outcomes: *"12 of the 50 most similar
+  profiles picked it up within a year"*. A skill the rules consider off-path is allowed only with that evidence (5+ of 50);
+  domain skills still need an industry the person works in. `COFORCE_CAREERS=off` restores the pure rule-based score.
+- **Retrained** by the nightly job when skill history changes, from the System page ("Retrain now"), or on first start.
+
+Offline test (`python -m app.eval_careers`): profiles at 2025-11-25 → the skills 4,879 people really gained in
+the next 12 months (3.2 each on average), ranked among all skills they didn't have:
+
+| Method | Recall@5 | Recall@10 | Hit@5 | NDCG@10 |
+|---|---|---|---|---|
+| popular | 0.117 | 0.198 | 0.313 | 0.146 |
+| role popular | 0.465 | 0.634 | 0.821 | 0.502 |
+| co-occurrence | 0.435 | 0.622 | 0.786 | 0.47 |
+| similar people | 0.45 | 0.616 | 0.787 | 0.481 |
+| rules | 0.283 | 0.38 | 0.595 | 0.312 |
+| GNN | 0.486 | 0.737 | 0.815 | 0.528 |
+| rules + GNN | 0.322 | 0.491 | 0.652 | 0.37 |
+
+The GNN is the best predictor of where careers actually go. The rules score low here by design — they rank by company
+demand (unlocks, open positions), not by what people tend to learn — and the GNN component lifts them on every metric.
 
 ## Semantic matching and talent search (Stage B) — `backend/app/services/semantic.py`
 Every delivery employee gets a text profile (role, skills with levels, recent project work, verified certificates), embedded

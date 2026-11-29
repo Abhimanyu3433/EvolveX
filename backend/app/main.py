@@ -70,6 +70,9 @@ async def lifespan(app: FastAPI):
         log.info("semantic matching: transformer %s (building profile embeddings in the background)", semantic.MODEL)
     else:
         log.info("semantic matching: %s", semantic.backend())
+    from .services import careers
+    if careers.enabled() and os.getenv("COFORCE_CAREERS_BUILD_ON_START", "1") != "0":
+        careers.start_background_build(config.DB_PATH)   # loads the saved model, or trains it once (~20 s)
     tasks = []
     if NIGHTLY_AT.lower() != "off":
         tasks.append(asyncio.create_task(_nightly_loop()))

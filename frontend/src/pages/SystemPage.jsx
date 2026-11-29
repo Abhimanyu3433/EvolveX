@@ -7,6 +7,12 @@ export default function SystemPage() {
   const runs = useApi("/api/admin/jobs", { limit: 15 });
   const chat = useApi("/api/chat/demand/status");
   const sem = useApi("/api/semantic/status");
+  const car = useApi("/api/careers/status");
+  const [carBusy, setCarBusy] = useState(false);
+  const retrain = async () => {
+    setCarBusy(true); setErr(null);
+    try { await api("/api/admin/careers/build", { method: "POST" }); car.reload(); } catch (e) { setErr(e); } finally { setCarBusy(false); }
+  };
   const [semBusy, setSemBusy] = useState(false);
   const rebuild = async () => {
     setSemBusy(true); setErr(null);
@@ -56,6 +62,7 @@ export default function SystemPage() {
             the backend venv, then restart. The first build downloads the model (~90 MB) and embeds all profiles (a few minutes).</p>}
         </Card>
       )}
+      {car.data && <CareersCard c={car.data} busy={carBusy} onRetrain={retrain} />}
       <Card title="Job runs">
         {runs.loading && !runs.data ? <Loading /> : runs.data && (
           <table className="table">
@@ -75,5 +82,38 @@ export default function SystemPage() {
         )}
       </Card>
     </div>
+  );
+}
+
+const METHODS = ["popular", "role popular", "co-occurrence", "similar people", "rules", "GNN", "rules + GNN"];
+
+function CareersCard({ c, busy, onRetrain }) {
+  const ev = c.evaluation;
+  return (
+    <Card title="Career-path model (GNN)" actions={c.enabled && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={onRetrain}>
+      {busy ? "Training (~20 s)…" : "Retrain now"}</button>}>
+      <div className="grid-3">
+        <div><div className="muted small">Status</div><b>{!c.enabled ? "Off (COFORCE_CAREERS=off)" : c.state === "ready" ? "Ready" : c.state}</b>
+          {c.trained_on && <div className="small muted">trained {c.trained_on.replace("T", " ")} · {c.seconds}s</div>}</div>
+        <div><div className="muted small">Learned from</div><b>{c.examples != null ? `${Number(c.examples).toLocaleString("en-IN")} skill gains` : "—"}</b>
+          {c.snapshots && <div className="small muted">{c.snapshots.length} yearly windows from {c.snapshots[c.snapshots.length - 1]}</div>}</div>
+        <div><div className="muted small">Effect on upskilling</div><b>up to +{c.points} points</b>
+          <div className="small muted">"fit by similar careers" — re-orders each person's list</div></div>
+      </div>
+      {c.error && <div className="error small">{c.error}</div>}
+      {ev ? (
+        <>
+          <h4>Offline test: skills people actually gained in the 12 months after {ev.cut_off}</h4>
+          <table className="table">
+            <thead><tr><th>Method</th><th className="num">Recall@5</th><th className="num">Recall@10</th><th className="num">Hit@5</th><th className="num">NDCG@10</th></tr></thead>
+            <tbody>{METHODS.filter((m) => ev.results[m]).map((m) => (
+              <tr key={m} className={m === "GNN" ? "row-strong" : ""}><td>{m === "GNN" ? <b>GNN</b> : m}</td>
+                {["recall@5", "recall@10", "hit@5", "ndcg@10"].map((k) => <td key={k} className="num">{ev.results[m][k]}</td>)}</tr>))}</tbody>
+          </table>
+          <p className="small muted">{Number(ev.test_people).toLocaleString("en-IN")} people, {ev.avg_gained} new skills each on average. The rules are
+            built for company demand, not for predicting what people learn, so they score low on this test by design.</p>
+        </>
+      ) : <p className="small muted">Run <code>python -m app.eval_careers</code> in the backend folder to see how the model compares with simpler methods.</p>}
+    </Card>
   );
 }

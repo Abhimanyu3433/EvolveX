@@ -246,6 +246,25 @@ def test_semantic_endpoints(client):
     assert client.post("/api/admin/semantic/build", headers=h).status_code == 403
 
 
+def test_careers_endpoints(client):
+    h, _ = login(client, "lead")
+    st = client.get("/api/careers/status", headers=h)
+    assert st.status_code == 200 and st.json()["enabled"] is True
+    eh, _ = login(client, "employee")
+    assert client.get("/api/careers/status", headers=eh).status_code == 403
+    assert client.post("/api/admin/careers/build", headers=h).status_code == 403
+    mh, _ = login(client, "manager")
+    built = client.post("/api/admin/careers/build", headers=mh)
+    assert built.status_code == 200, built.text
+    assert built.json()["state"] == "ready" and built.json()["examples"] > 0
+    bench = client.get("/api/upskilling/bench", headers=h, params={"page_size": 5}).json()
+    recs = [r for p in bench["people"] for r in p["recommendations"]]
+    assert recs
+    emp = bench["people"][0]["emp_id"]
+    full = client.get(f"/api/employees/{emp}/upskilling", headers=h).json()["recommendations"]
+    assert all("careers" in r["components"] for r in full)
+
+
 def test_jd_quality_endpoints(client):
     h, _ = login(client, "lead")
     draft = {"role_title": "Senior Data Engineer", "mandatory_skills": [{"skill": "PySpark"}, {"skill": "Manual Testing"}]}

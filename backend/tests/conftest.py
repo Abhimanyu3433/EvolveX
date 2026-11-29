@@ -16,6 +16,7 @@ def _no_real_gemini():
     real_env_file = config.ENV_FILE
     config.ENV_FILE = Path(os.devnull) / "no-such-.env"
     os.environ["COFORCE_NIGHTLY_AT"] = "off"
+    os.environ["COFORCE_CAREERS_BUILD_ON_START"] = "0"   # tests build the career model only where they mean to
     llm.reset()
     yield
     config.ENV_FILE = real_env_file

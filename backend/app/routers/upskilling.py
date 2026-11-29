@@ -37,3 +37,10 @@ def bench(ibu_id: str | None = None, role_family: str | None = None, min_aging: 
 @router.post("/upskilling/refresh")
 def refresh(user=Depends(require_roles("manager", "hr")), conn=Depends(get_db)):
     return svc.refresh_bench(conn)
+
+
+@router.get("/careers/status")
+def careers_status(user=Depends(privileged), conn=Depends(get_db)):
+    """Career-path model: when it was trained, on how much history, and the latest offline evaluation."""
+    from ..services import careers
+    return careers.status(conn)

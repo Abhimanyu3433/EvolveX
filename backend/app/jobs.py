@@ -9,8 +9,9 @@ Steps, in order:
   2. residency  recompute the residency snapshot
   3. semantic   refresh employee text profiles and their embeddings (only changed profiles are re-embedded)
   4. matching   re-run matching for every open demand (pipeline statuses are kept)
-  5. upskilling refresh the bench-wide recommendation snapshot
-  6. digests    on COFORCE_DIGEST_DAY (default Monday) build the weekly digests and email linked addresses
+  5. careers    retrain the career-path GNN if skill history changed (~20 s), otherwise load the saved model
+  6. upskilling refresh the bench-wide recommendation snapshot
+  7. digests    on COFORCE_DIGEST_DAY (default Monday) build the weekly digests and email linked addresses
 Each run is logged in `job_runs`. The app also runs this daily at COFORCE_NIGHTLY_AT (default 02:00, "off" disables).
 """
 from __future__ import annotations
@@ -24,7 +25,7 @@ from datetime import datetime, timezone
 from . import config
 from .db import connect, rows
 from .migrations import ensure_schema
-from .services import digests, matching, residency, semantic, upskilling
+from .services import careers, digests, matching, residency, semantic, upskilling
 
 log = logging.getLogger("coforce.jobs")
 LEVEL_FOR_COURSE = {"Beginner": 2, "Intermediate": 3, "Advanced": 4}
@@ -84,9 +85,16 @@ def semantic_profiles(conn) -> dict:
     return {k: s.get(k) for k in ("backend", "model", "profiles", "recomputed")}
 
 
+def career_model(conn) -> dict:
+    if not careers.enabled():
+        return {"skipped": "COFORCE_CAREERS=off"}
+    s = careers.build(conn)
+    return {k: s.get(k) for k in ("trained_on", "examples", "final_loss")}
+
+
 STEPS = [("training", roll_training), ("residency", lambda c: residency.refresh(c)), ("semantic", semantic_profiles),
          ("matching", rematch_open),
-         ("upskilling", upskilling.refresh_bench), ("digests", weekly_digests)]
+         ("careers", career_model), ("upskilling", upskilling.refresh_bench), ("digests", weekly_digests)]
 
 
 def run_nightly(conn=None, triggered_by: str = "schedule") -> dict:

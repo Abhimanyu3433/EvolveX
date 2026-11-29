@@ -22,6 +22,17 @@ def semantic_build(user=Depends(admins), conn=Depends(get_db)):
     return semantic.status(conn)
 
 
+@router.post("/careers/build")
+def careers_build(user=Depends(admins), conn=Depends(get_db)):
+    """Retrain the career-path model now (~20 s) and refresh the bench upskilling snapshot with it."""
+    from ..services import careers, upskilling
+    if not careers.enabled():
+        return careers.status(conn)
+    out = careers.build(conn, force=True)
+    upskilling.refresh_bench(conn)
+    return out
+
+
 @router.post("/jobs/nightly")
 def run_now(user=Depends(admins), conn=Depends(get_db)):
     """Run the nightly maintenance now (takes ~15-20 s)."""

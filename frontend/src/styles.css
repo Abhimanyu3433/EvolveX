@@ -363,3 +363,6 @@ tr.clickable:hover td { background: var(--grey-soft); }
 .jd-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .jd-draft textarea { width: 100%; font: inherit; font-size: 13px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; }
 .jd-actions { margin-top: 8px; }
+
+/* career model evaluation table */
+.table tr.row-strong td { background: var(--accent-soft, rgba(37, 99, 235, 0.06)); }
