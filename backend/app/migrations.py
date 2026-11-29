@@ -94,6 +94,8 @@ def ensure_schema(conn, refresh_residency: bool = False):
     for ddl in INDEXES:
         conn.execute(ddl)
     conn.commit()
+    from .services.skills import add_synonyms
+    add_synonyms(conn)
     has_snapshot = scalar(conn, "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='residency_snapshot'")
     if refresh_residency or not has_snapshot:
         residency.refresh(conn)

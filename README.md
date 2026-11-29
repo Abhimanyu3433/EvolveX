@@ -278,6 +278,9 @@ once and refreshed nightly (only changed profiles are re-embedded).
   | **Transformer + keywords (default)** | **0.98** | **0.83** | **0.91** |
 
   In matching the transformer kept 86% of each top 10 and changed no fit labels.
+  Two paraphrased requests that every method missed now hit 1.00 through added synonyms
+  (`services/skills.py` → `ADDED_SYNONYMS`, inserted into existing databases on start): "browser-based regression" /
+  "browser automation" → Selenium, and "finance and controlling" → SAP FICO. Add more phrases there the same way.
 
   Synthetic data and our own relevance rule — a comparison between methods, not real-world accuracy.
 

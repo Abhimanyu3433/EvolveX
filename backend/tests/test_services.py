@@ -141,3 +141,23 @@ def test_change_password(conn):
     with pytest.raises(Unauthorized):
         auth.authenticate(conn, u["email"], config.DEMO_PASSWORD)
     assert auth.authenticate(conn, u["email"], "NewPass#2026")
+
+
+def test_added_synonyms_are_recognised_and_idempotent(tmp_path):
+    import shutil
+    from app import config
+    from app.db import connect
+    from app.migrations import ensure_schema
+    from app.services import skills
+    from app.services.chat.rules import scan_skills
+    db = tmp_path / "coforce.db"
+    shutil.copy(config.DB_PATH, db)
+    c = connect(str(db))
+    ensure_schema(c)
+    idx = skills.get_index(c)
+    names = lambda q: [idx.get(s)["name"] for s, _ in scan_skills(q, idx)]
+    assert names("tester who automates browser-based regression suites") == ["Selenium"]
+    assert names("ERP finance and controlling functional consultant") == ["SAP FICO"]
+    assert names("finance team lead") == []
+    assert skills.add_synonyms(c) == 0                       # already there: nothing added twice
+    c.close()

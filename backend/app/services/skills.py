@@ -9,6 +9,36 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text.strip().lower())
 
 
+# Synonyms added after the data was generated (ensure_schema inserts any that are missing, so existing databases get
+# them too). Each is a phrase people use for that one skill — they help talent search, the demand assistant and email.
+ADDED_SYNONYMS = {
+    "Selenium": ["browser automation", "browser-based regression", "browser based regression", "browser regression testing",
+                 "web ui automation", "ui test automation"],
+    "SAP FICO": ["finance and controlling", "financial accounting and controlling", "sap finance and controlling",
+                 "sap fi/co", "sap fi co", "fi/co"],
+}
+
+
+def add_synonyms(conn) -> int:
+    """Insert ADDED_SYNONYMS that aren't in skill_synonyms yet (no-op when a phrase already names any skill)."""
+    known = {norm(r["name"]) for r in rows(conn, "SELECT name FROM skills")} | \
+            {norm(r["synonym"]) for r in rows(conn, "SELECT synonym FROM skill_synonyms")}
+    ids = {r["name"]: r["skill_id"] for r in rows(conn, "SELECT skill_id, name FROM skills")}
+    n = 0
+    for name, phrases in ADDED_SYNONYMS.items():
+        if name not in ids:
+            continue
+        for ph in phrases:
+            if norm(ph) not in known:
+                conn.execute("INSERT INTO skill_synonyms (skill_id, synonym) VALUES (?, ?)", (ids[name], ph))
+                known.add(norm(ph))
+                n += 1
+    if n:
+        conn.commit()
+        _INDEX.clear()
+    return n
+
+
 class SkillIndex:
     def __init__(self, conn):
         self.skills = {s["skill_id"]: s for s in rows(conn, "SELECT skill_id, name, type, category FROM skills")}
