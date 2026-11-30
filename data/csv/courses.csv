@@ -1,0 +1,550 @@
+course_id,title,skill_id,level,mode,duration_days,provider,prerequisite_skill_ids,max_batch_size
+CR0001,Python - Foundations,SK0001,Beginner,self-paced,10,Coforce LearnHub,,
+CR0002,Python - Practitioner Bootcamp,SK0001,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0003,Java - Foundations,SK0002,Beginner,self-paced,10,Databricks Academy,,
+CR0004,Java - Practitioner Bootcamp,SK0002,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0005,Scala - Foundations,SK0003,Beginner,self-paced,10,AWS Skill Builder,,
+CR0006,Scala - Practitioner Bootcamp,SK0003,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0007,SQL - Foundations,SK0004,Beginner,self-paced,10,Microsoft Learn,,
+CR0008,SQL - Practitioner Bootcamp,SK0004,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0009,PL/SQL - Foundations,SK0005,Beginner,self-paced,10,Microsoft Learn,,
+CR0010,PL/SQL - Practitioner Bootcamp,SK0005,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0011,T-SQL - Foundations,SK0006,Beginner,self-paced,10,LinkedIn Learning,,
+CR0012,T-SQL - Practitioner Bootcamp,SK0006,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0013,C# - Foundations,SK0007,Beginner,self-paced,10,Coforce LearnHub,,
+CR0014,C# - Practitioner Bootcamp,SK0007,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0015,JavaScript - Foundations,SK0008,Beginner,self-paced,10,AWS Skill Builder,,
+CR0016,JavaScript - Practitioner Bootcamp,SK0008,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0017,TypeScript - Foundations,SK0009,Beginner,self-paced,10,Coursera,SK0008,
+CR0018,TypeScript - Practitioner Bootcamp,SK0009,Intermediate,instructor-led,15,Coforce Academy,SK0008,25.0
+CR0019,Go - Foundations,SK0010,Beginner,self-paced,10,Coforce LearnHub,,
+CR0020,Go - Practitioner Bootcamp,SK0010,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0021,Kotlin - Foundations,SK0011,Beginner,self-paced,10,Microsoft Learn,,
+CR0022,Kotlin - Practitioner Bootcamp,SK0011,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0023,Swift - Foundations,SK0012,Beginner,self-paced,10,LinkedIn Learning,,
+CR0024,Swift - Practitioner Bootcamp,SK0012,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0025,R - Foundations,SK0013,Beginner,self-paced,10,Databricks Academy,,
+CR0026,R - Practitioner Bootcamp,SK0013,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0027,Shell Scripting - Foundations,SK0014,Beginner,self-paced,10,Databricks Academy,,
+CR0028,Shell Scripting - Practitioner Bootcamp,SK0014,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0029,PowerShell - Foundations,SK0015,Beginner,self-paced,10,Databricks Academy,,
+CR0030,PowerShell - Practitioner Bootcamp,SK0015,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0031,COBOL - Foundations,SK0016,Beginner,self-paced,10,Databricks Academy,,
+CR0032,COBOL - Practitioner Bootcamp,SK0016,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0033,JCL - Foundations,SK0017,Beginner,self-paced,10,Microsoft Learn,,
+CR0034,JCL - Practitioner Bootcamp,SK0017,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0035,ABAP - Foundations,SK0018,Beginner,self-paced,10,Coforce LearnHub,,
+CR0036,ABAP - Practitioner Bootcamp,SK0018,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0037,Apex - Foundations,SK0019,Beginner,self-paced,10,Databricks Academy,SK0151,
+CR0038,Apex - Practitioner Bootcamp,SK0019,Intermediate,instructor-led,15,Coforce Academy,SK0151,25.0
+CR0039,SOQL - Foundations,SK0020,Beginner,self-paced,10,Microsoft Learn,SK0151,
+CR0040,SOQL - Practitioner Bootcamp,SK0020,Intermediate,instructor-led,15,Coforce Academy,SK0151,25.0
+CR0041,Gosu - Foundations,SK0021,Beginner,self-paced,10,Microsoft Learn,SK0002,
+CR0042,Gosu - Practitioner Bootcamp,SK0021,Intermediate,instructor-led,15,Coforce Academy,SK0002,25.0
+CR0043,Apache Spark - Foundations,SK0022,Beginner,self-paced,7,Udemy Business,,
+CR0044,Apache Spark - Practitioner Bootcamp,SK0022,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0045,PySpark - Foundations,SK0023,Beginner,self-paced,7,Databricks Academy,SK0001;SK0022;SK0004,
+CR0046,PySpark - Practitioner Bootcamp,SK0023,Intermediate,instructor-led,10,Coforce Academy,SK0001;SK0022;SK0004,25.0
+CR0047,Spark Structured Streaming - Foundations,SK0024,Beginner,self-paced,7,AWS Skill Builder,SK0022;SK0025,
+CR0048,Spark Structured Streaming - Practitioner Bootcamp,SK0024,Intermediate,instructor-led,10,Coforce Academy,SK0022;SK0025,25.0
+CR0049,Spark Structured Streaming - Advanced Masterclass,SK0024,Advanced,instructor-led,13,Coforce Academy,SK0022;SK0025,25.0
+CR0050,Apache Kafka - Foundations,SK0025,Beginner,self-paced,8,Microsoft Learn,,
+CR0051,Apache Kafka - Practitioner Bootcamp,SK0025,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0052,Apache Flink - Foundations,SK0026,Beginner,self-paced,7,Coursera,,
+CR0053,Apache Flink - Practitioner Bootcamp,SK0026,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0054,Apache Flink - Advanced Masterclass,SK0026,Advanced,instructor-led,13,Coforce Academy,,25.0
+CR0055,Hadoop - Foundations,SK0027,Beginner,self-paced,8,LinkedIn Learning,,
+CR0056,Hadoop - Practitioner Bootcamp,SK0027,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0057,Apache Hive - Foundations,SK0028,Beginner,self-paced,3,Databricks Academy,,
+CR0058,Apache Hive - Practitioner Bootcamp,SK0028,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0059,pandas - Foundations,SK0029,Beginner,self-paced,3,Coursera,SK0001,
+CR0060,pandas - Practitioner Bootcamp,SK0029,Intermediate,instructor-led,5,Coforce Academy,SK0001,25.0
+CR0061,NumPy - Foundations,SK0030,Beginner,self-paced,3,Databricks Academy,SK0001,
+CR0062,NumPy - Practitioner Bootcamp,SK0030,Intermediate,instructor-led,5,Coforce Academy,SK0001,25.0
+CR0063,Apache Airflow - Foundations,SK0031,Beginner,self-paced,3,AWS Skill Builder,SK0001,
+CR0064,Apache Airflow - Practitioner Bootcamp,SK0031,Intermediate,instructor-led,5,Coforce Academy,SK0001,25.0
+CR0065,Azure Data Factory - Foundations,SK0032,Beginner,self-paced,3,Udemy Business,SK0062,
+CR0066,Azure Data Factory - Practitioner Bootcamp,SK0032,Intermediate,instructor-led,5,Coforce Academy,SK0062,25.0
+CR0067,AWS Glue - Foundations,SK0033,Beginner,self-paced,3,Coforce LearnHub,SK0063,
+CR0068,AWS Glue - Practitioner Bootcamp,SK0033,Intermediate,instructor-led,5,Coforce Academy,SK0063,25.0
+CR0069,dbt - Foundations,SK0034,Beginner,self-paced,3,LinkedIn Learning,SK0004;SK0046,
+CR0070,dbt - Practitioner Bootcamp,SK0034,Intermediate,instructor-led,5,Coforce Academy,SK0004;SK0046,25.0
+CR0071,Informatica PowerCenter - Foundations,SK0035,Beginner,self-paced,3,Microsoft Learn,,
+CR0072,Informatica PowerCenter - Practitioner Bootcamp,SK0035,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0073,Talend - Foundations,SK0036,Beginner,self-paced,3,LinkedIn Learning,,
+CR0074,Talend - Practitioner Bootcamp,SK0036,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0075,SSIS - Foundations,SK0037,Beginner,self-paced,3,AWS Skill Builder,,
+CR0076,SSIS - Practitioner Bootcamp,SK0037,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0077,AWS Step Functions - Foundations,SK0038,Beginner,self-paced,3,Databricks Academy,,
+CR0078,AWS Step Functions - Practitioner Bootcamp,SK0038,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0079,Snowflake - Foundations,SK0039,Beginner,self-paced,8,Databricks Academy,SK0004,
+CR0080,Snowflake - Practitioner Bootcamp,SK0039,Intermediate,instructor-led,12,Coforce Academy,SK0004,25.0
+CR0081,Snowflake - Advanced Masterclass,SK0039,Advanced,instructor-led,15,Coforce Academy,SK0004,25.0
+CR0082,Databricks - Foundations,SK0040,Beginner,self-paced,8,Coursera,SK0023;SK0022,
+CR0083,Databricks - Practitioner Bootcamp,SK0040,Intermediate,instructor-led,12,Coforce Academy,SK0023;SK0022,25.0
+CR0084,Databricks - Advanced Masterclass,SK0040,Advanced,instructor-led,15,Coforce Academy,SK0023;SK0022,25.0
+CR0085,Delta Lake - Foundations,SK0041,Beginner,self-paced,8,Microsoft Learn,,
+CR0086,Delta Lake - Practitioner Bootcamp,SK0041,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0087,Azure Synapse Analytics - Foundations,SK0042,Beginner,self-paced,8,Coursera,SK0062,
+CR0088,Azure Synapse Analytics - Practitioner Bootcamp,SK0042,Intermediate,instructor-led,12,Coforce Academy,SK0062,25.0
+CR0089,Amazon Redshift - Foundations,SK0043,Beginner,self-paced,8,Udemy Business,SK0063,
+CR0090,Amazon Redshift - Practitioner Bootcamp,SK0043,Intermediate,instructor-led,12,Coforce Academy,SK0063,25.0
+CR0091,Amazon Redshift - Advanced Masterclass,SK0043,Advanced,instructor-led,15,Coforce Academy,SK0063,25.0
+CR0092,Google BigQuery - Foundations,SK0044,Beginner,self-paced,8,LinkedIn Learning,SK0064,
+CR0093,Google BigQuery - Practitioner Bootcamp,SK0044,Intermediate,instructor-led,12,Coforce Academy,SK0064,25.0
+CR0094,Google BigQuery - Advanced Masterclass,SK0044,Advanced,instructor-led,15,Coforce Academy,SK0064,25.0
+CR0095,Microsoft Fabric - Foundations,SK0045,Beginner,self-paced,8,Coforce LearnHub,SK0041;SK0112,
+CR0096,Microsoft Fabric - Practitioner Bootcamp,SK0045,Intermediate,instructor-led,12,Coforce Academy,SK0041;SK0112,25.0
+CR0097,Microsoft Fabric - Advanced Masterclass,SK0045,Advanced,instructor-led,15,Coforce Academy,SK0041;SK0112,25.0
+CR0098,Data Warehousing - Foundations,SK0046,Beginner,self-paced,5,Microsoft Learn,SK0004,
+CR0099,Data Warehousing - Practitioner Bootcamp,SK0046,Intermediate,instructor-led,8,Coforce Academy,SK0004,25.0
+CR0100,Data Warehousing - Advanced Masterclass,SK0046,Advanced,instructor-led,11,Coforce Academy,SK0004,25.0
+CR0101,Data Modeling - Foundations,SK0047,Beginner,self-paced,5,AWS Skill Builder,,
+CR0102,Data Modeling - Practitioner Bootcamp,SK0047,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0103,Data Modeling - Advanced Masterclass,SK0047,Advanced,instructor-led,11,Coforce Academy,,25.0
+CR0104,Dimensional Modeling - Foundations,SK0048,Beginner,self-paced,5,Microsoft Learn,SK0047,
+CR0105,Dimensional Modeling - Practitioner Bootcamp,SK0048,Intermediate,instructor-led,8,Coforce Academy,SK0047,25.0
+CR0106,Data Governance - Foundations,SK0049,Beginner,self-paced,5,LinkedIn Learning,,
+CR0107,Data Governance - Practitioner Bootcamp,SK0049,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0108,Data Quality - Foundations,SK0050,Beginner,self-paced,5,Microsoft Learn,,
+CR0109,Data Quality - Practitioner Bootcamp,SK0050,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0110,PostgreSQL - Foundations,SK0051,Beginner,self-paced,5,Coforce LearnHub,,
+CR0111,PostgreSQL - Practitioner Bootcamp,SK0051,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0112,MySQL - Foundations,SK0052,Beginner,self-paced,5,Udemy Business,,
+CR0113,MySQL - Practitioner Bootcamp,SK0052,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0114,Oracle Database - Foundations,SK0053,Beginner,self-paced,5,Databricks Academy,,
+CR0115,Oracle Database - Practitioner Bootcamp,SK0053,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0116,SQL Server - Foundations,SK0054,Beginner,self-paced,5,Databricks Academy,,
+CR0117,SQL Server - Practitioner Bootcamp,SK0054,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0118,MongoDB - Foundations,SK0055,Beginner,self-paced,5,Microsoft Learn,,
+CR0119,MongoDB - Practitioner Bootcamp,SK0055,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0120,Cassandra - Foundations,SK0056,Beginner,self-paced,5,Databricks Academy,,
+CR0121,Cassandra - Practitioner Bootcamp,SK0056,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0122,Redis - Foundations,SK0057,Beginner,self-paced,5,Databricks Academy,,
+CR0123,Redis - Practitioner Bootcamp,SK0057,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0124,DynamoDB - Foundations,SK0058,Beginner,self-paced,5,Udemy Business,,
+CR0125,DynamoDB - Practitioner Bootcamp,SK0058,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0126,Azure Cosmos DB - Foundations,SK0059,Beginner,self-paced,5,LinkedIn Learning,,
+CR0127,Azure Cosmos DB - Practitioner Bootcamp,SK0059,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0128,Elasticsearch - Foundations,SK0060,Beginner,self-paced,5,Udemy Business,,
+CR0129,Elasticsearch - Practitioner Bootcamp,SK0060,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0130,DB2 - Foundations,SK0061,Beginner,self-paced,5,Coursera,,
+CR0131,DB2 - Practitioner Bootcamp,SK0061,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0132,Microsoft Azure - Foundations,SK0062,Beginner,self-paced,6,AWS Skill Builder,,
+CR0133,Microsoft Azure - Practitioner Bootcamp,SK0062,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0134,Microsoft Azure - Advanced Masterclass,SK0062,Advanced,instructor-led,13,Coforce Academy,,25.0
+CR0135,AWS - Foundations,SK0063,Beginner,self-paced,6,Databricks Academy,,
+CR0136,AWS - Practitioner Bootcamp,SK0063,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0137,AWS - Advanced Masterclass,SK0063,Advanced,instructor-led,13,Coforce Academy,,25.0
+CR0138,Google Cloud Platform - Foundations,SK0064,Beginner,self-paced,6,Coursera,,
+CR0139,Google Cloud Platform - Practitioner Bootcamp,SK0064,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0140,Azure Data Lake Storage - Foundations,SK0065,Beginner,self-paced,6,Databricks Academy,,
+CR0141,Azure Data Lake Storage - Practitioner Bootcamp,SK0065,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0142,Amazon S3 - Foundations,SK0066,Beginner,self-paced,6,AWS Skill Builder,,
+CR0143,Amazon S3 - Practitioner Bootcamp,SK0066,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0144,AWS Lambda - Foundations,SK0067,Beginner,self-paced,6,Microsoft Learn,,
+CR0145,AWS Lambda - Practitioner Bootcamp,SK0067,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0146,Azure Functions - Foundations,SK0068,Beginner,self-paced,6,Microsoft Learn,,
+CR0147,Azure Functions - Practitioner Bootcamp,SK0068,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0148,Azure Functions - Advanced Masterclass,SK0068,Advanced,instructor-led,13,Coforce Academy,,25.0
+CR0149,Azure OpenAI Service - Foundations,SK0069,Beginner,self-paced,6,Coursera,SK0131,
+CR0150,Azure OpenAI Service - Practitioner Bootcamp,SK0069,Intermediate,instructor-led,10,Coforce Academy,SK0131,25.0
+CR0151,Git - Foundations,SK0070,Beginner,self-paced,3,Coforce LearnHub,,
+CR0152,Git - Practitioner Bootcamp,SK0070,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0153,Docker - Foundations,SK0071,Beginner,self-paced,3,AWS Skill Builder,SK0084,
+CR0154,Docker - Practitioner Bootcamp,SK0071,Intermediate,instructor-led,5,Coforce Academy,SK0084,25.0
+CR0155,Kubernetes - Foundations,SK0072,Beginner,self-paced,8,Microsoft Learn,SK0071,
+CR0156,Kubernetes - Practitioner Bootcamp,SK0072,Intermediate,instructor-led,12,Coforce Academy,SK0071,25.0
+CR0157,Helm - Foundations,SK0073,Beginner,self-paced,3,Coforce LearnHub,SK0072,
+CR0158,Helm - Practitioner Bootcamp,SK0073,Intermediate,instructor-led,5,Coforce Academy,SK0072,25.0
+CR0159,Terraform - Foundations,SK0074,Beginner,self-paced,3,Databricks Academy,,
+CR0160,Terraform - Practitioner Bootcamp,SK0074,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0161,Ansible - Foundations,SK0075,Beginner,self-paced,3,AWS Skill Builder,,
+CR0162,Ansible - Practitioner Bootcamp,SK0075,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0163,Jenkins - Foundations,SK0076,Beginner,self-paced,3,AWS Skill Builder,SK0070,
+CR0164,Jenkins - Practitioner Bootcamp,SK0076,Intermediate,instructor-led,5,Coforce Academy,SK0070,25.0
+CR0165,GitHub Actions - Foundations,SK0077,Beginner,self-paced,3,Microsoft Learn,SK0070,
+CR0166,GitHub Actions - Practitioner Bootcamp,SK0077,Intermediate,instructor-led,5,Coforce Academy,SK0070,25.0
+CR0167,Azure DevOps - Foundations,SK0078,Beginner,self-paced,3,Microsoft Learn,,
+CR0168,Azure DevOps - Practitioner Bootcamp,SK0078,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0169,GitLab CI - Foundations,SK0079,Beginner,self-paced,3,Coforce LearnHub,SK0070,
+CR0170,GitLab CI - Practitioner Bootcamp,SK0079,Intermediate,instructor-led,5,Coforce Academy,SK0070,25.0
+CR0171,ArgoCD - Foundations,SK0080,Beginner,self-paced,3,Microsoft Learn,SK0072,
+CR0172,ArgoCD - Practitioner Bootcamp,SK0080,Intermediate,instructor-led,5,Coforce Academy,SK0072,25.0
+CR0173,Prometheus - Foundations,SK0081,Beginner,self-paced,3,Databricks Academy,,
+CR0174,Prometheus - Practitioner Bootcamp,SK0081,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0175,Grafana - Foundations,SK0082,Beginner,self-paced,3,Udemy Business,SK0081,
+CR0176,Grafana - Practitioner Bootcamp,SK0082,Intermediate,instructor-led,5,Coforce Academy,SK0081,25.0
+CR0177,Maven - Foundations,SK0083,Beginner,self-paced,3,AWS Skill Builder,,
+CR0178,Maven - Practitioner Bootcamp,SK0083,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0179,Linux Administration - Foundations,SK0084,Beginner,self-paced,5,Coforce LearnHub,,
+CR0180,Linux Administration - Practitioner Bootcamp,SK0084,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0181,Linux Administration - Advanced Masterclass,SK0084,Advanced,instructor-led,11,Coforce Academy,,25.0
+CR0182,Windows Server - Foundations,SK0085,Beginner,self-paced,8,LinkedIn Learning,,
+CR0183,Windows Server - Practitioner Bootcamp,SK0085,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0184,Windows Server - Advanced Masterclass,SK0085,Advanced,instructor-led,15,Coforce Academy,,25.0
+CR0185,Spring Boot - Foundations,SK0086,Beginner,self-paced,7,Coursera,SK0002,
+CR0186,Spring Boot - Practitioner Bootcamp,SK0086,Intermediate,instructor-led,10,Coforce Academy,SK0002,25.0
+CR0187,Hibernate - Foundations,SK0087,Beginner,self-paced,7,Coforce LearnHub,SK0002,
+CR0188,Hibernate - Practitioner Bootcamp,SK0087,Intermediate,instructor-led,10,Coforce Academy,SK0002,25.0
+CR0189,Hibernate - Advanced Masterclass,SK0087,Advanced,instructor-led,13,Coforce Academy,SK0002,25.0
+CR0190,Microservices - Foundations,SK0088,Beginner,self-paced,5,Coursera,SK0086;SK0089,
+CR0191,Microservices - Practitioner Bootcamp,SK0088,Intermediate,instructor-led,8,Coforce Academy,SK0086;SK0089,25.0
+CR0192,Microservices - Advanced Masterclass,SK0088,Advanced,instructor-led,11,Coforce Academy,SK0086;SK0089,25.0
+CR0193,REST API Design - Foundations,SK0089,Beginner,self-paced,5,LinkedIn Learning,,
+CR0194,REST API Design - Practitioner Bootcamp,SK0089,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0195,GraphQL - Foundations,SK0090,Beginner,self-paced,7,Udemy Business,,
+CR0196,GraphQL - Practitioner Bootcamp,SK0090,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0197,ASP.NET Core - Foundations,SK0091,Beginner,self-paced,7,Microsoft Learn,SK0007,
+CR0198,ASP.NET Core - Practitioner Bootcamp,SK0091,Intermediate,instructor-led,10,Coforce Academy,SK0007,25.0
+CR0199,.NET Framework - Foundations,SK0092,Beginner,self-paced,7,Databricks Academy,SK0007,
+CR0200,.NET Framework - Practitioner Bootcamp,SK0092,Intermediate,instructor-led,10,Coforce Academy,SK0007,25.0
+CR0201,.NET Framework - Advanced Masterclass,SK0092,Advanced,instructor-led,13,Coforce Academy,SK0007,25.0
+CR0202,Entity Framework - Foundations,SK0093,Beginner,self-paced,7,Udemy Business,SK0007,
+CR0203,Entity Framework - Practitioner Bootcamp,SK0093,Intermediate,instructor-led,10,Coforce Academy,SK0007,25.0
+CR0204,Entity Framework - Advanced Masterclass,SK0093,Advanced,instructor-led,13,Coforce Academy,SK0007,25.0
+CR0205,Node.js - Foundations,SK0094,Beginner,self-paced,7,Databricks Academy,SK0008,
+CR0206,Node.js - Practitioner Bootcamp,SK0094,Intermediate,instructor-led,10,Coforce Academy,SK0008,25.0
+CR0207,Node.js - Advanced Masterclass,SK0094,Advanced,instructor-led,13,Coforce Academy,SK0008,25.0
+CR0208,Express.js - Foundations,SK0095,Beginner,self-paced,7,Coforce LearnHub,SK0094,
+CR0209,Express.js - Practitioner Bootcamp,SK0095,Intermediate,instructor-led,10,Coforce Academy,SK0094,25.0
+CR0210,FastAPI - Foundations,SK0096,Beginner,self-paced,7,Coforce LearnHub,SK0001,
+CR0211,FastAPI - Practitioner Bootcamp,SK0096,Intermediate,instructor-led,10,Coforce Academy,SK0001,25.0
+CR0212,FastAPI - Advanced Masterclass,SK0096,Advanced,instructor-led,13,Coforce Academy,SK0001,25.0
+CR0213,Django - Foundations,SK0097,Beginner,self-paced,7,Databricks Academy,SK0001,
+CR0214,Django - Practitioner Bootcamp,SK0097,Intermediate,instructor-led,10,Coforce Academy,SK0001,25.0
+CR0215,Flask - Foundations,SK0098,Beginner,self-paced,7,Coursera,SK0001,
+CR0216,Flask - Practitioner Bootcamp,SK0098,Intermediate,instructor-led,10,Coforce Academy,SK0001,25.0
+CR0217,Flask - Advanced Masterclass,SK0098,Advanced,instructor-led,13,Coforce Academy,SK0001,25.0
+CR0218,React - Foundations,SK0099,Beginner,self-paced,7,Microsoft Learn,SK0008,
+CR0219,React - Practitioner Bootcamp,SK0099,Intermediate,instructor-led,10,Coforce Academy,SK0008,25.0
+CR0220,React - Advanced Masterclass,SK0099,Advanced,instructor-led,13,Coforce Academy,SK0008,25.0
+CR0221,Angular - Foundations,SK0100,Beginner,self-paced,7,AWS Skill Builder,SK0009,
+CR0222,Angular - Practitioner Bootcamp,SK0100,Intermediate,instructor-led,10,Coforce Academy,SK0009,25.0
+CR0223,Angular - Advanced Masterclass,SK0100,Advanced,instructor-led,13,Coforce Academy,SK0009,25.0
+CR0224,Vue.js - Foundations,SK0101,Beginner,self-paced,7,Coursera,SK0008,
+CR0225,Vue.js - Practitioner Bootcamp,SK0101,Intermediate,instructor-led,10,Coforce Academy,SK0008,25.0
+CR0226,HTML/CSS - Foundations,SK0102,Beginner,self-paced,10,Udemy Business,,
+CR0227,HTML/CSS - Practitioner Bootcamp,SK0102,Intermediate,instructor-led,15,Coforce Academy,,25.0
+CR0228,Redux - Foundations,SK0103,Beginner,self-paced,3,AWS Skill Builder,SK0099,
+CR0229,Redux - Practitioner Bootcamp,SK0103,Intermediate,instructor-led,5,Coforce Academy,SK0099,25.0
+CR0230,Next.js - Foundations,SK0104,Beginner,self-paced,7,Udemy Business,SK0099,
+CR0231,Next.js - Practitioner Bootcamp,SK0104,Intermediate,instructor-led,10,Coforce Academy,SK0099,25.0
+CR0232,Next.js - Advanced Masterclass,SK0104,Advanced,instructor-led,13,Coforce Academy,SK0099,25.0
+CR0233,Jest - Foundations,SK0105,Beginner,self-paced,3,Udemy Business,,
+CR0234,Jest - Practitioner Bootcamp,SK0105,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0235,Figma - Foundations,SK0106,Beginner,self-paced,3,Coforce LearnHub,,
+CR0236,Figma - Practitioner Bootcamp,SK0106,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0237,Android - Foundations,SK0107,Beginner,self-paced,8,Udemy Business,SK0011,
+CR0238,Android - Practitioner Bootcamp,SK0107,Intermediate,instructor-led,12,Coforce Academy,SK0011,25.0
+CR0239,iOS - Foundations,SK0108,Beginner,self-paced,8,LinkedIn Learning,SK0012,
+CR0240,iOS - Practitioner Bootcamp,SK0108,Intermediate,instructor-led,12,Coforce Academy,SK0012,25.0
+CR0241,React Native - Foundations,SK0109,Beginner,self-paced,7,Microsoft Learn,SK0099,
+CR0242,React Native - Practitioner Bootcamp,SK0109,Intermediate,instructor-led,10,Coforce Academy,SK0099,25.0
+CR0243,Flutter - Foundations,SK0110,Beginner,self-paced,7,Coursera,,
+CR0244,Flutter - Practitioner Bootcamp,SK0110,Intermediate,instructor-led,10,Coforce Academy,,25.0
+CR0245,Firebase - Foundations,SK0111,Beginner,self-paced,8,Coursera,,
+CR0246,Firebase - Practitioner Bootcamp,SK0111,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0247,Firebase - Advanced Masterclass,SK0111,Advanced,instructor-led,15,Coforce Academy,,25.0
+CR0248,Power BI - Foundations,SK0112,Beginner,self-paced,3,Databricks Academy,,
+CR0249,Power BI - Practitioner Bootcamp,SK0112,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0250,DAX - Foundations,SK0113,Beginner,self-paced,10,Databricks Academy,SK0112,
+CR0251,DAX - Practitioner Bootcamp,SK0113,Intermediate,instructor-led,15,Coforce Academy,SK0112,25.0
+CR0252,Tableau - Foundations,SK0114,Beginner,self-paced,3,Coursera,,
+CR0253,Tableau - Practitioner Bootcamp,SK0114,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0254,Looker - Foundations,SK0115,Beginner,self-paced,3,Coforce LearnHub,,
+CR0255,Looker - Practitioner Bootcamp,SK0115,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0256,Qlik Sense - Foundations,SK0116,Beginner,self-paced,3,Coforce LearnHub,,
+CR0257,Qlik Sense - Practitioner Bootcamp,SK0116,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0258,SSRS - Foundations,SK0117,Beginner,self-paced,3,Microsoft Learn,,
+CR0259,SSRS - Practitioner Bootcamp,SK0117,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0260,Excel (Advanced) - Foundations,SK0118,Beginner,self-paced,3,LinkedIn Learning,,
+CR0261,Excel (Advanced) - Practitioner Bootcamp,SK0118,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0262,Machine Learning - Foundations,SK0119,Beginner,self-paced,5,Coforce LearnHub,SK0121;SK0001,
+CR0263,Machine Learning - Practitioner Bootcamp,SK0119,Intermediate,instructor-led,8,Coforce Academy,SK0121;SK0001,25.0
+CR0264,Machine Learning - Advanced Masterclass,SK0119,Advanced,instructor-led,11,Coforce Academy,SK0121;SK0001,25.0
+CR0265,Deep Learning - Foundations,SK0120,Beginner,self-paced,5,Microsoft Learn,SK0119,
+CR0266,Deep Learning - Practitioner Bootcamp,SK0120,Intermediate,instructor-led,8,Coforce Academy,SK0119,25.0
+CR0267,Deep Learning - Advanced Masterclass,SK0120,Advanced,instructor-led,11,Coforce Academy,SK0119,25.0
+CR0268,Statistics - Foundations,SK0121,Beginner,self-paced,5,Databricks Academy,,
+CR0269,Statistics - Practitioner Bootcamp,SK0121,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0270,Statistics - Advanced Masterclass,SK0121,Advanced,instructor-led,11,Coforce Academy,,25.0
+CR0271,scikit-learn - Foundations,SK0122,Beginner,self-paced,3,AWS Skill Builder,SK0119,
+CR0272,scikit-learn - Practitioner Bootcamp,SK0122,Intermediate,instructor-led,5,Coforce Academy,SK0119,25.0
+CR0273,TensorFlow - Foundations,SK0123,Beginner,self-paced,7,Microsoft Learn,SK0120,
+CR0274,TensorFlow - Practitioner Bootcamp,SK0123,Intermediate,instructor-led,10,Coforce Academy,SK0120,25.0
+CR0275,PyTorch - Foundations,SK0124,Beginner,self-paced,7,Databricks Academy,SK0120,
+CR0276,PyTorch - Practitioner Bootcamp,SK0124,Intermediate,instructor-led,10,Coforce Academy,SK0120,25.0
+CR0277,NLP - Foundations,SK0125,Beginner,self-paced,5,AWS Skill Builder,SK0120,
+CR0278,NLP - Practitioner Bootcamp,SK0125,Intermediate,instructor-led,8,Coforce Academy,SK0120,25.0
+CR0279,Computer Vision - Foundations,SK0126,Beginner,self-paced,5,Microsoft Learn,SK0120,
+CR0280,Computer Vision - Practitioner Bootcamp,SK0126,Intermediate,instructor-led,8,Coforce Academy,SK0120,25.0
+CR0281,Time Series Forecasting - Foundations,SK0127,Beginner,self-paced,5,Coforce LearnHub,SK0121,
+CR0282,Time Series Forecasting - Practitioner Bootcamp,SK0127,Intermediate,instructor-led,8,Coforce Academy,SK0121,25.0
+CR0283,Time Series Forecasting - Advanced Masterclass,SK0127,Advanced,instructor-led,11,Coforce Academy,SK0121,25.0
+CR0284,MLflow - Foundations,SK0128,Beginner,self-paced,3,AWS Skill Builder,SK0119,
+CR0285,MLflow - Practitioner Bootcamp,SK0128,Intermediate,instructor-led,5,Coforce Academy,SK0119,25.0
+CR0286,Azure Machine Learning - Foundations,SK0129,Beginner,self-paced,8,Databricks Academy,SK0119,
+CR0287,Azure Machine Learning - Practitioner Bootcamp,SK0129,Intermediate,instructor-led,12,Coforce Academy,SK0119,25.0
+CR0288,Azure Machine Learning - Advanced Masterclass,SK0129,Advanced,instructor-led,15,Coforce Academy,SK0119,25.0
+CR0289,Amazon SageMaker - Foundations,SK0130,Beginner,self-paced,8,Udemy Business,SK0119,
+CR0290,Amazon SageMaker - Practitioner Bootcamp,SK0130,Intermediate,instructor-led,12,Coforce Academy,SK0119,25.0
+CR0291,Amazon SageMaker - Advanced Masterclass,SK0130,Advanced,instructor-led,15,Coforce Academy,SK0119,25.0
+CR0292,Generative AI - Foundations,SK0131,Beginner,self-paced,5,Coursera,SK0001,
+CR0293,Generative AI - Practitioner Bootcamp,SK0131,Intermediate,instructor-led,8,Coforce Academy,SK0001,25.0
+CR0294,Generative AI - Advanced Masterclass,SK0131,Advanced,instructor-led,11,Coforce Academy,SK0001,25.0
+CR0295,Prompt Engineering - Foundations,SK0132,Beginner,self-paced,5,Udemy Business,SK0131,
+CR0296,Prompt Engineering - Practitioner Bootcamp,SK0132,Intermediate,instructor-led,8,Coforce Academy,SK0131,25.0
+CR0297,Prompt Engineering - Advanced Masterclass,SK0132,Advanced,instructor-led,11,Coforce Academy,SK0131,25.0
+CR0298,RAG - Foundations,SK0133,Beginner,self-paced,5,Coursera,SK0131;SK0136,
+CR0299,RAG - Practitioner Bootcamp,SK0133,Intermediate,instructor-led,8,Coforce Academy,SK0131;SK0136,25.0
+CR0300,RAG - Advanced Masterclass,SK0133,Advanced,instructor-led,11,Coforce Academy,SK0131;SK0136,25.0
+CR0301,LangChain - Foundations,SK0134,Beginner,self-paced,7,AWS Skill Builder,SK0001,
+CR0302,LangChain - Practitioner Bootcamp,SK0134,Intermediate,instructor-led,10,Coforce Academy,SK0001,25.0
+CR0303,LangGraph - Foundations,SK0135,Beginner,self-paced,7,LinkedIn Learning,SK0134,
+CR0304,LangGraph - Practitioner Bootcamp,SK0135,Intermediate,instructor-led,10,Coforce Academy,SK0134,25.0
+CR0305,LangGraph - Advanced Masterclass,SK0135,Advanced,instructor-led,13,Coforce Academy,SK0134,25.0
+CR0306,Vector Databases - Foundations,SK0136,Beginner,self-paced,5,AWS Skill Builder,,
+CR0307,Vector Databases - Practitioner Bootcamp,SK0136,Intermediate,instructor-led,7,Coforce Academy,,25.0
+CR0308,Manual Testing - Foundations,SK0137,Beginner,self-paced,5,AWS Skill Builder,,
+CR0309,Manual Testing - Practitioner Bootcamp,SK0137,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0310,Manual Testing - Advanced Masterclass,SK0137,Advanced,instructor-led,11,Coforce Academy,,25.0
+CR0311,Test Case Design - Foundations,SK0138,Beginner,self-paced,5,AWS Skill Builder,SK0137,
+CR0312,Test Case Design - Practitioner Bootcamp,SK0138,Intermediate,instructor-led,8,Coforce Academy,SK0137,25.0
+CR0313,Selenium - Foundations,SK0139,Beginner,self-paced,3,Udemy Business,SK0002,
+CR0314,Selenium - Practitioner Bootcamp,SK0139,Intermediate,instructor-led,5,Coforce Academy,SK0002,25.0
+CR0315,Cypress - Foundations,SK0140,Beginner,self-paced,3,Microsoft Learn,SK0008,
+CR0316,Cypress - Practitioner Bootcamp,SK0140,Intermediate,instructor-led,5,Coforce Academy,SK0008,25.0
+CR0317,Playwright - Foundations,SK0141,Beginner,self-paced,3,Microsoft Learn,SK0008,
+CR0318,Playwright - Practitioner Bootcamp,SK0141,Intermediate,instructor-led,5,Coforce Academy,SK0008,25.0
+CR0319,TestNG - Foundations,SK0142,Beginner,self-paced,3,Databricks Academy,SK0139,
+CR0320,TestNG - Practitioner Bootcamp,SK0142,Intermediate,instructor-led,5,Coforce Academy,SK0139,25.0
+CR0321,JUnit - Foundations,SK0143,Beginner,self-paced,3,Coforce LearnHub,SK0002,
+CR0322,JUnit - Practitioner Bootcamp,SK0143,Intermediate,instructor-led,5,Coforce Academy,SK0002,25.0
+CR0323,Cucumber - Foundations,SK0144,Beginner,self-paced,3,Coforce LearnHub,SK0139,
+CR0324,Cucumber - Practitioner Bootcamp,SK0144,Intermediate,instructor-led,5,Coforce Academy,SK0139,25.0
+CR0325,Postman - Foundations,SK0145,Beginner,self-paced,3,Coursera,,
+CR0326,Postman - Practitioner Bootcamp,SK0145,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0327,REST Assured - Foundations,SK0146,Beginner,self-paced,3,Microsoft Learn,SK0147,
+CR0328,REST Assured - Practitioner Bootcamp,SK0146,Intermediate,instructor-led,5,Coforce Academy,SK0147,25.0
+CR0329,API Testing - Foundations,SK0147,Beginner,self-paced,5,AWS Skill Builder,SK0145,
+CR0330,API Testing - Practitioner Bootcamp,SK0147,Intermediate,instructor-led,8,Coforce Academy,SK0145,25.0
+CR0331,JMeter - Foundations,SK0148,Beginner,self-paced,3,Microsoft Learn,,
+CR0332,JMeter - Practitioner Bootcamp,SK0148,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0333,LoadRunner - Foundations,SK0149,Beginner,self-paced,3,Coursera,,
+CR0334,LoadRunner - Practitioner Bootcamp,SK0149,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0335,Appium - Foundations,SK0150,Beginner,self-paced,3,AWS Skill Builder,SK0139,
+CR0336,Appium - Practitioner Bootcamp,SK0150,Intermediate,instructor-led,5,Coforce Academy,SK0139,25.0
+CR0337,Salesforce Sales Cloud - Foundations,SK0151,Beginner,self-paced,8,Microsoft Learn,,
+CR0338,Salesforce Sales Cloud - Practitioner Bootcamp,SK0151,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0339,Salesforce Sales Cloud - Advanced Masterclass,SK0151,Advanced,instructor-led,15,Coforce Academy,,25.0
+CR0340,Salesforce Service Cloud - Foundations,SK0152,Beginner,self-paced,8,Microsoft Learn,,
+CR0341,Salesforce Service Cloud - Practitioner Bootcamp,SK0152,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0342,Salesforce Service Cloud - Advanced Masterclass,SK0152,Advanced,instructor-led,15,Coforce Academy,,25.0
+CR0343,Lightning Web Components - Foundations,SK0153,Beginner,self-paced,7,Microsoft Learn,SK0019;SK0008,
+CR0344,Lightning Web Components - Practitioner Bootcamp,SK0153,Intermediate,instructor-led,10,Coforce Academy,SK0019;SK0008,25.0
+CR0345,Lightning Web Components - Advanced Masterclass,SK0153,Advanced,instructor-led,13,Coforce Academy,SK0019;SK0008,25.0
+CR0346,MuleSoft - Foundations,SK0154,Beginner,self-paced,8,Microsoft Learn,,
+CR0347,MuleSoft - Practitioner Bootcamp,SK0154,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0348,MuleSoft - Advanced Masterclass,SK0154,Advanced,instructor-led,15,Coforce Academy,,25.0
+CR0349,SAP S/4HANA - Foundations,SK0155,Beginner,self-paced,8,Udemy Business,,
+CR0350,SAP S/4HANA - Practitioner Bootcamp,SK0155,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0351,SAP FICO - Foundations,SK0156,Beginner,self-paced,8,Databricks Academy,SK0155,
+CR0352,SAP FICO - Practitioner Bootcamp,SK0156,Intermediate,instructor-led,12,Coforce Academy,SK0155,25.0
+CR0353,SAP FICO - Advanced Masterclass,SK0156,Advanced,instructor-led,15,Coforce Academy,SK0155,25.0
+CR0354,SAP MM - Foundations,SK0157,Beginner,self-paced,8,Udemy Business,SK0155,
+CR0355,SAP MM - Practitioner Bootcamp,SK0157,Intermediate,instructor-led,12,Coforce Academy,SK0155,25.0
+CR0356,SAP MM - Advanced Masterclass,SK0157,Advanced,instructor-led,15,Coforce Academy,SK0155,25.0
+CR0357,SAP SD - Foundations,SK0158,Beginner,self-paced,8,Microsoft Learn,SK0155,
+CR0358,SAP SD - Practitioner Bootcamp,SK0158,Intermediate,instructor-led,12,Coforce Academy,SK0155,25.0
+CR0359,SAP BTP - Foundations,SK0159,Beginner,self-paced,8,Coforce LearnHub,SK0018,
+CR0360,SAP BTP - Practitioner Bootcamp,SK0159,Intermediate,instructor-led,12,Coforce Academy,SK0018,25.0
+CR0361,Guidewire PolicyCenter - Foundations,SK0160,Beginner,self-paced,8,Coursera,SK0021,
+CR0362,Guidewire PolicyCenter - Practitioner Bootcamp,SK0160,Intermediate,instructor-led,12,Coforce Academy,SK0021,25.0
+CR0363,Guidewire ClaimCenter - Foundations,SK0161,Beginner,self-paced,8,LinkedIn Learning,SK0021,
+CR0364,Guidewire ClaimCenter - Practitioner Bootcamp,SK0161,Intermediate,instructor-led,12,Coforce Academy,SK0021,25.0
+CR0365,Guidewire ClaimCenter - Advanced Masterclass,SK0161,Advanced,instructor-led,15,Coforce Academy,SK0021,25.0
+CR0366,Duck Creek - Foundations,SK0162,Beginner,self-paced,8,Databricks Academy,,
+CR0367,Duck Creek - Practitioner Bootcamp,SK0162,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0368,ServiceNow - Foundations,SK0163,Beginner,self-paced,8,LinkedIn Learning,SK0174,
+CR0369,ServiceNow - Practitioner Bootcamp,SK0163,Intermediate,instructor-led,12,Coforce Academy,SK0174,25.0
+CR0370,ServiceNow - Advanced Masterclass,SK0163,Advanced,instructor-led,15,Coforce Academy,SK0174,25.0
+CR0371,Pega - Foundations,SK0164,Beginner,self-paced,8,Coursera,,
+CR0372,Pega - Practitioner Bootcamp,SK0164,Intermediate,instructor-led,12,Coforce Academy,,25.0
+CR0373,Identity & Access Management - Foundations,SK0165,Beginner,self-paced,5,Microsoft Learn,,
+CR0374,Identity & Access Management - Practitioner Bootcamp,SK0165,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0375,SIEM - Foundations,SK0166,Beginner,self-paced,5,Udemy Business,,
+CR0376,SIEM - Practitioner Bootcamp,SK0166,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0377,Splunk - Foundations,SK0167,Beginner,self-paced,3,LinkedIn Learning,SK0166,
+CR0378,Splunk - Practitioner Bootcamp,SK0167,Intermediate,instructor-led,5,Coforce Academy,SK0166,25.0
+CR0379,Microsoft Sentinel - Foundations,SK0168,Beginner,self-paced,3,Udemy Business,SK0166,
+CR0380,Microsoft Sentinel - Practitioner Bootcamp,SK0168,Intermediate,instructor-led,5,Coforce Academy,SK0166,25.0
+CR0381,Vulnerability Management - Foundations,SK0169,Beginner,self-paced,5,Coursera,,
+CR0382,Vulnerability Management - Practitioner Bootcamp,SK0169,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0383,Vulnerability Management - Advanced Masterclass,SK0169,Advanced,instructor-led,11,Coforce Academy,,25.0
+CR0384,Penetration Testing - Foundations,SK0170,Beginner,self-paced,5,LinkedIn Learning,SK0171,
+CR0385,Penetration Testing - Practitioner Bootcamp,SK0170,Intermediate,instructor-led,8,Coforce Academy,SK0171,25.0
+CR0386,OWASP - Foundations,SK0171,Beginner,self-paced,5,LinkedIn Learning,,
+CR0387,OWASP - Practitioner Bootcamp,SK0171,Intermediate,instructor-led,8,Coforce Academy,,25.0
+CR0388,CICS - Foundations,SK0172,Beginner,self-paced,8,Coursera,SK0016,
+CR0389,CICS - Practitioner Bootcamp,SK0172,Intermediate,instructor-led,12,Coforce Academy,SK0016,25.0
+CR0390,CICS - Advanced Masterclass,SK0172,Advanced,instructor-led,15,Coforce Academy,SK0016,25.0
+CR0391,VSAM - Foundations,SK0173,Beginner,self-paced,8,Microsoft Learn,SK0017,
+CR0392,VSAM - Practitioner Bootcamp,SK0173,Intermediate,instructor-led,12,Coforce Academy,SK0017,25.0
+CR0393,VSAM - Advanced Masterclass,SK0173,Advanced,instructor-led,15,Coforce Academy,SK0017,25.0
+CR0394,ITIL - Foundations,SK0174,Beginner,self-paced,3,Coforce LearnHub,,
+CR0395,ITIL - Practitioner Bootcamp,SK0174,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0396,Incident Management - Foundations,SK0175,Beginner,self-paced,5,LinkedIn Learning,SK0174,
+CR0397,Incident Management - Practitioner Bootcamp,SK0175,Intermediate,instructor-led,8,Coforce Academy,SK0174,25.0
+CR0398,Dynatrace - Foundations,SK0176,Beginner,self-paced,3,LinkedIn Learning,,
+CR0399,Dynatrace - Practitioner Bootcamp,SK0176,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0400,Agile/Scrum - Foundations,SK0177,Beginner,self-paced,3,Coforce LearnHub,,
+CR0401,Agile/Scrum - Practitioner Bootcamp,SK0177,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0402,Kanban - Foundations,SK0178,Beginner,self-paced,3,Databricks Academy,,
+CR0403,Kanban - Practitioner Bootcamp,SK0178,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0404,SAFe - Foundations,SK0179,Beginner,self-paced,3,Databricks Academy,SK0177,
+CR0405,SAFe - Practitioner Bootcamp,SK0179,Intermediate,instructor-led,5,Coforce Academy,SK0177,25.0
+CR0406,JIRA - Foundations,SK0180,Beginner,self-paced,3,LinkedIn Learning,,
+CR0407,JIRA - Practitioner Bootcamp,SK0180,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0408,Confluence - Foundations,SK0181,Beginner,self-paced,3,Coursera,,
+CR0409,Confluence - Practitioner Bootcamp,SK0181,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0410,MS Project - Foundations,SK0182,Beginner,self-paced,3,LinkedIn Learning,,
+CR0411,MS Project - Practitioner Bootcamp,SK0182,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0412,Project Planning - Foundations,SK0183,Beginner,self-paced,3,Coforce LearnHub,,
+CR0413,Project Planning - Practitioner Bootcamp,SK0183,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0414,Risk Management - Foundations,SK0184,Beginner,self-paced,3,Microsoft Learn,,
+CR0415,Risk Management - Practitioner Bootcamp,SK0184,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0416,Budgeting & Estimation - Foundations,SK0185,Beginner,self-paced,3,Microsoft Learn,,
+CR0417,Budgeting & Estimation - Practitioner Bootcamp,SK0185,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0418,Stakeholder Management - Foundations,SK0186,Beginner,self-paced,3,Udemy Business,,
+CR0419,Stakeholder Management - Practitioner Bootcamp,SK0186,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0420,Business Analysis - Foundations,SK0187,Beginner,self-paced,3,Coforce LearnHub,,
+CR0421,Business Analysis - Practitioner Bootcamp,SK0187,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0422,Requirements Gathering - Foundations,SK0188,Beginner,self-paced,3,Databricks Academy,SK0187,
+CR0423,Requirements Gathering - Practitioner Bootcamp,SK0188,Intermediate,instructor-led,5,Coforce Academy,SK0187,25.0
+CR0424,User Stories - Foundations,SK0189,Beginner,self-paced,3,Udemy Business,SK0188,
+CR0425,User Stories - Practitioner Bootcamp,SK0189,Intermediate,instructor-led,5,Coforce Academy,SK0188,25.0
+CR0426,Process Mapping - Foundations,SK0190,Beginner,self-paced,3,AWS Skill Builder,,
+CR0427,Process Mapping - Practitioner Bootcamp,SK0190,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0428,UAT - Foundations,SK0191,Beginner,self-paced,3,Udemy Business,,
+CR0429,UAT - Practitioner Bootcamp,SK0191,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0430,Talent Acquisition - Foundations,SK0192,Beginner,self-paced,3,Udemy Business,,
+CR0431,Talent Acquisition - Practitioner Bootcamp,SK0192,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0432,Employee Relations - Foundations,SK0193,Beginner,self-paced,3,LinkedIn Learning,,
+CR0433,Employee Relations - Practitioner Bootcamp,SK0193,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0434,HRIS - Foundations,SK0194,Beginner,self-paced,3,Coforce LearnHub,,
+CR0435,HRIS - Practitioner Bootcamp,SK0194,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0436,Workforce Planning - Foundations,SK0195,Beginner,self-paced,3,Databricks Academy,,
+CR0437,Workforce Planning - Practitioner Bootcamp,SK0195,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0438,Learning & Development - Foundations,SK0196,Beginner,self-paced,3,Databricks Academy,,
+CR0439,Learning & Development - Practitioner Bootcamp,SK0196,Intermediate,instructor-led,5,Coforce Academy,,25.0
+CR0440,HL7 - Foundations,SK0197,Beginner,self-paced,4,Udemy Business,,
+CR0441,HL7 - Practitioner Bootcamp,SK0197,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0442,FHIR - Foundations,SK0198,Beginner,self-paced,4,Coursera,,
+CR0443,FHIR - Practitioner Bootcamp,SK0198,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0444,HIPAA Compliance - Foundations,SK0199,Beginner,self-paced,4,Coforce LearnHub,,
+CR0445,HIPAA Compliance - Practitioner Bootcamp,SK0199,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0446,Claims Adjudication - Foundations,SK0200,Beginner,self-paced,4,LinkedIn Learning,,
+CR0447,Claims Adjudication - Practitioner Bootcamp,SK0200,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0448,EHR/EMR Systems - Foundations,SK0201,Beginner,self-paced,4,LinkedIn Learning,,
+CR0449,EHR/EMR Systems - Practitioner Bootcamp,SK0201,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0450,ICD-10 Coding - Foundations,SK0202,Beginner,self-paced,4,Coursera,,
+CR0451,ICD-10 Coding - Practitioner Bootcamp,SK0202,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0452,Clinical Trials Data (CDISC) - Foundations,SK0203,Beginner,self-paced,4,Coforce LearnHub,,
+CR0453,Clinical Trials Data (CDISC) - Practitioner Bootcamp,SK0203,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0454,Passenger Service Systems - Foundations,SK0204,Beginner,self-paced,4,Coforce LearnHub,,
+CR0455,Passenger Service Systems - Practitioner Bootcamp,SK0204,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0456,Amadeus Altea - Foundations,SK0205,Beginner,self-paced,4,Coforce LearnHub,,
+CR0457,Amadeus Altea - Practitioner Bootcamp,SK0205,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0458,Sabre - Foundations,SK0206,Beginner,self-paced,4,Databricks Academy,,
+CR0459,Sabre - Practitioner Bootcamp,SK0206,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0460,IATA NDC - Foundations,SK0207,Beginner,self-paced,4,LinkedIn Learning,,
+CR0461,IATA NDC - Practitioner Bootcamp,SK0207,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0462,Crew Scheduling - Foundations,SK0208,Beginner,self-paced,4,Coursera,,
+CR0463,Crew Scheduling - Practitioner Bootcamp,SK0208,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0464,MRO Systems - Foundations,SK0209,Beginner,self-paced,4,Databricks Academy,,
+CR0465,MRO Systems - Practitioner Bootcamp,SK0209,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0466,Airline Revenue Management - Foundations,SK0210,Beginner,self-paced,4,Coursera,,
+CR0467,Airline Revenue Management - Practitioner Bootcamp,SK0210,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0468,Precision Agriculture - Foundations,SK0211,Beginner,self-paced,4,Udemy Business,,
+CR0469,Precision Agriculture - Practitioner Bootcamp,SK0211,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0470,Farm Management Systems - Foundations,SK0212,Beginner,self-paced,4,AWS Skill Builder,,
+CR0471,Farm Management Systems - Practitioner Bootcamp,SK0212,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0472,Agri Supply Chain - Foundations,SK0213,Beginner,self-paced,4,Databricks Academy,,
+CR0473,Agri Supply Chain - Practitioner Bootcamp,SK0213,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0474,Crop Yield Analytics - Foundations,SK0214,Beginner,self-paced,4,LinkedIn Learning,,
+CR0475,Crop Yield Analytics - Practitioner Bootcamp,SK0214,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0476,GIS & Remote Sensing - Foundations,SK0215,Beginner,self-paced,4,Coforce LearnHub,,
+CR0477,GIS & Remote Sensing - Practitioner Bootcamp,SK0215,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0478,IoT Sensor Data - Foundations,SK0216,Beginner,self-paced,4,Coursera,,
+CR0479,IoT Sensor Data - Practitioner Bootcamp,SK0216,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0480,Core Banking - Foundations,SK0217,Beginner,self-paced,4,Coursera,,
+CR0481,Core Banking - Practitioner Bootcamp,SK0217,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0482,Payments (ISO 20022) - Foundations,SK0218,Beginner,self-paced,4,Udemy Business,,
+CR0483,Payments (ISO 20022) - Practitioner Bootcamp,SK0218,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0484,AML/KYC - Foundations,SK0219,Beginner,self-paced,4,LinkedIn Learning,,
+CR0485,AML/KYC - Practitioner Bootcamp,SK0219,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0486,Capital Markets - Foundations,SK0220,Beginner,self-paced,4,Databricks Academy,,
+CR0487,Capital Markets - Practitioner Bootcamp,SK0220,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0488,Lending & Mortgages - Foundations,SK0221,Beginner,self-paced,4,Udemy Business,,
+CR0489,Lending & Mortgages - Practitioner Bootcamp,SK0221,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0490,Wealth Management - Foundations,SK0222,Beginner,self-paced,4,LinkedIn Learning,,
+CR0491,Wealth Management - Practitioner Bootcamp,SK0222,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0492,Regulatory Reporting - Foundations,SK0223,Beginner,self-paced,4,Microsoft Learn,,
+CR0493,Regulatory Reporting - Practitioner Bootcamp,SK0223,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0494,P&C Insurance - Foundations,SK0224,Beginner,self-paced,4,Microsoft Learn,,
+CR0495,P&C Insurance - Practitioner Bootcamp,SK0224,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0496,Life & Annuities - Foundations,SK0225,Beginner,self-paced,4,Microsoft Learn,,
+CR0497,Life & Annuities - Practitioner Bootcamp,SK0225,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0498,Underwriting - Foundations,SK0226,Beginner,self-paced,4,Coursera,,
+CR0499,Underwriting - Practitioner Bootcamp,SK0226,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0500,Policy Administration - Foundations,SK0227,Beginner,self-paced,4,LinkedIn Learning,,
+CR0501,Policy Administration - Practitioner Bootcamp,SK0227,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0502,Insurance Claims Management - Foundations,SK0228,Beginner,self-paced,4,Coforce LearnHub,,
+CR0503,Insurance Claims Management - Practitioner Bootcamp,SK0228,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0504,Reinsurance - Foundations,SK0229,Beginner,self-paced,4,Coursera,,
+CR0505,Reinsurance - Practitioner Bootcamp,SK0229,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0506,E-commerce Platforms - Foundations,SK0230,Beginner,self-paced,4,Coursera,,
+CR0507,E-commerce Platforms - Practitioner Bootcamp,SK0230,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0508,Point of Sale (POS) - Foundations,SK0231,Beginner,self-paced,4,Coursera,,
+CR0509,Point of Sale (POS) - Practitioner Bootcamp,SK0231,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0510,Merchandising - Foundations,SK0232,Beginner,self-paced,4,Coforce LearnHub,,
+CR0511,Merchandising - Practitioner Bootcamp,SK0232,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0512,Order Management Systems - Foundations,SK0233,Beginner,self-paced,4,Coforce LearnHub,,
+CR0513,Order Management Systems - Practitioner Bootcamp,SK0233,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0514,Inventory Management - Foundations,SK0234,Beginner,self-paced,4,AWS Skill Builder,,
+CR0515,Inventory Management - Practitioner Bootcamp,SK0234,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0516,Customer Loyalty Programs - Foundations,SK0235,Beginner,self-paced,4,LinkedIn Learning,,
+CR0517,Customer Loyalty Programs - Practitioner Bootcamp,SK0235,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0518,MES - Foundations,SK0236,Beginner,self-paced,4,Coforce LearnHub,,
+CR0519,MES - Practitioner Bootcamp,SK0236,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0520,PLM - Foundations,SK0237,Beginner,self-paced,4,Udemy Business,,
+CR0521,PLM - Practitioner Bootcamp,SK0237,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0522,Industrial IoT - Foundations,SK0238,Beginner,self-paced,4,Microsoft Learn,,
+CR0523,Industrial IoT - Practitioner Bootcamp,SK0238,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0524,Supply Chain Planning - Foundations,SK0239,Beginner,self-paced,4,LinkedIn Learning,,
+CR0525,Supply Chain Planning - Practitioner Bootcamp,SK0239,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0526,Quality Management Systems - Foundations,SK0240,Beginner,self-paced,4,AWS Skill Builder,,
+CR0527,Quality Management Systems - Practitioner Bootcamp,SK0240,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0528,Connected Vehicle - Foundations,SK0241,Beginner,self-paced,4,Databricks Academy,,
+CR0529,Connected Vehicle - Practitioner Bootcamp,SK0241,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0530,Smart Grid - Foundations,SK0242,Beginner,self-paced,4,AWS Skill Builder,,
+CR0531,Smart Grid - Practitioner Bootcamp,SK0242,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0532,Meter Data Management - Foundations,SK0243,Beginner,self-paced,4,Udemy Business,,
+CR0533,Meter Data Management - Practitioner Bootcamp,SK0243,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0534,SCADA - Foundations,SK0244,Beginner,self-paced,4,Coursera,,
+CR0535,SCADA - Practitioner Bootcamp,SK0244,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0536,Energy Trading - Foundations,SK0245,Beginner,self-paced,4,LinkedIn Learning,,
+CR0537,Energy Trading - Practitioner Bootcamp,SK0245,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0538,Asset Performance Management - Foundations,SK0246,Beginner,self-paced,4,Databricks Academy,,
+CR0539,Asset Performance Management - Practitioner Bootcamp,SK0246,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0540,OSS/BSS - Foundations,SK0247,Beginner,self-paced,4,Coforce LearnHub,,
+CR0541,OSS/BSS - Practitioner Bootcamp,SK0247,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0542,5G Networks - Foundations,SK0248,Beginner,self-paced,4,Databricks Academy,,
+CR0543,5G Networks - Practitioner Bootcamp,SK0248,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0544,Network Inventory - Foundations,SK0249,Beginner,self-paced,4,Coforce LearnHub,,
+CR0545,Network Inventory - Practitioner Bootcamp,SK0249,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0546,Telecom Billing & Charging - Foundations,SK0250,Beginner,self-paced,4,Databricks Academy,,
+CR0547,Telecom Billing & Charging - Practitioner Bootcamp,SK0250,Intermediate,instructor-led,6,Coforce Academy,,25.0
+CR0548,OTT Platforms - Foundations,SK0251,Beginner,self-paced,4,Databricks Academy,,
+CR0549,OTT Platforms - Practitioner Bootcamp,SK0251,Intermediate,instructor-led,6,Coforce Academy,,25.0

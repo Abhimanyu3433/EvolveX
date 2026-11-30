@@ -1,0 +1,53 @@
+{
+  "cut_off": "2025-11-25",
+  "test_people": 4890,
+  "avg_gained": 3.19,
+  "train_examples": 36465,
+  "train_seconds": 7.6,
+  "epochs": 40,
+  "results": {
+    "popular": {
+      "recall@5": 0.117,
+      "recall@10": 0.198,
+      "hit@5": 0.314,
+      "ndcg@10": 0.145
+    },
+    "role popular": {
+      "recall@5": 0.468,
+      "recall@10": 0.634,
+      "hit@5": 0.819,
+      "ndcg@10": 0.503
+    },
+    "co-occurrence": {
+      "recall@5": 0.436,
+      "recall@10": 0.624,
+      "hit@5": 0.782,
+      "ndcg@10": 0.47
+    },
+    "similar people": {
+      "recall@5": 0.452,
+      "recall@10": 0.617,
+      "hit@5": 0.791,
+      "ndcg@10": 0.478
+    },
+    "rules": {
+      "recall@5": 0.282,
+      "recall@10": 0.382,
+      "hit@5": 0.594,
+      "ndcg@10": 0.314
+    },
+    "GNN": {
+      "recall@5": 0.474,
+      "recall@10": 0.728,
+      "hit@5": 0.807,
+      "ndcg@10": 0.511
+    },
+    "rules + GNN": {
+      "recall@5": 0.311,
+      "recall@10": 0.476,
+      "hit@5": 0.633,
+      "ndcg@10": 0.361
+    }
+  },
+  "seconds": 10.3
+}
