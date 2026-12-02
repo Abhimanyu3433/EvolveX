@@ -15,7 +15,7 @@ const VERDICT = {
 
 const plusDays = (iso, n) => { const d = new Date(iso); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
-export default function DemandForm() {
+export default function DemandForm({ embedded = false }) {
   const nav = useNavigate();
   const meta = useApi("/api/meta");
   const asOf = meta.data?.as_of || "2026-11-25";
@@ -120,12 +120,12 @@ export default function DemandForm() {
   const needed = Math.ceil((Number(f.positions) || 1) * Number(f.overprovision_factor));
   return (
     <div className="page">
-      <div className="page-head">
+{!embedded && (<div className="page-head">
         <div>
           <h1>Raise a demand</h1>
           <p className="muted">Structured form — or let the <a href="/demands/assistant" onClick={(e) => { e.preventDefault(); nav("/demands/assistant"); }}>demand assistant</a> ask you the questions</p>
         </div>
-      </div>
+      </div>)}
       {fromChat && <div className="callout callout-blue">Prefilled from your chat — review and adjust anything, then create.</div>}
       <form className="demand-layout" onSubmit={submit}>
         <div className="demand-form">

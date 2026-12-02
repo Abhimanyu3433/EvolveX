@@ -23,10 +23,9 @@ export default function DemandsList() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Demands</h1><p className="muted">Open job requirements and their internal match pipeline</p></div>
+        <div><h1>Demand matching</h1><p className="muted">Every demand and its ranked internal candidates — open one to see scores, gaps and CVs</p></div>
         <div className="filters-inline">
-          <button className="btn btn-ghost" onClick={() => nav("/demands/new")}>Use the form</button>
-          <button className="btn btn-primary" onClick={() => nav("/demands/assistant")}>+ Raise with assistant</button>
+          <button className="btn btn-primary" onClick={() => nav("/demands/create")}>+ Create demand</button>
         </div>
       </div>
       <Card actions={

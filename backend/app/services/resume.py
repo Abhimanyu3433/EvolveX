@@ -1,7 +1,11 @@
-"""Resume upload → suggested profile updates. Nothing is saved until the employee confirms (apply)."""
+"""Resume upload → suggested profile updates.
+
+The file itself is kept as the employee's résumé on file (managers and HR open it from "View CV"); the skills it
+mentions are only added to the profile when the employee confirms them (apply)."""
 from __future__ import annotations
 
 import re
+from datetime import datetime, timezone
 
 from ..db import one, rows
 from . import documents, employees
@@ -108,6 +112,7 @@ def parse(conn, emp_id: str, filename: str | None, data_base64: str) -> dict:
     kind = documents.require_kind(raw, ("pdf", "docx"), "resume")
     info = documents.extract_text(raw, kind)
     text = info["text"]
+    _store(conn, emp_id, documents.safe_name(filename, kind), kind, raw, info["pages"])
     index = get_index(conn)
 
     plain = " " + _plain(text) + " "
@@ -183,6 +188,27 @@ def parse(conn, emp_id: str, filename: str | None, data_base64: str) -> dict:
         "certifications": certs,
         "counts": {k: sum(1 for s in skills if s["status"] == k) for k in order},
     }
+
+
+def _store(conn, emp_id: str, name: str, kind: str, raw: bytes, pages: int | None):
+    rel = documents.save(conn, f"resumes/{re.sub(r'[^A-Za-z0-9_-]', '_', emp_id)}", name, raw)
+    conn.execute("""INSERT INTO employee_resumes (emp_id, file, name, kind, size, pages, uploaded_on) VALUES (?,?,?,?,?,?,?)
+                    ON CONFLICT(emp_id) DO UPDATE SET file=excluded.file, name=excluded.name, kind=excluded.kind,
+                    size=excluded.size, pages=excluded.pages, uploaded_on=excluded.uploaded_on""",
+                 (emp_id, rel, name, kind, len(raw), pages, datetime.now(timezone.utc).isoformat(timespec="seconds")))
+    conn.commit()
+
+
+def on_file(conn, emp_id: str) -> dict | None:
+    """The résumé on file: name, type, size, pages and upload time (no content)."""
+    return one(conn, "SELECT name, kind, size, pages, uploaded_on FROM employee_resumes WHERE emp_id=?", (emp_id,))
+
+
+def load_file(conn, emp_id: str) -> tuple[bytes, str, str]:
+    r = one(conn, "SELECT file, name, kind FROM employee_resumes WHERE emp_id=?", (emp_id,))
+    if not r:
+        raise NotFound("No résumé has been uploaded for this employee")
+    return documents.load(conn, r["file"]), documents.KINDS[r["kind"]][0], r["name"]
 
 
 def apply(conn, emp_id: str, items: list[dict]) -> dict:

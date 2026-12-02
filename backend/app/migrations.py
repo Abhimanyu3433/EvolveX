@@ -60,6 +60,8 @@ CREATE_TABLES = [
     """CREATE TABLE IF NOT EXISTS match_explanations (
         demand_id TEXT NOT NULL, emp_id TEXT NOT NULL, sig TEXT, text TEXT, source TEXT, created_on TEXT,
         PRIMARY KEY (demand_id, emp_id))""",
+    """CREATE TABLE IF NOT EXISTS employee_resumes (
+        emp_id TEXT PRIMARY KEY, file TEXT NOT NULL, name TEXT, kind TEXT, size INTEGER, pages INTEGER, uploaded_on TEXT)""",
     """CREATE TABLE IF NOT EXISTS match_events (
         id INTEGER PRIMARY KEY AUTOINCREMENT, demand_id TEXT, emp_id TEXT, action TEXT, actor_id TEXT, at TEXT, note TEXT)""",
 ]

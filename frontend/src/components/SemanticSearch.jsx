@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
+import { ViewCvButton } from "./CvViewer";
 import { Card, ErrorBox, StatusBadge, fmtDate } from "./ui";
 
 const EXAMPLES = [
@@ -62,6 +63,7 @@ export default function SemanticSearch() {
                       {r.status === "bench" && r.bench_aging_days != null ? ` · ${Math.round(r.bench_aging_days)} days on bench` : ""}
                       {r.availability_date && r.status !== "bench" ? ` · available ${fmtDate(r.availability_date)}` : ""}</div>
                     <div className="why">{r.evidence}</div></td>
+                  <td className="actions"><ViewCvButton empId={r.emp_id} /></td>
                 </tr>))}
               {res.results.length === 0 && <tr><td className="muted">No one matched — try describing the work differently.</td></tr>}
             </tbody>

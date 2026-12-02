@@ -3,6 +3,8 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
 
+const ROLE = { manager: "Manager", hr: "HR", employee: "Employee", lead: "Lead" };
+
 export default function Login() {
   const { user, login } = useAuth();
   const nav = useNavigate();
@@ -81,7 +83,7 @@ export default function Login() {
             {demo.users.map((u) => (
               <button type="button" key={u.email} className="demo-user"
                       onClick={() => { setEmail(u.email); setPassword(demo.password); }}>
-                <b>{u.app_role}</b> {u.name} <span className="muted">· {u.designation} · {u.ibu_id}</span>
+                <b>{ROLE[u.app_role] || u.app_role}</b> {u.name} <span className="muted">· {u.designation} · {u.ibu_id}</span>
               </button>
             ))}
           </div>

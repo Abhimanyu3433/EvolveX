@@ -25,7 +25,14 @@ def client(tmp_path_factory):
 
 def login(client, role):
     demo = client.get("/api/auth/demo-users").json()
-    email = next(u["email"] for u in demo["users"] if u["app_role"] == role)
+    email = next((u["email"] for u in demo["users"] if u["app_role"] == role), None)
+    if email is None:                                  # the login page lists manager, HR and employee only
+        from app import config
+        from app.db import connect, scalar
+        conn = connect(config.DB_PATH)
+        email = scalar(conn, """SELECT u.email FROM users u JOIN employees e ON e.emp_id=u.user_id
+                                WHERE u.app_role=? AND e.status != 'notice' ORDER BY u.user_id LIMIT 1""", (role,))
+        conn.close()
     r = client.post("/api/auth/login", json={"email": email, "password": demo["password"]})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['access_token']}"}, r.json()["user"]
@@ -280,3 +287,29 @@ def test_jd_quality_endpoints(client):
     assert saved.status_code == 200 and saved.json()["jd_text"] == jd["text"]
     eh, _ = login(client, "employee")
     assert client.post("/api/demands/quality", headers=eh, json=draft).status_code == 403
+
+
+def test_demo_users_are_manager_hr_employee(client):
+    demo = client.get("/api/auth/demo-users").json()
+    assert [u["app_role"] for u in demo["users"]] == ["manager", "hr", "employee"]
+
+
+def test_resume_on_file_and_open_demands(client):
+    import base64
+    from pathlib import Path
+    h, me = login(client, "employee")
+    pdf = next(Path(__file__).resolve().parents[2].glob("samples/*resume*.pdf"), None)
+    if pdf:
+        r = client.post("/api/me/resume/parse", headers=h,
+                        json={"filename": pdf.name, "data_base64": base64.b64encode(pdf.read_bytes()).decode()})
+        assert r.status_code == 200, r.text
+        assert client.get("/api/me/profile", headers=h).json()["resume"]["kind"] == "pdf"
+        assert client.get(f"/api/employees/{me['user_id']}/resume", headers=h).content[:4] == b"%PDF"
+        m, _ = login(client, "manager")
+        assert client.get(f"/api/employees/{me['user_id']}/resume", headers=m).status_code == 200
+    od = client.get("/api/me/open-demands", headers=h).json()
+    assert od["applicable"] and od["counts"]["total"] == len(od["items"]) > 0
+    for d in od["items"]:
+        assert d["verdict"] in ("ready", "trainable", "not_eligible")
+        assert (d["reason"] is None) == d["eligible"]
+        assert len(d["gaps"]) == d["mandatory_total"] - d["mandatory_met"]

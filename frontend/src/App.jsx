@@ -8,10 +8,8 @@ import EmployeePage from "./pages/EmployeePage";
 import MyProfile from "./pages/MyProfile";
 import CertQueue from "./pages/CertQueue";
 import DemandsList from "./pages/DemandsList";
-import DemandForm from "./pages/DemandForm";
 import DemandDetail from "./pages/DemandDetail";
 import Approvals from "./pages/Approvals";
-import DemandAssistant from "./pages/DemandAssistant";
 import TrainingHub from "./pages/TrainingHub";
 import PlanBuilder from "./pages/PlanBuilder";
 import PlanDetail from "./pages/PlanDetail";
@@ -20,6 +18,9 @@ import SystemPage from "./pages/SystemPage";
 import Mailbox from "./pages/Mailbox";
 import Digest from "./pages/Digest";
 import SharedShortlist from "./pages/SharedShortlist";
+import CreateDemand from "./pages/CreateDemand";
+import OpenDemands from "./pages/OpenDemands";
+import SelfUpskilling from "./pages/SelfUpskilling";
 
 const PRIV = ["lead", "manager", "hr"];
 
@@ -45,14 +46,20 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="dashboard" element={<Guard roles={["lead", "manager", "hr"]}><ResidencyDashboard /></Guard>} />
         <Route path="talent" element={<Guard roles={["lead", "manager", "hr"]}><TalentExplorer /></Guard>} />
+        <Route path="talent/:pool" element={<Guard roles={["lead", "manager", "hr"]}><TalentExplorer /></Guard>} />
         <Route path="employees/:empId" element={<EmployeePage />} />
         <Route path="me" element={<MyProfile />} />
+        <Route path="me/demands" element={<OpenDemands />} />
+        <Route path="me/upskilling" element={<SelfUpskilling />} />
         <Route path="digest" element={<Digest />} />
         <Route path="mailbox" element={<Guard roles={PRIV}><Mailbox /></Guard>} />
         <Route path="certifications" element={<Guard roles={["hr"]}><CertQueue /></Guard>} />
         <Route path="demands" element={<Guard roles={PRIV}><DemandsList /></Guard>} />
-        <Route path="demands/new" element={<Guard roles={PRIV}><DemandForm /></Guard>} />
-        <Route path="demands/assistant" element={<Guard roles={PRIV}><DemandAssistant /></Guard>} />
+        <Route path="demands/create" element={<Navigate to="/demands/assistant" replace />} />
+        <Route path="demands/assistant" element={<Guard roles={PRIV}><CreateDemand mode="assistant" /></Guard>} />
+        <Route path="demands/upload" element={<Guard roles={PRIV}><CreateDemand mode="upload" /></Guard>} />
+        <Route path="demands/new" element={<Guard roles={PRIV}><CreateDemand mode="form" /></Guard>} />
+        <Route path="demands/email" element={<Guard roles={PRIV}><CreateDemand mode="email" /></Guard>} />
         <Route path="demands/:demandId" element={<Guard roles={PRIV}><DemandDetail /></Guard>} />
         <Route path="approvals" element={<Approvals />} />
         <Route path="training" element={<Guard roles={PRIV}><TrainingHub /></Guard>} />

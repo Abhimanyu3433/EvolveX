@@ -5,6 +5,7 @@ import { Badge, Card, ErrorBox, Kpi, Loading, fmtDate, fmtMonths, useApi } from 
 import { daysLeft } from "./DemandsList";
 import ShareDialog from "../components/ShareDialog";
 import JDQuality from "../components/JDQuality";
+import { ViewCvButton } from "../components/CvViewer";
 
 const FIT_TONE = { Strong: "green", Good: "blue", Trainable: "amber", Weak: "grey" };
 const STATUS_TONE = { suggested: "grey", shortlisted: "blue", nominated: "green", release_requested: "amber",
@@ -23,6 +24,7 @@ const ACTIONS = {
 };
 const POOL_TONE = { bench: "amber", training: "blue", rolling_off: "green", rotation: "red", allocated: "grey" };
 const label = (s) => s.replace(/_/g, " ");
+const SCORE_STEPS = [0, 50, 60, 70, 80, 90];
 
 export default function DemandDetail() {
   const { demandId } = useParams();
@@ -31,6 +33,8 @@ export default function DemandDetail() {
   const why = useApi(m.data ? `/api/demands/${demandId}/explanations` : null, { top: 15 }, [m.data?.computed_on]);
   const [pool, setPool] = useState("all");
   const [statusF, setStatusF] = useState("all");
+  const [minScore, setMinScore] = useState(0);
+  const [maxScore, setMaxScore] = useState(100);
   const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
@@ -74,13 +78,14 @@ export default function DemandDetail() {
   if (d.error) return <ErrorBox error={d.error} />;
   const dem = d.data;
   const st = m.data?.stats;
-  const cands = (m.data?.candidates || []).filter((c) => (pool === "all" || c.pool === pool) &&
+  const all = m.data?.candidates || [];
+  const cands = all.filter((c) => c.score >= minScore && c.score <= maxScore && (pool === "all" || c.pool === pool) &&
     (statusF === "all" || (statusF === "active" ? !["suggested", "rejected", "release_rejected", "client_rejected"].includes(c.status) : c.status === statusF)));
   const left = daysLeft(dem.needed_by, meta.data?.as_of);
 
   return (
     <div className="page">
-      <Link to="/demands" className="back">‹ All demands</Link>
+      <Link to="/demands" className="back">‹ Demand matching</Link>
       <Card>
         <div className="demand-head">
           <div>
@@ -139,8 +144,19 @@ export default function DemandDetail() {
           </div>)}
       </JDQuality>
 
-      <Card title={`Ranked candidates (${cands.length})`} actions={
+      <Card title={`Ranked candidates (${cands.length}${cands.length !== all.length ? ` of ${all.length}` : ""})`} actions={
         <div className="filters-inline">
+          <div className="score-filter" title="Show only candidates whose match score is in this range">
+            <span className="small muted">Score</span>
+            <input type="number" min="0" max="100" step="5" value={minScore} aria-label="Minimum score"
+                   onChange={(e) => setMinScore(Math.max(0, Math.min(100, Number(e.target.value) || 0)))} />
+            <span className="small muted">to</span>
+            <input type="number" min="0" max="100" step="5" value={maxScore} aria-label="Maximum score"
+                   onChange={(e) => setMaxScore(Math.max(0, Math.min(100, Number(e.target.value) || 0)))} />
+            <div className="tabs">{SCORE_STEPS.map((v) => (
+              <button key={v} className={`tab ${minScore === v && maxScore === 100 ? "active" : ""}`}
+                      onClick={() => { setMinScore(v); setMaxScore(100); }}>{v ? `${v}+` : "Any"}</button>))}</div>
+          </div>
           <div className="tabs">{POOLS.map(([k, l]) => <button key={k} className={`tab ${pool === k ? "active" : ""}`} onClick={() => setPool(k)}>{l}{k !== "all" && st ? ` ${st.by_pool[k] ?? ""}` : ""}</button>)}</div>
           <select value={statusF} onChange={(e) => setStatusF(e.target.value)}>
             <option value="all">Any status</option><option value="active">In pipeline</option>
@@ -183,6 +199,7 @@ export default function DemandDetail() {
                       {(ACTIONS[c.status] || []).map(([a, l]) => (
                         <button key={a} className={`btn ${a === "nominate" || a === "select" ? "btn-primary" : "btn-ghost"} btn-sm`} onClick={() => act(c.emp_id, a)}>
                           {a === "nominate" && c.requires_approval ? "Request release" : l}</button>))}
+                      <ViewCvButton empId={c.emp_id} />
                       <button className="btn btn-link btn-sm" onClick={() => setOpen(open === c.emp_id ? null : c.emp_id)}>{open === c.emp_id ? "Hide" : "Why?"}</button>
                     </td>
                   </tr>
@@ -219,7 +236,7 @@ export default function DemandDetail() {
                   )}
                 </Fragment>
               ))}
-              {cands.length === 0 && <tr><td colSpan={8} className="muted">No candidates for this filter.</td></tr>}
+              {cands.length === 0 && <tr><td colSpan={8} className="muted">No candidates for this filter{minScore > 0 || maxScore < 100 ? ` — try widening the score range (now ${minScore}–${maxScore})` : ""}.</td></tr>}
             </tbody>
           </table>
         )}

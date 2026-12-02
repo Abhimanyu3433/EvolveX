@@ -21,6 +21,12 @@ const PATHS = {
   system: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   menu: "M4 7h16M4 12h16M4 17h16",
   out: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  bench: "M4 14h16M6 14v5M18 14v5M7 10h10v4H7z",
+  allocated: "M4 7h16v12H4zM9 7V5h6v2",
+  notice: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2",
+  rotation: "M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5",
+  chevron: "M6 9l6 6 6-6",
 };
 
 export const Icon = ({ name }) => (
@@ -29,64 +35,85 @@ export const Icon = ({ name }) => (
   </svg>
 );
 
-// Same links and the same role rules as before, grouped by what people come to do.
-function navGroups(user, isPrivileged) {
+// Sidebar per role. Manager (and lead) and HR share one layout; HR adds certification reviews.
+// Employees get their own three sections. `match` decides which item is highlighted for a path.
+const isCreate = (p) => /^\/demands\/(create|assistant|upload|new|email)$/.test(p);
+function navItems(user) {
   const r = user.app_role;
+  if (!["lead", "manager", "hr"].includes(r)) return [
+    { to: "/me", label: "My profile", icon: "profile", match: (p) => p === "/me" },
+    { to: "/me/demands", label: "Open job demands", icon: "demands" },
+    { to: "/me/upskilling", label: "Self upskilling", icon: "upskilling" },
+  ];
   return [
-    { label: "Overview", items: [
-      isPrivileged && { to: "/dashboard", label: "Residency dashboard", icon: "residency" },
-      isPrivileged && { to: "/talent", label: "Talent explorer", icon: "talent" },
+    { to: "/dashboard", label: "Residency dashboard", icon: "residency" },
+    { key: "pool", label: "Employee pool", icon: "talent", also: (p) => p.startsWith("/employees/"), children: [
+      { to: "/talent", label: "All", icon: "talent", match: (p) => p === "/talent" },
+      { to: "/talent/bench", label: "Bench", icon: "bench" },
+      { to: "/talent/allocated", label: "Allocated", icon: "allocated" },
+      { to: "/talent/training", label: "In training", icon: "training" },
+      { to: "/talent/notice", label: "On notice", icon: "notice" },
+      { to: "/talent/rotation", label: "Rotation due (24 m+)", icon: "rotation" },
     ] },
-    { label: "Demands", items: [
-      isPrivileged && { to: "/demands", label: "Demands", icon: "demands", end: true },
-      isPrivileged && { to: "/demands/assistant", label: "Demand assistant", icon: "assistant" },
-      isPrivileged && { to: "/demands/new", label: "Raise demand (form)", icon: "form" },
-      isPrivileged && { to: "/mailbox", label: "Email intake", icon: "mail" },
-      ["lead", "manager"].includes(r) && { to: "/approvals", label: "Release approvals", icon: "approvals" },
-    ] },
-    { label: "Development", items: [
-      isPrivileged && { to: "/training", label: "Training planner", icon: "training" },
-      isPrivileged && { to: "/upskilling", label: "Upskilling advisor", icon: "upskilling" },
-      r === "hr" && { to: "/certifications", label: "Certification reviews", icon: "certs" },
-    ] },
-    { label: "My workspace", items: [
-      { to: "/me", label: "My profile", icon: "profile" },
+    { to: "/demands", label: "Demand matching", icon: "approvals", match: (p) => (p === "/demands" || p.startsWith("/demands/")) && !isCreate(p) },
+    { to: "/demands/create", label: "Create demand", icon: "form", match: isCreate },
+    r === "hr" && { to: "/certifications", label: "Reviews", icon: "certs" },
+    { key: "others", label: "Others", icon: "more", children: [
+      { to: "/mailbox", label: "Email intake", icon: "mail" },
+      { to: "/approvals", label: "Release approvals", icon: "approvals" },
+      { to: "/system", label: "System", icon: "system" },
       { to: "/digest", label: "Weekly digest", icon: "digest" },
+      { to: "/training", label: "Training planner", icon: "training" },
+      { to: "/upskilling", label: "Upskilling advisor", icon: "upskilling" },
     ] },
-    { label: "Admin", items: [
-      ["manager", "hr"].includes(r) && { to: "/system", label: "System", icon: "system" },
-    ] },
-  ].map((g) => ({ ...g, items: g.items.filter(Boolean) })).filter((g) => g.items.length);
+  ].filter(Boolean);
 }
 
-// Where am I? Detail routes borrow their parent's group.
+const hits = (it, p) => (it.match ? it.match(p) : p === it.to || p.startsWith(it.to + "/"));
+
+// Breadcrumb: detail pages get a readable name; everything else uses the highlighted item.
 const DETAIL = [
-  [/^\/employees\//, "Talent", "Employee profile"],
-  [/^\/demands\/(?!new$|assistant$)[^/]+$/, "Demands", "Demand detail"],
-  [/^\/training\/new$/, "Development", "New training plan"],
-  [/^\/training\/plans\//, "Development", "Training plan"],
+  [/^\/employees\//, "Employee profile"],
+  [/^\/demands\/assistant$/, "Describe it to the assistant"],
+  [/^\/demands\/upload$/, "Upload a JD"],
+  [/^\/demands\/new$/, "Fill in a form"],
+  [/^\/demands\/email$/, "By email"],
+  [/^\/demands\/(?!create$)[^/]+$/, "Demand detail"],
+  [/^\/training\/new$/, "New training plan"],
+  [/^\/training\/plans\//, "Training plan"],
 ];
-function locate(pathname, groups) {
-  for (const [re, group, label] of DETAIL) if (re.test(pathname)) return { group, label };
-  let best = null;
-  for (const g of groups) for (const it of g.items) {
-    const hit = it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
-    if (hit && (!best || it.to.length > best.to.length)) best = { ...it, group: g.label };
+function locate(pathname, items) {
+  for (const it of items) {
+    const kids = it.children || [it];
+    const hit = kids.find((k) => hits(k, pathname));
+    const detail = DETAIL.find(([re]) => re.test(pathname));
+    if (!hit) {
+      if (it.also?.(pathname)) return { group: it.label, label: detail ? detail[1] : "" };
+      continue;
+    }
+    const group = it.children ? `${it.label} / ${hit.label}` : hit.label;
+    return detail && detail[1] !== hit.label ? { group, label: detail[1] } : { group: it.children ? it.label : "", label: hit.label };
   }
-  return best ? { group: best.group, label: best.label } : { group: "", label: "" };
+  return { group: "", label: "" };
 }
 
 const initials = (name = "") => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 export default function Layout() {
-  const { user, logout, isPrivileged } = useAuth();
+  const { user, logout } = useAuth();
   const nav = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const groups = navGroups(user, isPrivileged);
-  const here = locate(pathname, groups);
+  const items = navItems(user);
+  const here = locate(pathname, items);
+  const activeGroup = items.find((it) => it.children && (it.children.some((k) => hits(k, pathname)) || it.also?.(pathname)))?.key;
+  const [openGroups, setOpenGroups] = useState(() => new Set(activeGroup ? [activeGroup] : []));
+  const toggle = (k) => setOpenGroups((g) => { const n = new Set(g); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    if (activeGroup) setOpenGroups((g) => (g.has(activeGroup) ? g : new Set([...g, activeGroup])));
+  }, [pathname, activeGroup]);
 
   return (
     <div className={`shell ${open ? "nav-open" : ""}`}>
@@ -98,14 +125,24 @@ export default function Layout() {
           <span className="brand-word">Evolve<em>X</em></span>
         </div>
         <nav>
-          {groups.map((g) => (
-            <div className="nav-group" key={g.label}>
-              <div className="nav-label">{g.label}</div>
-              {g.items.map((it) => (
-                <NavLink key={it.to} to={it.to} end={it.end}><Icon name={it.icon} />{it.label}</NavLink>
-              ))}
-            </div>
-          ))}
+          <div className="nav-group">
+            <div className="nav-label">{ROLE_LABEL[user.app_role]} workspace</div>
+            {items.map((it) => it.children ? (
+              <div key={it.key} className={`nav-sub ${openGroups.has(it.key) ? "open" : ""}`}>
+                <button type="button" className={`nav-toggle ${activeGroup === it.key ? "has-active" : ""}`} aria-expanded={openGroups.has(it.key)}
+                        onClick={() => toggle(it.key)}>
+                  <Icon name={it.icon} />{it.label}<span className="nav-chevron"><Icon name="chevron" /></span>
+                </button>
+                {openGroups.has(it.key) && <div className="nav-children">
+                  {it.children.map((k) => (
+                    <NavLink key={k.to} to={k.to} className={() => (hits(k, pathname) ? "active" : "")}><Icon name={k.icon} />{k.label}</NavLink>
+                  ))}
+                </div>}
+              </div>
+            ) : (
+              <NavLink key={it.to} to={it.to} className={() => (hits(it, pathname) ? "active" : "")}><Icon name={it.icon} />{it.label}</NavLink>
+            ))}
+          </div>
         </nav>
         <div className="sidebar-foot">Residency · skills · bench-to-demand</div>
       </aside>

@@ -32,7 +32,7 @@ function EmailView({ msg, onClose, onReply }) {
   );
 }
 
-export default function Mailbox() {
+export default function Mailbox({ embedded = false }) {
   const { user } = useAuth();
   const admin = ["manager", "hr"].includes(user.app_role);
   const st = useApi("/api/mail/status");
@@ -89,12 +89,18 @@ export default function Mailbox() {
   const replyTo = threads.find((t) => String(t.id) === f.reply_to);
   return (
     <div className="page">
+      {embedded ? (
+        <div className="callout callout-blue">Email <b>{s?.address || "the demand inbox"}</b> from your work address with the role, skills, client,
+          location and start date — or attach the JD. The reply is the new demand with a ranked shortlist, or a list of what's still
+          missing; answer on the same thread. Try it below with the test mailbox.</div>
+      ) : (
       <div className="page-head">
         <div><h1>Email intake</h1>
           <p className="muted">Leads, managers and HR can raise a demand by emailing <b>{s?.address || "the demand inbox"}</b> — the reply is the
             shortlist, or a list of what's still missing. Replies on the same thread continue the request.</p></div>
         {s?.mode === "imap" && admin && <button className="btn btn-primary" disabled={polling} onClick={poll}>{polling ? "Checking…" : "Check mailbox now"}</button>}
       </div>
+      )}
       <ErrorBox error={err || st.error} />
 
       {s && (

@@ -140,6 +140,8 @@ def profile(conn, emp_id: str) -> dict:
                                    FROM training_enrollments t JOIN courses c USING(course_id)
                                    WHERE t.emp_id=? ORDER BY t.start_date DESC""", (emp_id,))
     e["residency"] = residency.employee_residency(conn, emp_id)
+    from .resume import on_file
+    e["resume"] = on_file(conn, emp_id)
     return e
 
 

@@ -119,11 +119,14 @@ def with_context(conn, spec: dict) -> dict:
 
 
 # ------------------------------------------------------------------ candidate pool
-def load_pool(conn, spec: dict, include_all_allocated: bool = False) -> list[dict]:
+def load_pool(conn, spec: dict, include_all_allocated: bool = False, emp_ids: list[str] | None = None) -> list[dict]:
     horizon = (_d(spec["needed_by"]) + timedelta(days=ROLLOFF_WINDOW_DAYS)).isoformat()
     alloc_cond = "e.status='allocated'" if include_all_allocated else \
         "(e.status='allocated' AND (r.rotation_due=1 OR r.planned_rolloff <= ?))"
     params = [] if include_all_allocated else [horizon]
+    where = f"(e.status IN ('bench','training') OR {alloc_cond})"
+    if emp_ids is not None:                        # one person's view: score them whatever their status
+        where, params = f"e.emp_id IN ({','.join('?' * len(emp_ids))})", list(emp_ids)
     pool = rows(conn, f"""
         SELECT e.emp_id, e.first_name || ' ' || e.last_name AS name, e.designation, e.grade, e.ibu_id, e.role_family,
                e.role_family_name, e.hired_role_family, e.total_exp_years, e.base_location, e.open_to_relocate,
@@ -132,7 +135,7 @@ def load_pool(conn, spec: dict, include_all_allocated: bool = False) -> list[dic
                r.planned_rolloff, r.bench_aging_days, r.cool_off_accounts, pr.project_manager_id
         FROM employees e JOIN residency_snapshot r USING(emp_id)
         LEFT JOIN projects pr ON pr.project_id = r.current_project_id
-        WHERE e.function='Delivery' AND (e.status IN ('bench','training') OR {alloc_cond})""", params)
+        WHERE e.function='Delivery' AND {where}""", params)
     if not pool:
         return []
     ids = [p["emp_id"] for p in pool]
@@ -267,6 +270,22 @@ def fit_label(score, mandatory_met, mandatory_total):
     return "Weak"
 
 
+def gap_plan(m_detail: list[dict], ref: Reference, start: date) -> tuple[list[dict], int, date]:
+    """Mandatory skills not met → course + training days each, and the ready-by date if training starts on `start`."""
+    gaps, train_days = [], 0
+    for g in m_detail:
+        if g["met"]:
+            continue
+        upskill = g["actual"] > 0
+        c = (ref.adv_course.get(g["skill_id"]) if upskill else None) or ref.course.get(g["skill_id"])
+        days = c["duration_days"] if c else 10
+        days = math.ceil(days * 0.5) if upskill else days
+        train_days += days
+        gaps.append({**g, "kind": "upskill" if upskill else "new", "course_id": c["course_id"] if c else None,
+                     "course_title": c["title"] if c else None, "training_days": days})
+    return gaps, train_days, start + timedelta(days=math.ceil(train_days * 7 / 5))
+
+
 def score_candidate(cand, spec, ref, today):
     """Return (result, None) or (None, exclusion_reason)."""
     gi = GRADES.index(cand["grade"])
@@ -310,20 +329,7 @@ def score_candidate(cand, spec, ref, today):
     breakdown["gap_penalty"] = {"fit": None, "points": -(GAP_PENALTY_MISSING * missing + GAP_PENALTY_UNDER * under), "max": 0}
     score = max(0.0, min(100.0, sum(b["points"] for b in breakdown.values())))
 
-    # gaps → training plan
-    gaps, train_days = [], 0
-    for g in m_detail:
-        if g["met"]:
-            continue
-        upskill = g["actual"] > 0
-        c = (ref.adv_course.get(g["skill_id"]) if upskill else None) or ref.course.get(g["skill_id"])
-        days = c["duration_days"] if c else 10
-        days = math.ceil(days * 0.5) if upskill else days
-        train_days += days
-        gaps.append({**g, "kind": "upskill" if upskill else "new", "course_id": c["course_id"] if c else None,
-                     "course_title": c["title"] if c else None, "training_days": days})
-    calendar = math.ceil(train_days * 7 / 5)
-    ready_by = avail + timedelta(days=calendar)
+    gaps, train_days, ready_by = gap_plan(m_detail, ref, avail)
     met = sum(1 for g in m_detail if g["met"])
     flags = []
     if cand["rotation_due"]:

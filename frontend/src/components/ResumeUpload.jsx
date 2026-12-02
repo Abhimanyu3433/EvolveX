@@ -9,8 +9,9 @@ const STATUS = {
 };
 const FROM = { resume: "level stated in resume", years: "estimated from years", estimate: "estimate — adjust if needed" };
 
-// Upload a resume → the skills it mentions, compared with the profile. Nothing is saved until "Add to my profile".
-export default function ResumeUpload({ onApplied, onAddCert }) {
+// Upload a resume → it becomes the résumé on file (managers open it from "View CV"), and the skills it mentions are
+// compared with the profile. Skills are only added on "Add to my profile".
+export default function ResumeUpload({ onApplied, onAddCert, onUploaded }) {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -25,6 +26,7 @@ export default function ResumeUpload({ onApplied, onAddCert }) {
       const data_base64 = await readFileBase64(file, { exts: [".pdf", ".docx"], label: "PDF or Word (.docx) resume" });
       const r = await api("/api/me/resume/parse", { method: "POST", body: { filename: file.name, data_base64 } });
       setRes(r);
+      onUploaded?.();
       setRows(r.skills.map((s) => ({ ...s, pick: !s.locked && s.status !== "on_profile", level: s.suggested_level,
                                       years: s.years_used ?? "" })));
     } catch (e) { setError(e); } finally {
@@ -55,9 +57,9 @@ export default function ResumeUpload({ onApplied, onAddCert }) {
           {busy && !res ? "Reading…" : res ? "Upload another" : "Upload resume (PDF / Word)"}</button>
       </>}>
       {!res && !done && (
-        <p className="muted small">Upload your resume and the skills and tools it mentions are matched to the company skill list.
-          You review the suggested levels and choose what goes on your profile. Added skills stay unverified until a
-          certificate or project backs them.</p>)}
+        <p className="muted small">Upload your resume: it is saved as your résumé on file, which managers and HR can open from
+          "View CV". The skills and tools it mentions are matched to the company skill list; you review the suggested levels and
+          choose what goes on your profile. Added skills stay unverified until a certificate or project backs them.</p>)}
       <ErrorBox error={error} />
       {done && (
         <div className="callout callout-green">
@@ -67,6 +69,7 @@ export default function ResumeUpload({ onApplied, onAddCert }) {
         </div>)}
       {res && (
         <>
+          <div className="callout callout-green small">Saved as your résumé on file. Now pick the skills to add to your profile.</div>
           <div className="resume-meta small">
             <span className="pdf-icon">{res.file.kind === "docx" ? "DOC" : "PDF"}</span>
             <b>{res.file.name}</b>
