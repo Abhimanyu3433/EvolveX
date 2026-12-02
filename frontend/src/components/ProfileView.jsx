@@ -20,7 +20,11 @@ const GROUPS = [
 const PROOF_EXTS = [".pdf", ".png", ".jpg", ".jpeg"];
 const PROOF_ACCEPT = ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg";
 
-export default function ProfileView({ p, editable = false, onChanged, certPrefill }) {
+const ALL = ["head", "residency", "skills", "projects", "certs", "training"];
+
+// `sections` picks what to show (the employee's own profile splits them across tabs).
+export default function ProfileView({ p, editable = false, onChanged, certPrefill, sections = ALL, actions }) {
+  const show = (k) => sections.includes(k);
   const { user } = useAuth() || {};
   const canSeeProof = editable || user?.app_role === "hr";
   const [viewing, setViewing] = useState(null);
@@ -32,7 +36,7 @@ export default function ProfileView({ p, editable = false, onChanged, certPrefil
 
   return (
     <div className="profile">
-      <Card className="profile-head">
+      {show("head") && <Card className="profile-head">
         <div className="ph-main">
           <div className="avatar">{p.name.split(" ").map((x) => x[0]).join("").slice(0, 2)}</div>
           <div>
@@ -49,10 +53,11 @@ export default function ProfileView({ p, editable = false, onChanged, certPrefil
           <div><dt>Mobility</dt><dd>{p.open_to_relocate ? "Open to relocate" : "Not relocating"} · prefers {p.work_mode_preference}</dd></div>
           {p.last_working_day && <div><dt>Last working day</dt><dd>{fmtDate(p.last_working_day)}</dd></div>}
         </dl>
-      </Card>
+        {actions && <div className="ph-actions">{actions}</div>}
+      </Card>}
 
-      <div className="grid-2">
-        <Card title="Residency">
+      <div className={show("residency") && show("skills") ? "grid-2" : "stack"}>
+        {show("residency") && <Card title="Residency">
           {["allocated", "notice"].includes(p.status) ? (
             <>
               <div className="res-line"><span>Current account</span><b>{p.allocations.find((a) => a.is_current)?.account_name || r.current_account_id}</b></div>
@@ -92,9 +97,9 @@ export default function ProfileView({ p, editable = false, onChanged, certPrefil
               </li>
             ))}
           </ul>
-        </Card>
+        </Card>}
 
-        <Card title={`Skills (${p.skills.length})`} actions={
+        {show("skills") && <Card title={`Skills (${p.skills.length})`} actions={
           <div className="tabs">
             {GROUPS.map((g) => (
               <button key={g.key} className={`tab ${group === g.key ? "active" : ""}`} onClick={() => setGroup(g.key)}>
@@ -120,10 +125,10 @@ export default function ProfileView({ p, editable = false, onChanged, certPrefil
             </tbody>
           </table>
           {editable && <AddSkill onAdded={onChanged} />}
-        </Card>
+        </Card>}
       </div>
 
-      <Card title="Project history">
+      {show("projects") && <Card title="Project history">
         <div className="projects">
           {p.allocations.map((a) => (
             <div key={a.allocation_id} className={`project ${a.is_current ? "current" : ""}`}>
@@ -139,10 +144,10 @@ export default function ProfileView({ p, editable = false, onChanged, certPrefil
           ))}
           {p.allocations.length === 0 && <div className="muted">No project allocations yet.</div>}
         </div>
-      </Card>
+      </Card>}
 
-      <div className="grid-2">
-        <Card title={`Certifications (${p.certifications.length})`}>
+      <div className={show("certs") && show("training") ? "grid-2" : "stack"}>
+        {show("certs") && <Card title={`Certifications (${p.certifications.length})`}>
           <table className="table compact">
             <thead><tr><th>Certification</th><th>Issued</th><th>Valid till</th><th>Status</th><th>Proof</th></tr></thead>
             <tbody>
@@ -168,8 +173,8 @@ export default function ProfileView({ p, editable = false, onChanged, certPrefil
           </table>
           {editable && <AddCertification onAdded={onChanged} prefill={certPrefill} />}
           {viewing && <ProofViewer cert={viewing} onClose={() => setViewing(null)} />}
-        </Card>
-        <Card title={`Training (${p.trainings.length})`}>
+        </Card>}
+        {show("training") && <Card title={`Training (${p.trainings.length})`}>
           <table className="table compact">
             <thead><tr><th>Course</th><th>Mode</th><th>Dates</th><th>Status</th><th className="num">Score</th></tr></thead>
             <tbody>
@@ -185,7 +190,7 @@ export default function ProfileView({ p, editable = false, onChanged, certPrefil
               {p.trainings.length === 0 && <tr><td colSpan={5} className="muted">No training records</td></tr>}
             </tbody>
           </table>
-        </Card>
+        </Card>}
       </div>
     </div>
   );

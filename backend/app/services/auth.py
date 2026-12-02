@@ -91,11 +91,17 @@ def change_password(conn, user_id: str, old: str, new: str):
     conn.commit()
 
 
+# The accounts the demo script uses; any role whose preferred account is missing falls back to the first one.
+DEMO_ACCOUNTS = (("manager", "nandini.iyengar@evolvex.com"), ("hr", "gaurav.tiwari@evolvex.com"),
+                 ("employee", "harpreet.rao@evolvex.com"))
+
+
 def demo_users(conn) -> list[dict]:
-    """One sample login per app role (only exposed when DEMO_MODE is on)."""
+    """One sample login each for manager, HR and employee (only exposed when DEMO_MODE is on)."""
+    sql = """SELECT u.email, u.app_role, e.first_name || ' ' || e.last_name AS name, e.designation, e.ibu_id
+             FROM users u JOIN employees e ON e.emp_id=u.user_id WHERE u.app_role=? AND e.status != 'notice' {}"""
     out = []
-    for role in ("manager", "lead", "hr", "employee"):
-        out += rows(conn, """SELECT u.email, u.app_role, e.first_name || ' ' || e.last_name AS name, e.designation, e.ibu_id
-                             FROM users u JOIN employees e ON e.emp_id=u.user_id
-                             WHERE u.app_role=? AND e.status != 'notice' ORDER BY u.user_id LIMIT 1""", (role,))
+    for role, email in DEMO_ACCOUNTS:
+        out += rows(conn, sql.format("AND lower(u.email)=?"), (role, email)) or \
+               rows(conn, sql.format("ORDER BY u.user_id LIMIT 1"), (role,))
     return out

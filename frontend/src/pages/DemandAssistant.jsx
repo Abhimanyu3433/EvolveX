@@ -18,7 +18,7 @@ function Rich({ text }) {
   ));
 }
 
-export default function DemandAssistant() {
+export default function DemandAssistant({ embedded = false, uploadFirst = false }) {
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
   const [view, setView] = useState(null);
@@ -45,7 +45,10 @@ export default function DemandAssistant() {
     else start();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [view?.messages.length, sending]);
+  useEffect(() => {                         // scroll only the conversation, not the whole page
+    const log = bottom.current?.parentElement;
+    if (log) log.scrollTo({ top: log.scrollHeight, behavior: "smooth" });
+  }, [view?.messages.length, sending]);
 
   const fileInput = useRef(null);
   const MAX_PDF_MB = 5;
@@ -116,6 +119,12 @@ export default function DemandAssistant() {
 
   return (
     <div className="page">
+      {embedded ? (
+        <div className="create-tools">
+          {st && <Badge tone={st.mode === "gemini" ? "green" : "grey"}>{st.mode === "gemini" ? "AI assistant" : "Basic mode"}</Badge>}
+          <button className="btn btn-ghost btn-sm" onClick={() => { setParams({}); start(); }}>New chat</button>
+        </div>
+      ) : (
       <div className="page-head">
         <div>
           <h1>Demand assistant</h1>
@@ -127,11 +136,25 @@ export default function DemandAssistant() {
           <button className="btn btn-ghost" onClick={() => { setParams({}); start(); }}>New chat</button>
         </div>
       </div>
+      )}
       {st?.mode === "rules" && (
         <div className="callout small">The assistant is running in basic mode, so it understands simpler sentences best.
           Ask a manager or HR to connect the AI service for better understanding of free text — the conversation stays the same.</div>
       )}
       <ErrorBox error={error} />
+
+      {uploadFirst && view?.phase !== "created" && !msgs.some((m) => m.attachment) && (
+        <Card className="upload-first">
+          <div className="upload-drop" onDragOver={(e) => e.preventDefault()}
+               onDrop={(e) => { e.preventDefault(); uploadPdf(e.dataTransfer.files?.[0]); }}>
+            <span className="pdf-icon">PDF</span>
+            <div><b>Upload the job description</b>
+              <div className="muted small">Drop a JD PDF here or choose one. The assistant reads it, fills in the demand, checks the skills
+                and asks only for what's missing. Max {MAX_PDF_MB} MB.</div></div>
+            <button className="btn btn-primary" disabled={sending || !view} onClick={() => fileInput.current?.click()}>
+              {sending ? "Reading…" : "Choose PDF"}</button>
+          </div>
+        </Card>)}
 
       <div className="assistant">
         <Card className="chat">

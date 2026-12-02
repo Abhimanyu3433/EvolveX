@@ -52,6 +52,23 @@ def semantic_status(user=Depends(privileged), conn=Depends(get_db)):
     return semantic.status(conn)
 
 
+@router.get("/employees/{emp_id}/resume")
+def open_resume(emp_id: str, user=Depends(current_user), conn=Depends(get_db)):
+    """The employee's uploaded résumé: the employee themself, managers, leads and HR."""
+    can_view_employee(user, emp_id)
+    data, media_type, name = resume.load_file(conn, emp_id)
+    return Response(content=data, media_type=media_type, headers={
+        "Content-Disposition": f"inline; filename*=UTF-8''{quote(name)}", "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store"})
+
+
+@router.get("/me/open-demands")
+def my_open_demands(user=Depends(current_user), conn=Depends(get_db)):
+    """Every open demand with whether this employee is eligible, why not, and the skill gap to close."""
+    from ..services import open_demands
+    return open_demands.for_employee(conn, user["user_id"])
+
+
 # ---------------- self-service ("me")
 @router.get("/me/profile")
 def my_profile(user=Depends(current_user), conn=Depends(get_db)):
