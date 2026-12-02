@@ -169,7 +169,9 @@ def schedule(cat: Catalog, trainees: list[dict], deadline: date, earliest: date)
 
 # ---------------------------------------------------------------- demand plan
 def plan_for_demand(conn, demand_id: str, overprovision_factor: float | None = None, include_rotation: bool = False,
-                    extra_bench: bool = False, exclude_plan: str | None = None) -> dict:
+                    extra_bench: bool = False, exclude_plan: str | None = None, skills: list[str] | None = None) -> dict:
+    """skills: the gap skills to train (None = every gap). The same people are chosen either way; an unticked skill is
+    only left out of their training, so anyone who also needs it is trained on the ticked skills and still misses it."""
     spec = matching.load_spec(conn, demand_id)
     d = one(conn, "SELECT role_title, positions, needed_by, client_interview, status, overprovision_factor FROM demands WHERE demand_id=?",
             (demand_id,))
@@ -205,20 +207,28 @@ def plan_for_demand(conn, demand_id: str, overprovision_factor: float | None = N
             continue
         near.append(c)
     near.sort(key=lambda c: (POOL_PRIORITY[c["pool"]], -c["score"]))
+    gap_options = _gap_options(near, cat, skills)
+    train = None if skills is None else set(skills)
     need = max(0, target - len(ready_used))
 
     def as_trainee(c, extra):
+        gaps = [{"skill_id": g["skill_id"], "name": g["name"], "kind": g["kind"]} for g in c["gaps"]]
         return {"emp_id": c["emp_id"], "name": c["name"], "designation": c["designation"], "grade": c["grade"],
                 "base_location": c["base_location"], "pool": c["pool"], "score": c["score"], "rank": c["rank"],
                 "available": date.fromisoformat(c["availability_date"]), "requires_approval": c["requires_approval"],
-                "gaps": [{"skill_id": g["skill_id"], "name": g["name"], "kind": g["kind"]} for g in c["gaps"]], "extra": extra}
+                "gaps": [g for g in gaps if train is None or g["skill_id"] in train],
+                "not_trained": [g for g in gaps if train is not None and g["skill_id"] not in train], "extra": extra}
+
+    def with_training(ts):          # people whose only gaps are unticked have nothing to learn in this plan
+        return [t for t in ts if t["gaps"]]
 
     chosen = near[:need]
     reserve = near[need:]
     for _ in range(3):        # schedule; swap anyone who would finish late for the next candidate; repeat
         pool_extra = [c for c in reserve if c["pool"] == "bench"] if extra_bench else []
-        trainees = [as_trainee(c, False) for c in chosen] + [as_trainee(c, True) for c in pool_extra]
-        batches, trainees = schedule(cat, trainees, deadline, earliest)
+        everyone = [as_trainee(c, False) for c in chosen] + [as_trainee(c, True) for c in pool_extra]
+        skipped = [t for t in everyone if not t["gaps"] and not t["extra"]]
+        batches, trainees = schedule(cat, with_training(everyone), deadline, earliest)
         late_ids = {t["emp_id"] for t in trainees if not t["on_time"] and not t["extra"]}
         if not late_ids or not reserve:
             break
@@ -237,7 +247,8 @@ def plan_for_demand(conn, demand_id: str, overprovision_factor: float | None = N
         t["available"] = t["available"].isoformat()
         t["cohort_start"] = t["cohort_start"].isoformat()
     late = [t for t in trainees if not t["on_time"]]
-    covered = len(ready_used) + sum(1 for t in trainees if t["on_time"] and not t["extra"])
+    covered = len(ready_used) + sum(1 for t in trainees if t["on_time"] and not t["extra"] and not t["not_trained"])
+    still_missing = [t for t in trainees if t["not_trained"] and not t["extra"]]
     shortfall = max(0, target - covered)
     gap_counts = defaultdict(int)
     for t in trainees:
@@ -249,6 +260,14 @@ def plan_for_demand(conn, demand_id: str, overprovision_factor: float | None = N
                       f"a later start date, or relaxing a mandatory skill.")
     if late:
         advice.append(f"{len(late)} trainee(s) would finish after the deadline ({deadline.isoformat()}).")
+    if still_missing:
+        names = sorted({g["name"] for t in still_missing for g in t["not_trained"]})
+        advice.append(f"{len(still_missing)} trainee{'s' if len(still_missing) > 1 else ''} will still miss "
+                      f"{', '.join(names)} after this plan (not ticked for training), so they don't count as covered.")
+    if skipped:
+        advice.append(f"{len(skipped)} {'person only needs' if len(skipped) == 1 else 'people only need'} unticked skills, so "
+                      f"{'has' if len(skipped) == 1 else 'have'} no training in this plan: {', '.join(t['name'] for t in skipped[:5])}"
+                      f"{'…' if len(skipped) > 5 else ''}.")
     if not trainees and not shortfall:
         advice.append("No training needed — enough people already fully match.")
     return {
@@ -261,8 +280,30 @@ def plan_for_demand(conn, demand_id: str, overprovision_factor: float | None = N
         "feasible": shortfall == 0 and not late, "near_fit_available": len(near),
         "trainees": trainees, "batches": batches, "gap_summary": dict(sorted(gap_counts.items(), key=lambda x: -x[1])),
         "total_training_days": sum(t["training_days"] for t in trainees), "advice": advice,
-        "options": {"include_rotation": include_rotation, "extra_bench": extra_bench},
+        "options": {"include_rotation": include_rotation, "extra_bench": extra_bench, "skills": skills},
+        "gap_options": gap_options,
+        "not_trained": [{"emp_id": t["emp_id"], "name": t["name"], "skills": [g["name"] for g in t["not_trained"]]} for t in skipped],
     }
+
+
+def _gap_options(near: list[dict], cat: Catalog, selected: list[str] | None) -> list[dict]:
+    """Every gap skill among the near-fit people, to choose which ones the plan trains."""
+    by = {}
+    for c in near:
+        for g in c["gaps"]:
+            o = by.setdefault(g["skill_id"], {"skill_id": g["skill_id"], "name": g["name"], "people": 0, "new": 0, "upskill": 0,
+                                              "days": [], "only_gap": 0, "course_title": g.get("course_title")})
+            o["people"] += 1
+            o["new" if g["kind"] == "new" else "upskill"] += 1
+            o["days"].append(g["training_days"] or 0)
+            if len(c["gaps"]) == 1:
+                o["only_gap"] += 1
+    out = []
+    for o in by.values():
+        days = o.pop("days")
+        out.append({**o, "avg_days": round(sum(days) / len(days), 1), "max_days": max(days),
+                    "selected": selected is None or o["skill_id"] in selected})
+    return sorted(out, key=lambda o: (-o["people"], o["name"]))
 
 
 # ---------------------------------------------------------------- forecast (future need)
@@ -362,7 +403,7 @@ def plan_for_skill(conn, skill_id: str, size: int | None = None) -> dict:
             "trainees_planned": len(trainees), "covered": len(trainees), "shortfall": max(0, size - len(trainees)),
             "feasible": len(trainees) == size, "near_fit_available": len(cands), "trainees": trainees, "batches": batches,
             "gap_summary": {cat.names[skill_id]: len(trainees)}, "total_training_days": sum(t["training_days"] for t in trainees),
-            "forecast": fc, "advice": [] if len(trainees) == size else [f"Only {len(trainees)} suitable bench people found."],
+            "forecast": fc, "advice": [] if len(trainees) == size else [f"Only {len(trainees)} suitable available people found."],
             "options": {}}
 
 
@@ -387,13 +428,13 @@ def _store(conn, plan: dict, user: dict, plan_id: str | None = None) -> str:
 
 
 def create_plan(conn, user: dict, demand_id: str | None = None, skill_id: str | None = None, overprovision_factor=None,
-                include_rotation=False, extra_bench=False, size=None) -> dict:
+                include_rotation=False, extra_bench=False, size=None, skills=None) -> dict:
     if demand_id:
         existing = one(conn, f"SELECT plan_id FROM training_plans WHERE demand_id=? AND status IN ({','.join('?' * len(ACTIVE_PLAN))})",
                        (demand_id, *ACTIVE_PLAN))
         if existing:
             raise BadRequest(f"Demand already has an active plan ({existing['plan_id']}) — cancel it first")
-        plan = plan_for_demand(conn, demand_id, overprovision_factor, include_rotation, extra_bench)
+        plan = plan_for_demand(conn, demand_id, overprovision_factor, include_rotation, extra_bench, skills=skills)
     elif skill_id:
         plan = plan_for_skill(conn, skill_id, size)
     else:
@@ -453,7 +494,7 @@ def decide(conn, plan_id: str, hr: dict, approve: bool, note: str | None = None,
     if p["plan_type"] == "demand" and overprovision_factor and float(overprovision_factor) != plan["overprovision_factor"]:
         o = plan["options"]
         plan = plan_for_demand(conn, p["demand_id"], float(overprovision_factor), o.get("include_rotation", False),
-                               o.get("extra_bench", False), exclude_plan=plan_id)
+                               o.get("extra_bench", False), exclude_plan=plan_id, skills=o.get("skills"))
         _store(conn, plan, {"user_id": p["created_by"]}, plan_id)
         note = (note + " · " if note else "") + f"HR changed factor to ×{overprovision_factor}"
     # materialise batches and enrollments

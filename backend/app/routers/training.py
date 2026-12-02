@@ -16,6 +16,7 @@ class PlanIn(BaseModel):
     include_rotation: bool = False
     extra_bench: bool = False
     size: int | None = Field(default=None, ge=1, le=200)
+    skills: list[str] | None = None      # demand plan: gap skills to train (None = all)
 
 
 class DecisionIn(BaseModel):
@@ -27,7 +28,8 @@ class DecisionIn(BaseModel):
 @router.post("/plans/preview")
 def preview(body: PlanIn, user=Depends(privileged), conn=Depends(get_db)):
     if body.demand_id:
-        return svc.plan_for_demand(conn, body.demand_id, body.overprovision_factor, body.include_rotation, body.extra_bench)
+        return svc.plan_for_demand(conn, body.demand_id, body.overprovision_factor, body.include_rotation, body.extra_bench,
+                                   skills=body.skills)
     if body.skill_id:
         return svc.plan_for_skill(conn, body.skill_id, body.size)
     raise BadRequest("Give a demand_id or a skill_id")
@@ -36,7 +38,7 @@ def preview(body: PlanIn, user=Depends(privileged), conn=Depends(get_db)):
 @router.post("/plans")
 def create(body: PlanIn, user=Depends(privileged), conn=Depends(get_db)):
     return svc.create_plan(conn, user, body.demand_id, body.skill_id, body.overprovision_factor,
-                           body.include_rotation, body.extra_bench, body.size)
+                           body.include_rotation, body.extra_bench, body.size, body.skills)
 
 
 @router.get("/plans")

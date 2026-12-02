@@ -4,7 +4,7 @@ import { api } from "../api";
 import { Badge, fmtDate } from "../components/ui";
 
 const FIT_TONE = { Strong: "green", Good: "blue", Trainable: "amber", Weak: "grey" };
-const POOL = { bench: "On bench", training: "In training", rolling_off: "Rolling off", rotation: "Rotation due", allocated: "Allocated" };
+const POOL = { bench: "Available", training: "In training", rolling_off: "Rolling off", rotation: "Rotation due", allocated: "Allocated" };
 
 // Public, read-only page behind an unguessable link (no sign-in). Shows the frozen snapshot made when the link was shared.
 export default function SharedShortlist() {

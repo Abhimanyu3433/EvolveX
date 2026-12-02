@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
-import { Badge, Card, ErrorBox, Loading, fmtDate, fmtMonths, useApi } from "../components/ui";
+import { Badge, Card, ErrorBox, fmtDate, fmtMonths, Loading, poolLabel, useApi } from "../components/ui";
 
 export default function Approvals() {
   const { data, loading, error, reload } = useApi("/api/approvals");
@@ -36,7 +36,7 @@ export default function Approvals() {
                     <td>{a.current_project}<div className="muted small">{a.current_account} · {fmtMonths(a.account_residency_months)} on account · roll-off {fmtDate(a.planned_rolloff)}</div></td>
                     <td><Link to={`/demands/${a.demand_id}`}>{a.role_title}</Link>
                       <div className="muted small">{a.demand_project || a.demand_account} · needed {fmtDate(a.needed_by)} · requested by {a.requested_by}</div></td>
-                    <td><b>{a.score}</b> <Badge tone="blue">{a.fit_label}</Badge><div className="muted small">{a.pool.replace("_", " ")}</div></td>
+                    <td><b>{a.score}</b> <Badge tone="blue">{a.fit_label}</Badge><div className="muted small">{poolLabel(a.pool)}</div></td>
                     <td className="review">
                       <input placeholder="Note (optional)" value={notes[key] || ""} onChange={(e) => setNotes({ ...notes, [key]: e.target.value })} />
                       <button className="btn btn-primary" disabled={busy === key} onClick={() => decide(a, true)}>Approve</button>

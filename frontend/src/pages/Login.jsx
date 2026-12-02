@@ -54,12 +54,12 @@ export default function Login() {
         </div>
         <div className="login-statement">
           <h2>Close to a match is <em>not the end of the search.</em></h2>
-          <p>Residency, skills and bench-to-demand matching in one place: see who is free, describe the role properly, and find the people who are ready or could be.</p>
+          <p>Residency, skills and talent-to-demand matching in one place: see who is free, describe the role properly, and find the people who are ready or could be.</p>
         </div>
         <ul className="login-points">
-          <li><span>01</span>Residency and bench, tracked across every project and account</li>
+          <li><span>01</span>Residency and availability, tracked across every project and account</li>
           <li><span>02</span>Job descriptions checked for the right skill combination</li>
-          <li><span>03</span>Bench employees matched, trained and upskilled</li>
+          <li><span>03</span>Available employees matched, trained and upskilled</li>
         </ul>
       </aside>
       <main className="login-main">

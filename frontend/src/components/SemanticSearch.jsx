@@ -39,7 +39,7 @@ export default function SemanticSearch() {
         <input className="grow" value={q} onChange={(e) => setQ(e.target.value)} maxLength={500}
                placeholder="e.g. someone who builds streaming data pipelines on Azure for banks" />
         <select value={status} onChange={(e) => setStatus(e.target.value)} title="Who to search">
-          <option value="bench,training">Bench & training</option>
+          <option value="bench,training">Available & in training</option>
           <option value="bench,training,allocated">Everyone available or allocated</option>
           <option value="">All statuses</option>
         </select>
@@ -60,7 +60,7 @@ export default function SemanticSearch() {
                   <td style={{ width: 90 }}><div className="sim"><span style={{ width: `${(100 * r.similarity) / top}%` }} /></div></td>
                   <td><Link to={`/employees/${r.emp_id}`}>{r.name}</Link> <StatusBadge status={r.status} />
                     <div className="muted small">{r.designation} · {r.grade} · {r.role_family_name} · {r.total_exp_years} yrs · {r.base_location}
-                      {r.status === "bench" && r.bench_aging_days != null ? ` · ${Math.round(r.bench_aging_days)} days on bench` : ""}
+                      {r.status === "bench" && r.bench_aging_days != null ? ` · available ${Math.round(r.bench_aging_days)} days` : ""}
                       {r.availability_date && r.status !== "bench" ? ` · available ${fmtDate(r.availability_date)}` : ""}</div>
                     <div className="why">{r.evidence}</div></td>
                   <td className="actions"><ViewCvButton empId={r.emp_id} /></td>

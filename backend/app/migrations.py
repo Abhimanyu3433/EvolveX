@@ -1,4 +1,6 @@
 """Idempotent schema additions on top of the generated database."""
+import re
+
 from .db import columns, scalar
 from .services import residency
 
@@ -85,6 +87,17 @@ INDEXES = [
 ]
 
 
+def _available_wording(text):
+    """Digest text written before "bench" was renamed → the "Available" wording."""
+    if not text:
+        return text
+    text = re.sub(r"(\d+) of (\d+) people on bench in (.+?) for more than 60 days",
+                  r"\1 of \2 available people in \3 have been unallocated for more than 60 days", text)
+    text = text.replace("while on bench:", "while you're available:")
+    text = re.sub(r"\bon (the )?bench\b", "available", text)
+    return re.sub(r"\bBench\b", "Available", re.sub(r"\bbench\b", "available", text))
+
+
 def ensure_schema(conn, refresh_residency: bool = False):
     for ddl in CREATE_TABLES:
         conn.execute(ddl)
@@ -95,6 +108,15 @@ def ensure_schema(conn, refresh_residency: bool = False):
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
     for ddl in INDEXES:
         conn.execute(ddl)
+    # "Bench" is shown as "Available": rename the residency band stored by older snapshots.
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='residency_snapshot'").fetchone():
+        conn.execute("UPDATE residency_snapshot SET residency_band='Available' WHERE residency_band='On bench'")
+    # ...and the same wording in digests stored before the rename (they are rebuilt weekly anyway).
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='digests'").fetchone():
+        for r in conn.execute("""SELECT rowid, headline, items, summary FROM digests
+                                 WHERE headline LIKE '%bench%' OR items LIKE '%bench%' OR summary LIKE '%bench%'""").fetchall():
+            conn.execute("UPDATE digests SET headline=?, items=?, summary=? WHERE rowid=?",
+                         (*(_available_wording(x) for x in r[1:]), r[0]))
     conn.commit()
     from .services.skills import add_synonyms
     add_synonyms(conn)

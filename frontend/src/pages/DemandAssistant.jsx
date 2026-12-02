@@ -121,7 +121,6 @@ export default function DemandAssistant({ embedded = false, uploadFirst = false 
     <div className="page">
       {embedded ? (
         <div className="create-tools">
-          {st && <Badge tone={st.mode === "gemini" ? "green" : "grey"}>{st.mode === "gemini" ? "AI assistant" : "Basic mode"}</Badge>}
           <button className="btn btn-ghost btn-sm" onClick={() => { setParams({}); start(); }}>New chat</button>
         </div>
       ) : (
@@ -131,15 +130,9 @@ export default function DemandAssistant({ embedded = false, uploadFirst = false 
           <p className="muted">Describe what you need in plain words, paste a JD, or upload a JD as a PDF. I'll ask for anything missing and check internal supply as we go.</p>
         </div>
         <div className="filters-inline">
-          {st && <Badge tone={st.mode === "gemini" ? "green" : "grey"}>
-            {st.mode === "gemini" ? "AI assistant" : "Basic mode"}</Badge>}
           <button className="btn btn-ghost" onClick={() => { setParams({}); start(); }}>New chat</button>
         </div>
       </div>
-      )}
-      {st?.mode === "rules" && (
-        <div className="callout small">The assistant is running in basic mode, so it understands simpler sentences best.
-          Ask a manager or HR to connect the AI service for better understanding of free text — the conversation stays the same.</div>
       )}
       <ErrorBox error={error} />
 
@@ -174,13 +167,7 @@ export default function DemandAssistant({ embedded = false, uploadFirst = false 
                   ) : <Rich text={m.content} />}
                   {m.role === "user" && m.via === "email" && <span className="via">received by email{m.auto ? " · created automatically" : ""}</span>}
                   {m.kind === "created" && m.demand_id && <Link className="btn btn-primary btn-sm" to={`/demands/${m.demand_id}`}>Open {m.demand_id}</Link>}
-                  {m.role === "assistant" && m.source && (
-                    <span className={`via ${m.source === "gemini" ? "via-gemini" : /AI|Gemini/.test(m.source) ? "via-error" : ""}`}>
-                      {m.source === "gemini" ? "understood by AI"
-                        : m.source.includes("paused") ? "AI busy — basic mode used (retrying in a couple of minutes)"
-                        : /AI|Gemini/.test(m.source) ? "AI unavailable — basic mode used"
-                        : "understood in basic mode"}
-                    </span>)}
+                  {m.role === "assistant" && m.source === "gemini" && <span className="via via-gemini">understood by AI</span>}
                 </div>
               </div>
             ))}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { apiBlob } from "../api";
-import { ErrorBox, Loading, fmtDate, useApi } from "./ui";
+import { ErrorBox, Loading, fmtDate, statusLabel, useApi } from "./ui";
 
 const monthYear = (d) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "");
 const LEVEL = ["", "Beginner", "Basic", "Working", "Advanced", "Expert"];
@@ -141,7 +141,7 @@ export default function CvViewer({ empId, onClose }) {
         <header className="modal-head">
           <div>
             <b>{p ? p.name : "CV"}</b>
-            {p && <div className="muted small">{p.designation} · {p.total_exp_years} yrs · {p.status}
+            {p && <div className="muted small">{p.designation} · {p.total_exp_years} yrs · {statusLabel(p.status)}
               {p.resume ? ` · résumé uploaded ${fmtDate(p.resume.uploaded_on.slice(0, 10))}` : " · no résumé uploaded yet"}</div>}
           </div>
           <div className="modal-actions">

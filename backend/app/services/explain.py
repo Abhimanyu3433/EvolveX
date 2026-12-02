@@ -21,7 +21,7 @@ from . import matching
 from .chat import llm
 
 MAX_CHARS = 380
-ROLE = {"bench": "on bench", "training": "in training", "rolling_off": "rolling off", "rotation": "rotation due",
+ROLE = {"bench": "available", "training": "in training", "rolling_off": "rolling off", "rotation": "rotation due",
         "allocated": "allocated"}
 
 
@@ -91,8 +91,8 @@ def template(f: dict) -> str:
         parts.append(f"Gap: {g} — about {days} training days, ready by {f['ready_by']}"
                      + ("" if f["ready_in_time"] else ", after the needed-by date") + ".")
     pool = f["pool"]
-    if pool == "on bench":
-        avail = "Available now" + (f", on bench {f['bench_days']} days" if f["bench_days"] else "")
+    if pool == "available":
+        avail = "Available now" + (f", unallocated for {f['bench_days']} days" if f["bench_days"] else "")
     elif pool == "rotation due":
         avail = f"Rotation due after {f['months_on_account']} months on the account" if f["months_on_account"] else "Rotation due"
     else:

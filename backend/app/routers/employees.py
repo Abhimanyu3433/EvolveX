@@ -39,7 +39,7 @@ def get_employee(emp_id: str, user=Depends(current_user), conn=Depends(get_db)):
 
 @router.get("/semantic/search")
 def semantic_search(q: str = Query(..., min_length=3, max_length=500), limit: int = Query(25, ge=1, le=100),
-                    status: str | None = Query(None, description="Comma-separated: bench,training,allocated,notice"),
+                    status: str | None = Query(None, description="Comma-separated: bench (shown as Available),training,allocated,notice"),
                     user=Depends(privileged), conn=Depends(get_db)):
     """Plain-English talent search ("someone who built claims data pipelines on Azure")."""
     from ..services import semantic

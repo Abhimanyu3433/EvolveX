@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth";
 import Gantt from "../components/Gantt";
-import { Badge, Card, ErrorBox, Loading, fmtDate, useApi } from "../components/ui";
+import { Badge, Card, ErrorBox, Loading, fmtDate, statusLabel, useApi } from "../components/ui";
 import { PLAN_TONE } from "./PlanDetail";
 
 const TABS = [["plans", "Plans"], ["calendar", "Batch calendar"], ["forecast", "Future needs"], ["onboarding", "Onboarding"]];
@@ -82,13 +82,13 @@ function Forecast() {
   return (
     <Card title="Skills where upcoming demand exceeds available supply">
       <p className="small muted">Expected need = open demands × their over-provisioning factor + two months of the last six months' demand run-rate.
-        Supply = people on bench or rolling off within 60 days at level 3+. The trainable pool are bench people who hold prerequisites
+        Supply = people available or rolling off within 60 days at level 3+. The trainable pool are available people who hold prerequisites
         or related skills, or whose role family uses the skill.</p>
       <ErrorBox error={error} />
       {loading && !data ? <Loading /> : data && (
         <table className="table">
           <thead><tr><th>Skill</th><th className="num">Open need</th><th className="num">Recent / month</th><th className="num">Expected</th>
-            <th className="num">Available</th><th className="num">Gap</th><th className="num">Hired externally (6 m)</th><th className="num">Trainable bench</th><th /></tr></thead>
+            <th className="num">Available</th><th className="num">Gap</th><th className="num">Hired externally (6 m)</th><th className="num">Trainable available</th><th /></tr></thead>
           <tbody>
             {data.map((f) => (
               <tr key={f.skill_id}>
@@ -124,7 +124,7 @@ function Onboarding() {
                   <td><Link to={`/employees/${h.emp_id}`}>{h.name}</Link><div className="muted small">joined {fmtDate(h.date_of_joining)} · {h.base_location}</div></td>
                   <td style={{ width: "40%" }}><div className="meter"><span className="meter-fill" style={{ width: `${h.progress}%` }} /></div>
                     <span className="small muted">{h.completed}/{h.total} courses</span></td>
-                  <td><Badge tone={h.status === "allocated" ? "green" : h.status === "training" ? "blue" : "amber"}>{h.status}</Badge></td>
+                  <td><Badge tone={h.status === "allocated" ? "green" : h.status === "training" ? "blue" : "amber"}>{statusLabel(h.status)}</Badge></td>
                 </tr>
               ))}
             </tbody>
