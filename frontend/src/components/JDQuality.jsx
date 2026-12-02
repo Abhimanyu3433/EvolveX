@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { Badge, Card, ErrorBox, useDebounced } from "./ui";
+import { Badge, Card, ErrorBox, useApi, useDebounced } from "./ui";
 
 const SEV = { high: ["red", "!"], medium: ["amber", "!"], low: ["grey", "i"] };
 const VERDICT = { good: "green", "needs attention": "amber", weak: "red", incomplete: "grey" };
@@ -13,6 +13,7 @@ const FIX_LABEL = { add_mandatory: "Add as mandatory", add_nice: "Add as good-to
  * fixes — which fix actions this host can apply (default: all).
  */
 export default function JDQuality({ payload, demandId, onApply, fixes, title = "JD quality", compact = false, children }) {
+  const aiOn = useApi("/api/chat/demand/status").data?.mode === "gemini";   // the AI review appears only when AI is connected
   const [q, setQ] = useState(null);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export default function JDQuality({ payload, demandId, onApply, fixes, title = "
     try {
       const src = demandId ? { ...q, ...(payload || {}) } : JSON.parse(body);
       setAi(await api("/api/demands/quality/ai-review", { method: "POST", body: src }));
-    } catch (e) { setErr(e); } finally { setAiBusy(false); }
+    } catch { setAi({ available: false }); } finally { setAiBusy(false); }
   };
   const apply = (fix) => onApply?.(fix, q);
   const chipAdd = (e, action) => can(action) && (
@@ -74,11 +75,10 @@ export default function JDQuality({ payload, demandId, onApply, fixes, title = "
           {!compact && q.suggested_nice?.length > 0 && (
             <div className="jdq-sugg"><div className="small"><b>Often good-to-have</b></div>
               <div className="chips">{q.suggested_nice.map((e) => chipAdd(e, "add_nice") || <span key={e.skill_id} className="chip" title={e.why.join(" · ")}>{e.name}</span>)}</div></div>)}
-          {q.verdict !== "incomplete" && (
+          {q.verdict !== "incomplete" && aiOn && ai?.available !== false && (
             <div className="jdq-ai">
               {!ai ? <button type="button" className="btn btn-ghost btn-sm" disabled={aiBusy} onClick={review}>
-                {aiBusy ? "Asking AI…" : "Ask AI to review the skills"}</button> : !ai.available ? (
-                <div className="small muted">{ai.message}</div>) : (
+                {aiBusy ? "Asking AI…" : "Ask AI to review the skills"}</button> : (
                 <div className="jdq-ai-box">
                   <div className="small"><b>AI review</b> <span className="ai-tag">AI</span></div>
                   {ai.missing_must_have.length > 0 && <div className="small">Should be mandatory:{" "}

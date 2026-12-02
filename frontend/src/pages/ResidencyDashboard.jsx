@@ -7,11 +7,11 @@ import {
   fmtDate, fmtMonths, fmtNum, useApi,
 } from "../components/ui";
 
-const BAND_TONE = { "<12m": "g1", "12-18m": "g2", "18-24m": "g3", "24-36m": "g4", "36m+": "g5", "On bench": "gb" };
+const BAND_TONE = { "<12m": "g1", "12-18m": "g2", "18-24m": "g3", "24-36m": "g4", "36m+": "g5", "Available": "gb" };
 const TABS = [
   { key: "rotation", label: "Rotation due (> 24 m)", params: { rotation_due: true, sort: "residency" } },
   { key: "rolloff", label: "Rolling off soon", params: { status: "allocated", sort: "rolloff" } },
-  { key: "bench", label: "Bench (oldest first)", params: { status: "bench", sort: "bench_aging" } },
+  { key: "bench", label: "Available (longest first)", params: { status: "bench", sort: "bench_aging" } },
 ];
 
 export default function ResidencyDashboard() {
@@ -61,10 +61,10 @@ export default function ResidencyDashboard() {
         <div className="kpis">
           <Kpi label="Headcount" value={fmtNum(s.headcount)} sub={`${fmtNum(s.delivery)} delivery`} />
           <Kpi label="Allocated" value={fmtNum(s.allocated)} sub={`avg ${fmtMonths(s.avg_account_residency_months)} on account`} />
-          <Kpi label="Bench + training" value={`${s.bench_pct}%`} sub={`${fmtNum(s.bench)} bench · ${fmtNum(s.training)} training`} tone="amber" />
+          <Kpi label="Available + training" value={`${s.bench_pct}%`} sub={`${fmtNum(s.bench)} available · ${fmtNum(s.training)} training`} tone="amber" />
           <Kpi label="Past 24-month residency" value={fmtNum(s.rotation_due)} sub="rotation candidates" tone="red" />
           <Kpi label="Rolling off ≤ 30 / 60 days" value={`${fmtNum(s.rolling_off_30)} / ${fmtNum(s.rolling_off_60)}`} sub="becoming available" tone="blue" />
-          <Kpi label="Avg bench aging" value={`${s.avg_bench_aging_days} d`} sub={`${fmtNum(s.notice)} on notice`} />
+          <Kpi label="Avg time available" value={`${s.avg_bench_aging_days} d`} sub={`${fmtNum(s.notice)} on notice`} />
         </div>
       )}
 
@@ -73,7 +73,7 @@ export default function ResidencyDashboard() {
           <Card title="Account residency bands">
             <BarList data={s.residency_bands} labelKey="band" valueKey="employees" tone={(d) => BAND_TONE[d.band]} />
           </Card>
-          <Card title="Bench aging">
+          <Card title="Time available">
             <BarList data={s.bench_aging} labelKey="bucket" valueKey="employees" tone={() => "gb"} />
           </Card>
           <Card title="Accounts with most rotation-due people">
@@ -86,8 +86,8 @@ export default function ResidencyDashboard() {
       {s && !f.ibu_id && (
         <Card title="By IBU">
           <table className="table">
-            <thead><tr><th>IBU</th><th className="num">Headcount</th><th className="num">Allocated</th><th className="num">Bench</th>
-              <th className="num">Bench %</th><th className="num">Rotation due</th><th className="num">Avg account residency</th></tr></thead>
+            <thead><tr><th>IBU</th><th className="num">Headcount</th><th className="num">Allocated</th><th className="num">Available</th>
+              <th className="num">Available %</th><th className="num">Rotation due</th><th className="num">Avg account residency</th></tr></thead>
             <tbody>
               {s.by_ibu.map((i) => (
                 <tr key={i.ibu_id} className="clickable" onClick={() => set("ibu_id", i.ibu_id)}>
@@ -137,7 +137,7 @@ export default function ResidencyDashboard() {
             <table className="table">
               <thead><tr><th>Employee</th><th>Role</th><th>Account / project</th>
                 {tab === "bench"
-                  ? <><th className="num">Bench aging</th><th>Location</th></>
+                  ? <><th className="num">Time available</th><th>Location</th></>
                   : <><th className="num">On account</th><th className="num">On project</th><th>Planned roll-off</th><th>Release</th></>}
               </tr></thead>
               <tbody>

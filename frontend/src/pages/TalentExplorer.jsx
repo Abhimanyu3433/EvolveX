@@ -17,7 +17,7 @@ const EMPTY = {
 
 // Sections of the employee pool (chosen from the sidebar dropdown): each sets the status or 24-month residency filter.
 const SECTIONS = {
-  all: ["All employees", {}], bench: ["Bench", { status: "bench" }], allocated: ["Allocated", { status: "allocated" }],
+  all: ["All employees", {}], available: ["Available", { status: "bench" }], allocated: ["Allocated", { status: "allocated" }],
   training: ["In training", { status: "training" }], notice: ["On notice", { status: "notice" }],
   rotation: ["Rotation due (24 m+)", { rotation_due: true }],
 };
@@ -43,7 +43,7 @@ export default function TalentExplorer() {
       <div className="page-head">
         <div>
           <h1>Employee pool <span className="muted h1-sub">· {section[0]}</span></h1>
-          <p className="muted">Every delivery employee by status — bench, allocated, in training — searchable by skills, tools, residency and availability</p>
+          <p className="muted">Every delivery employee by status — available, allocated, in training — searchable by skills, tools, residency and availability</p>
         </div>
         <button className="btn btn-ghost" onClick={() => { setF({ ...EMPTY, ...section[1] }); setPage(1); }}>Clear filters</button>
       </div>
@@ -88,7 +88,7 @@ export default function TalentExplorer() {
           <label>Sort by
             <select value={f.sort} onChange={(e) => set("sort", e.target.value)}>
               <option value="name">Name</option><option value="exp">Experience</option><option value="residency">Account residency</option>
-              <option value="availability">Earliest availability</option><option value="bench_aging">Bench aging</option>
+              <option value="availability">Earliest availability</option><option value="bench_aging">Longest available</option>
             </select>
           </label>
         </Card>
@@ -112,7 +112,7 @@ export default function TalentExplorer() {
                         <div className="small">{e.account_name}</div><div className="muted small">{e.project_name}</div></td>
                       <td className="num">{fmtMonths(e.account_residency_months)}
                         {e.rotation_due ? <div><Badge tone="red">&gt; 24 m</Badge></div> : null}
-                        {e.bench_aging_days != null && <div className="muted small">bench {e.bench_aging_days} d</div>}</td>
+                        {e.bench_aging_days != null && <div className="muted small">available {e.bench_aging_days} d</div>}</td>
                       <td>{fmtDate(e.availability_date)}
                         {e.release_requires_approval ? <div><Badge tone="amber" title="Allocated: release needs PM/manager approval">Approval needed</Badge></div> : null}</td>
                       <td className="skills-cell">

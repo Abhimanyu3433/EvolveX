@@ -149,7 +149,7 @@ def build(conn) -> dict[str, list[dict]]:
                                               f"but nobody has been shortlisted in a week", f"/demands/{d['demand_id']}")
         b = bench.get(ibu)
         if b and b["long"]:
-            out[uid].add("hr", f"HR — {ibu}", f"{b['long']} of {b['n']} people on bench in {ibu} for more than 60 days",
+            out[uid].add("hr", f"HR — {ibu}", f"{b['long']} of {b['n']} available people in {ibu} have been unallocated for more than 60 days",
                          "/upskilling", action=False)
 
     # ---------- everyone as an employee
@@ -171,7 +171,7 @@ def build(conn) -> dict[str, list[dict]]:
             out[c["emp_id"]].add("me", "About you", f"Attach proof to your {c['name']} certificate so HR can verify it", "/me")
     for r in rows(conn, """SELECT u.emp_id, s.name, u.relevant_demands, u.training_days FROM upskill_recs u JOIN skills s USING(skill_id)
                            WHERE u.rank=1"""):
-        out[r["emp_id"]].add("me", "About you", f"Top skill to learn while on bench: {r['name']} (~{r['training_days']} days of "
+        out[r["emp_id"]].add("me", "About you", f"Top skill to learn while you're available: {r['name']} (~{r['training_days']} days of "
                                                 f"training) — see why on your profile", "/me", action=False)
     return {uid: s.list() for uid, s in out.items()}
 

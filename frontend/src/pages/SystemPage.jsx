@@ -41,7 +41,7 @@ export default function SystemPage() {
             <div><div className="muted small">Employees</div><b>{h.employees}</b></div>
             <div><div className="muted small">Nightly schedule</div><b>{h.nightly_at}</b></div>
             <div><div className="muted small">Last nightly run</div><b>{h.last_nightly_run || "never"}</b></div>
-            <div><div className="muted small">Demand assistant</div><b>{chat.data ? (chat.data.mode === "gemini" ? "AI connected" : "Basic mode") : "…"}</b></div>
+            <div><div className="muted small">Demand assistant</div><b>{chat.data ? (chat.data.mode === "gemini" ? "AI" : "Built-in") : "…"}</b></div>
           </div>
           <p className="small muted">Database: <code>{h.db}</code></p>
         </Card>
@@ -50,7 +50,7 @@ export default function SystemPage() {
         <Card title="Semantic matching" actions={<button className="btn btn-ghost btn-sm" disabled={semBusy || sem.data.building} onClick={rebuild}>
           {sem.data.building ? "Building…" : semBusy ? "Starting…" : "Rebuild profile index"}</button>}>
           <div className="grid-3">
-            <div><div className="muted small">Backend</div><b>{sem.data.backend === "transformer" ? "Meaning-based" : sem.data.backend === "tfidf" ? "Word-based (fallback)" : "Off"}</b></div>
+            <div><div className="muted small">Backend</div><b>{sem.data.backend === "transformer" ? "Meaning-based" : sem.data.backend === "tfidf" ? "Word-based" : "Off"}</b></div>
             <div><div className="muted small">Profiles indexed</div><b>{sem.data.ready && sem.data.profiles != null ? Number(sem.data.profiles).toLocaleString("en-IN") : sem.data.building ? "building…" : "not built yet"}</b>
               {sem.data.built_on && <div className="small muted">built {sem.data.built_on} · {sem.data.recomputed} embedded · {sem.data.seconds}s</div>}</div>
             <div><div className="muted small">Talent search</div><b>{sem.data.search === "transformer + keywords" ? "Meaning + skill names"
@@ -76,7 +76,7 @@ export default function SystemPage() {
                   <td className="num">{r.seconds}</td><td><Badge tone={r.status === "ok" ? "green" : "amber"}>{r.status}</Badge></td>
                   <td className="small">{Object.entries(r.detail).map(([k, v]) => (
                     <div key={k}><b>{k}</b>: {v.error ? <span className="text-red">{v.error}</span> :
-                      Object.entries(v).filter(([kk]) => kk !== "computed_on").map(([kk, vv]) => `${kk.replace(/_/g, " ")} ${vv}`).join(" · ")}</div>))}</td>
+                      Object.entries(v).filter(([kk]) => kk !== "computed_on").map(([kk, vv]) => `${kk.replace(/_/g, " ").replace(/\bbench\b/g, "available")} ${vv}`).join(" · ")}</div>))}</td>
                 </tr>))}
               {runs.data.length === 0 && <tr><td colSpan={5} className="muted">No runs yet.</td></tr>}
             </tbody>

@@ -1,7 +1,10 @@
 # EvolveX
 
-Residency tracking, skills, bench-to-demand matching and training planning for **EvolveX**, a fictional
+Residency tracking, skills, talent-to-demand matching and training planning for **EvolveX**, a fictional
 IT services company (10,000 employees, 9 IBUs). All people, clients and projects are synthetic.
+
+*Available* means an employee who isn't allocated to a project. The app shows it as "Available" everywhere; in the
+database and the API the status value is still `bench` (with fields such as `bench_aging_days`).
 
 | Stage | Scope | Status |
 |---|---|---|
@@ -10,7 +13,7 @@ IT services company (10,000 employees, 9 IBUs). All people, clients and projects
 | 3 | Matching engine, demands (form + live supply check), match pipeline, release approvals | ✅ |
 | 4 | Demand assistant chatbot (Gemini + LangGraph, rule-based fallback) alongside the form | ✅ |
 | 5 | Training pipeline planner: demand plans, HR approval of over-provisioning, batch calendar, future-need batches, onboarding | ✅ |
-| 6 | Upskilling advisor: per-person recommendations, learning paths, self-enrolment, bench-wide view | ✅ |
+| 6 | Upskilling advisor: per-person recommendations, learning paths, self-enrolment, view across all available people | ✅ |
 | 7 | Nightly jobs, System page, one-command scripts, Docker, CI | ✅ |
 
 ## Layout
@@ -107,19 +110,19 @@ builds the Docker image.
 - The data is generated as of **2026-11-25**; `EVOLVEX_AS_OF=""` switches the engine to the real date.
 
 ## Matching engine (Stage 3) — `backend/app/services/matching.py`
-1. **Candidate pool**: bench + in-training + allocated people rolling off before *needed-by + 30 days* + allocated people past
+1. **Candidate pool**: available (unallocated) + in-training + allocated people rolling off before *needed-by + 30 days* + allocated people past
    the 24-month rotation threshold (optionally: every allocated person).
 2. **Hard filters**: grade within the band (one grade below allowed as a stretch) · location in the demand's list, or remote
    allowed, or open to relocation · not in cool-off for the demand's account · not already on the project ·
    ≥ 50% weighted mandatory-skill coverage.
 3. **Score (0–100)**: mandatory 40 · good-to-have 15 · experience 10 · role family 10 · context (same IBU, domain skills,
-   same project type) 10 · availability vs needed-by 10 · location 5 · up to +5 bench priority (cost of bench) ·
+   same project type) 10 · availability vs needed-by 10 · location 5 · up to +5 time-available priority (cost of unallocated time) ·
    −4 per missing / −2 per under-level mandatory skill.
    Skill credit = level vs required × recency (≤2 y: 1, ≤4 y: 0.85, older 0.7) × verified (1 / 0.85); a missing skill
    gets ≤ 0.45 partial credit through the skill graph (e.g. PySpark → Databricks).
 4. **Gap plan**: each unmet mandatory skill → course from the catalogue + training days → `ready_by`; flags whether the
    person can be ready before needed-by.
-5. **Pipeline**: suggested → shortlisted → nominated (bench) / release requested → release approved (allocated: the
+5. **Pipeline**: suggested → shortlisted → nominated (available) / release requested → release approved (allocated: the
    project manager, or any manager of that IBU, decides) → selected. Re-running matching keeps pipeline statuses. When
    selections reach the number of positions, the demand becomes *Fulfilled – Internal*. Every action is logged in `match_events`.
 6. **Supply check** (`POST /api/demands/supply-check`): eligible / fully-matching / trainable counts plus, for every
@@ -156,9 +159,9 @@ when `langgraph` is installed; otherwise the same node functions run on a small 
 **Demand plan** (button “Plan training for gaps” on a demand):
 1. *Target* = positions × over-provisioning factor (set by the raiser; HR approves or changes it).
 2. *Already fit* = people meeting every mandatory skill and available before needed-by.
-3. *Trainees* = best near-fit candidates — bench first, then in-training, then rolling off (rotation-due optional) — whose
+3. *Trainees* = best near-fit candidates — available people first, then in-training, then rolling off (rotation-due optional) — whose
    gaps total ≤ 30 working days and can finish before **needed-by − interview buffer** (7 days with client interview, else 2).
-   Optionally every other suitable bench person ("now and future need").
+   Optionally every other suitable available person ("now and future need").
 4. *Schedule*: working days only, 3-day lead time. Each person's gap skills run in prerequisite order; learners free within
    5 working days of each other share a batch; classroom batches hold 6–25 (smaller groups take the self-paced course);
    up-skilling uses the Advanced course. Anyone who would finish late is swapped for the next candidate (3 rounds), and
@@ -167,8 +170,8 @@ when `langgraph` is installed; otherwise the same node functions run on a small 
    enrollments, stores HR as approver of the factor on the demand and shortlists the trainees in the match pipeline.
    Trainees in an active plan aren't offered to other plans. Cancelling an approved plan cancels its bookings.
 
-**Future needs**: per skill, open need (× factor) + 2 months of recent run-rate vs. people on bench / rolling off at
-level 3+; “Plan batch” prepares the bench people closest to that skill (prerequisites, related skills, role family).
+**Future needs**: per skill, open need (× factor) + 2 months of recent run-rate vs. people available / rolling off at
+level 3+; “Plan batch” prepares the available people closest to that skill (prerequisites, related skills, role family).
 **Batch calendar** shows scheduled, running and proposed batches; **Onboarding** tracks new hires' curriculum progress;
 employees see their upcoming training on *My profile*.
 
@@ -187,8 +190,8 @@ Each recommendation lists plain-language reasons, the demands it opens up, an or
 prerequisites first) with classroom and self-paced options, and open seats in scheduled batches. Skills already covered
 as a prerequisite in a higher-ranked path are not repeated. Employees can **start learning** from *My profile*
 (self-paced, or join a classroom batch with free seats) — enrolments are created in order with working-day dates.
-Managers see the **Upskilling advisor**: the most-recommended skills across the bench (→ “Plan batch” in the training
-planner) and every bench person's top 3, longest on bench first. The bench snapshot (`upskill_recs`) takes ~5 s to
+Managers see the **Upskilling advisor**: the most-recommended skills across available people (→ “Plan batch” in the training
+planner) and every available person's top 3, longest available first. The snapshot (`upskill_recs`) takes ~5 s to
 compute and is refreshed with *Recompute*.
 
 Only skills on the person's path are recommended: part of their current or hired-for role, building on a skill they hold
@@ -317,8 +320,8 @@ the chosen candidates — work details only, no contact data — that opens with
 
 **Weekly digests.** Every `EVOLVEX_DIGEST_DAY` (default Monday) the nightly job builds a digest per person: leads/managers get
 their open demands, release approvals waiting and their people past or near 24 months / rolling off; HR gets certificate and
-plan approvals, demands with ready candidates nobody has acted on, and long bench in their IBU; everyone gets where they were
-shortlisted, training starting, certificates needing action and (on bench) the top skill to learn. It's on the *Weekly digest*
+plan approvals, demands with ready candidates nobody has acted on, and people unallocated for a long time in their IBU; everyone gets where they were
+shortlisted, training starting, certificates needing action and (when available) the top skill to learn. It's on the *Weekly digest*
 page and emailed to linked addresses. Managers/HR can generate it any time.
 
 ## Key API endpoints

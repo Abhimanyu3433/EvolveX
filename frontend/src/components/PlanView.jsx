@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import Gantt from "./Gantt";
-import { Badge, Card, Kpi, fmtDate } from "./ui";
+import { Badge, Card, fmtDate, Kpi, poolLabel } from "./ui";
 
 const POOL_TONE = { bench: "amber", training: "blue", rolling_off: "green", rotation: "red", allocated: "grey" };
 
@@ -46,9 +46,11 @@ export default function PlanView({ plan }) {
               <tr key={t.emp_id}>
                 <td><Link to={`/employees/${t.emp_id}`}>{t.name}</Link><div className="muted small">{t.designation} · {t.grade} · {t.base_location}</div>
                   {t.extra && <Badge tone="grey">future need</Badge>}</td>
-                <td><Badge tone={POOL_TONE[t.pool]}>{t.pool.replace("_", " ")}</Badge><div className="muted small">from {fmtDate(t.available)}</div>
+                <td><Badge tone={POOL_TONE[t.pool]}>{poolLabel(t.pool)}</Badge><div className="muted small">from {fmtDate(t.available)}</div>
                   {t.requires_approval && <Badge tone="amber">release approval</Badge>}</td>
-                <td>{t.gaps.map((g) => <span key={g.skill_id} className="chip">{g.name}<b>{g.kind === "upskill" ? "↑" : "new"}</b></span>)}</td>
+                <td>{t.gaps.map((g) => <span key={g.skill_id} className="chip">{g.name}<b>{g.kind === "upskill" ? "↑" : "new"}</b></span>)}
+                  {t.not_trained?.length > 0 && <div className="small text-red" title="Not ticked for training in this plan">
+                    still missing: {t.not_trained.map((g) => g.name).join(", ")}</div>}</td>
                 <td className="small">{t.track.map((x) => <div key={x.batch}>{x.skill}: {fmtDate(x.start)} – {fmtDate(x.end)} <span className="muted">({x.mode === "instructor-led" ? "class" : "self"})</span></div>)}</td>
                 <td className={t.on_time ? "text-green" : "text-red"}>{fmtDate(t.ready_by)} {t.on_time ? "✓" : "late"}</td>
               </tr>
@@ -60,7 +62,7 @@ export default function PlanView({ plan }) {
       {p.ready?.length > 0 && (
         <Card title={`Already fit — no training needed (${p.ready.length})`}>
           <div className="chips">{p.ready.map((r) => (
-            <Link key={r.emp_id} to={`/employees/${r.emp_id}`} className="chip chip-ok">{r.name} <b>{r.score}</b> · {r.pool.replace("_", " ")}</Link>))}</div>
+            <Link key={r.emp_id} to={`/employees/${r.emp_id}`} className="chip chip-ok">{r.name} <b>{r.score}</b> · {poolLabel(r.pool)}</Link>))}</div>
         </Card>
       )}
     </div>

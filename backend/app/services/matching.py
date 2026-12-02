@@ -423,8 +423,8 @@ def supply_check(conn, spec: dict) -> dict:
 # ------------------------------------------------------------------ persistence
 def run_and_store(conn, demand_id: str, user_id: str | None = None, include_all_allocated: bool = False) -> dict:
     spec = load_spec(conn, demand_id)
-    keep = max(25, math.ceil(spec["positions"] * (spec["overprovision_factor"] or 1) * 3))
-    res = run(conn, spec, limit=keep, include_all_allocated=include_all_allocated)
+    # keep every eligible person, so filters (e.g. % match) can search beyond the top of the list
+    res = run(conn, spec, limit=10**6, include_all_allocated=include_all_allocated)
     now = _now()
     existing = {r["emp_id"]: r for r in rows(conn, "SELECT emp_id, status FROM matches WHERE demand_id=?", (demand_id,))}
     fresh = {c["emp_id"] for c in res["candidates"]}

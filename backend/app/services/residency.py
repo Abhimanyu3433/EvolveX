@@ -13,7 +13,7 @@ from ..db import one, rows, scalar
 from .errors import NotFound
 
 BANDS = [(12, "<12m"), (18, "12-18m"), (24, "18-24m"), (36, "24-36m"), (10 ** 6, "36m+")]
-BAND_ORDER = ["<12m", "12-18m", "18-24m", "24-36m", "36m+", "On bench", "N/A"]
+BAND_ORDER = ["<12m", "12-18m", "18-24m", "24-36m", "36m+", "Available", "N/A"]
 AGING_BUCKETS = ["0-15d", "16-30d", "31-60d", "61-90d", "90d+"]
 MONTH = 30.44
 
@@ -40,7 +40,7 @@ def band_for(status: str, function: str, months) -> str:
     if function != "Delivery":
         return "N/A"
     if status in ("bench", "training"):
-        return "On bench"
+        return "Available"
     if months is None or pd.isna(months):
         return "N/A"
     for cut, label in BANDS:

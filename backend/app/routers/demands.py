@@ -63,7 +63,15 @@ def run_match(demand_id: str, include_all_allocated: bool = False, user=Depends(
 
 @router.get("/demands/{demand_id}/matches")
 def get_matches(demand_id: str, user=Depends(privileged), conn=Depends(get_db)):
-    return matching.list_matches(conn, demand_id)
+    out = matching.list_matches(conn, demand_id)
+    eligible = (out.get("stats") or {}).get("eligible") or 0
+    if out["computed_on"] and len(out["candidates"]) < eligible:
+        # stored before every eligible person was kept: refresh once (statuses are preserved)
+        try:
+            out = matching.run_and_store(conn, demand_id, user["user_id"])
+        except Exception:
+            pass
+    return out
 
 
 @router.get("/demands/{demand_id}/explanations")

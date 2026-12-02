@@ -49,7 +49,7 @@ function navItems(user) {
     { to: "/dashboard", label: "Residency dashboard", icon: "residency" },
     { key: "pool", label: "Employee pool", icon: "talent", also: (p) => p.startsWith("/employees/"), children: [
       { to: "/talent", label: "All", icon: "talent", match: (p) => p === "/talent" },
-      { to: "/talent/bench", label: "Bench", icon: "bench" },
+      { to: "/talent/available", label: "Available", icon: "bench" },
       { to: "/talent/allocated", label: "Allocated", icon: "allocated" },
       { to: "/talent/training", label: "In training", icon: "training" },
       { to: "/talent/notice", label: "On notice", icon: "notice" },
@@ -144,7 +144,7 @@ export default function Layout() {
             ))}
           </div>
         </nav>
-        <div className="sidebar-foot">Residency · skills · bench-to-demand</div>
+        <div className="sidebar-foot">Residency · skills · talent-to-demand</div>
       </aside>
       <div className="scrim" onClick={() => setOpen(false)} />
       <div className="main">

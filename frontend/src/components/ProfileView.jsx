@@ -79,12 +79,12 @@ export default function ProfileView({ p, editable = false, onChanged, certPrefil
             </>
           ) : (
             <>
-              <div className="res-line"><span>On bench since</span><b>{fmtDate(p.bench_since)}</b> <span className="muted small">{r.bench_aging_days} days</span></div>
+              <div className="res-line"><span>Available since</span><b>{fmtDate(p.bench_since)}</b> <span className="muted small">{r.bench_aging_days} days</span></div>
               <div className="res-line"><span>Last project</span><b>{p.allocations[0]?.project_name || "—"}</b></div>
               <div className="callout callout-blue">Available now for demands.</div>
             </>
           )}
-          <div className="res-line"><span>Bench days (last 12 m)</span><b>{r.bench_days_12m ?? "—"}</b></div>
+          <div className="res-line"><span>Days available (last 12 m)</span><b>{r.bench_days_12m ?? "—"}</b></div>
           <div className="res-line"><span>Accounts / projects served</span><b>{r.accounts_served ?? 0} / {r.projects_served ?? 0}</b></div>
           {r.cool_off?.length > 0 && (
             <div className="small">Cool-off: {r.cool_off.map((c) => `${c.account_name} until ${fmtDate(c.until)}`).join("; ")}</div>

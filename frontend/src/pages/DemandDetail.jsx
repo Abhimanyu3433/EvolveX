@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
-import { Badge, Card, ErrorBox, Kpi, Loading, fmtDate, fmtMonths, useApi } from "../components/ui";
+import { Badge, Card, ErrorBox, fmtDate, fmtMonths, Kpi, Loading, poolLabel, useApi } from "../components/ui";
 import { daysLeft } from "./DemandsList";
 import ShareDialog from "../components/ShareDialog";
 import JDQuality from "../components/JDQuality";
@@ -10,9 +10,9 @@ import { ViewCvButton } from "../components/CvViewer";
 const FIT_TONE = { Strong: "green", Good: "blue", Trainable: "amber", Weak: "grey" };
 const STATUS_TONE = { suggested: "grey", shortlisted: "blue", nominated: "green", release_requested: "amber",
   release_approved: "green", release_rejected: "red", selected: "green", rejected: "red", client_rejected: "red" };
-const POOLS = [["all", "All"], ["bench", "Bench"], ["training", "In training"], ["rolling_off", "Rolling off"], ["rotation", "Rotation (24m+)"], ["allocated", "Allocated"]];
+const POOLS = [["all", "All"], ["bench", "Available"], ["training", "In training"], ["rolling_off", "Rolling off"], ["rotation", "Rotation (24m+)"], ["allocated", "Allocated"]];
 const COMPONENTS = [["mandatory", "Mandatory skills"], ["nice", "Good-to-have"], ["experience", "Experience"], ["role", "Role family"],
-  ["context", "Domain / IBU / project type"], ["availability", "Availability"], ["location", "Location"], ["bench_priority", "Bench priority"], ["gap_penalty", "Gap penalty"],
+  ["context", "Domain / IBU / project type"], ["availability", "Availability"], ["location", "Location"], ["bench_priority", "Time-available priority"], ["gap_penalty", "Gap penalty"],
   ["semantic", "Profile similarity"]];
 const ACTIONS = {
   suggested: [["shortlist", "Shortlist"], ["nominate", "Nominate"], ["reject", "Reject"]],
@@ -26,6 +26,22 @@ const POOL_TONE = { bench: "amber", training: "blue", rolling_off: "green", rota
 const label = (s) => s.replace(/_/g, " ");
 const SCORE_STEPS = [0, 50, 60, 70, 80, 90];
 
+// Match / Gap sections of the mandatory skills: their filters and sort orders.
+const SORTS = {
+  rank: ["Rank (score)", (a, b) => a.rank - b.rank],
+  pct: ["% match", (a, b) => b.pct - a.pct || a.rank - b.rank],
+  matched: ["Most skills matched", (a, b) => b.mandatory_met - a.mandatory_met || b.match_level - a.match_level || a.rank - b.rank],
+  match_level: ["Highest skill levels", (a, b) => b.match_level - a.match_level || a.rank - b.rank],
+  verified: ["Most verified skills", (a, b) => b.verified_met - a.verified_met || b.mandatory_met - a.mandatory_met || a.rank - b.rank],
+  gaps: ["Fewest gaps", (a, b) => a.gaps.length - b.gaps.length || a.training_days - b.training_days || a.rank - b.rank],
+  training_days: ["Least training", (a, b) => a.training_days - b.training_days || a.rank - b.rank],
+  ready_by: ["Ready soonest", (a, b) => (a.ready_by < b.ready_by ? -1 : a.ready_by > b.ready_by ? 1 : a.rank - b.rank)],
+};
+const MATCH_SORTS = ["matched", "match_level", "verified"];
+const GAP_SORTS = ["gaps", "training_days", "ready_by"];
+const GAP_TYPES = [["any", "Any"], ["none", "No gaps"], ["upskill", "Only upskilling"], ["missing", "Has missing skills"]];
+const MAX_DAYS = [["", "Any"], ["5", "≤ 5 days"], ["10", "≤ 10 days"], ["20", "≤ 20 days"], ["40", "≤ 40 days"]];
+
 export default function DemandDetail() {
   const { demandId } = useParams();
   const d = useApi(`/api/demands/${demandId}`);
@@ -34,7 +50,18 @@ export default function DemandDetail() {
   const [pool, setPool] = useState("all");
   const [statusF, setStatusF] = useState("all");
   const [minScore, setMinScore] = useState(0);
+  const [minPct, setMinPct] = useState(0);            // % match range filter in the column heading
+  const [maxPct, setMaxPct] = useState(100);
+  const [showAll, setShowAll] = useState(false);      // the list holds every eligible person; show the top 25 until asked
   const [maxScore, setMaxScore] = useState(100);
+  const [mustMeet, setMustMeet] = useState([]);       // Match: skills the candidate must meet
+  const [minMatched, setMinMatched] = useState(0);    // Match: at least n mandatory skills met
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [gapType, setGapType] = useState("any");      // Gap: kind of gap allowed
+  const [maxDays, setMaxDays] = useState("");         // Gap: max training days
+  const [readyOnly, setReadyOnly] = useState(false);  // Gap: ready by the need-by date
+  const [gapIn, setGapIn] = useState([]);             // Gap: only people with a gap in these skills
+  const [sort, setSort] = useState("rank");
   const [open, setOpen] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
@@ -78,9 +105,31 @@ export default function DemandDetail() {
   if (d.error) return <ErrorBox error={d.error} />;
   const dem = d.data;
   const st = m.data?.stats;
-  const all = m.data?.candidates || [];
-  const cands = all.filter((c) => c.score >= minScore && c.score <= maxScore && (pool === "all" || c.pool === pool) &&
-    (statusF === "all" || (statusF === "active" ? !["suggested", "rejected", "release_rejected", "client_rejected"].includes(c.status) : c.status === statusF)));
+  const mandatory = dem.skills.filter((x) => x.mandatory);
+  const all = (m.data?.candidates || []).map((c) => {
+    const met = c.matched.filter((x) => x.met);
+    return { ...c, met, training_days: c.training_days || 0, pct: Math.round((100 * c.mandatory_met) / (c.mandatory_total || 1)), verified_met: met.filter((x) => x.verified).length,
+             match_level: met.reduce((t, x) => t + x.actual, 0) };
+  });
+  const toggle = (list, set, id) => set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  const cands = all.filter((c) => c.score >= minScore && c.score <= maxScore && c.pct >= minPct && c.pct <= maxPct && (pool === "all" || c.pool === pool) &&
+    (statusF === "all" || (statusF === "active" ? !["suggested", "rejected", "release_rejected", "client_rejected"].includes(c.status) : c.status === statusF)) &&
+    // Match filters
+    mustMeet.every((id) => c.met.some((x) => x.skill_id === id && (!verifiedOnly || x.verified))) &&
+    c.mandatory_met >= minMatched && (!verifiedOnly || mustMeet.length > 0 || c.verified_met > 0) &&
+    // Gap filters
+    (gapType === "any" || (gapType === "none" ? c.gaps.length === 0 : gapType === "upskill"
+      ? c.gaps.length > 0 && c.gaps.every((g) => g.kind === "upskill") : c.gaps.some((g) => g.kind === "new"))) &&
+    (!maxDays || c.training_days <= Number(maxDays)) && (!readyOnly || c.gaps.length === 0 || c.ready_in_time) &&
+    gapIn.every((id) => c.gaps.some((g) => g.skill_id === id))
+  ).sort(SORTS[sort][1]);
+  const pctFiltered = minPct > 0 || maxPct < 100;
+  const TOP = 25;
+  const capped = !showAll && !pctFiltered && cands.length > TOP;
+  const shown = capped ? cands.slice(0, TOP) : cands;
+  const matchFiltered = mustMeet.length > 0 || minMatched > 0 || verifiedOnly;
+  const gapFiltered = gapType !== "any" || maxDays || readyOnly || gapIn.length > 0;
+  const sortHead = (keys, first) => () => setSort(keys.includes(sort) ? (keys[keys.indexOf(sort) + 1] || "rank") : first);
   const left = daysLeft(dem.needed_by, meta.data?.as_of);
 
   return (
@@ -118,7 +167,7 @@ export default function DemandDetail() {
 
       {st && (
         <div className="kpis">
-          <Kpi label="Searched" value={st.pool_size} sub="bench, training, rolling off, rotation" />
+          <Kpi label="Searched" value={st.pool_size} sub="available, training, rolling off, rotation" />
           <Kpi label="Eligible" value={st.eligible} sub={Object.entries(st.excluded).map(([k, v]) => `${v} ${k.replace(/_/g, " ")}`).join(" · ")} />
           <Kpi label="Fully match all mandatory" value={st.fully_matching} sub={`${st.fully_matching_in_time} available in time`} tone="blue" />
           <Kpi label="Ready in time incl. training" value={st.ready_in_time_with_training} tone="amber" />
@@ -134,7 +183,7 @@ export default function DemandDetail() {
         </div>
         {jd && (
           <div className="jd-draft">
-            <div className="small">{jd.source === "gemini" ? <span className="ai-tag">AI</span> : <span className="muted">template{jd.source !== "template" ? ` (${jd.source.replace("template ", "")})` : ""}</span>}</div>
+            {jd.source === "gemini" && <div className="small"><span className="ai-tag">AI</span></div>}
             <textarea rows={14} value={jd.text} onChange={(e) => setJd({ ...jd, text: e.target.value })} />
             <div className="form-row">
               <button className="btn btn-primary btn-sm" disabled={jdBusy} onClick={saveJd}>Save as this demand's JD</button>
@@ -144,7 +193,7 @@ export default function DemandDetail() {
           </div>)}
       </JDQuality>
 
-      <Card title={`Ranked candidates (${cands.length}${cands.length !== all.length ? ` of ${all.length}` : ""})`} actions={
+      <Card title={`Ranked candidates (${capped ? `top ${shown.length} of ${cands.length}` : cands.length}${cands.length !== all.length ? ` · ${all.length} eligible` : ""})`} actions={
         <div className="filters-inline">
           <div className="score-filter" title="Show only candidates whose match score is in this range">
             <span className="small muted">Score</span>
@@ -163,11 +212,68 @@ export default function DemandDetail() {
             {Object.keys(STATUS_TONE).map((s) => <option key={s} value={s}>{label(s)}</option>)}
           </select>
         </div>}>
+        {m.data && (
+          <div className="skill-panels">
+            <div className={`skill-panel ${matchFiltered || MATCH_SORTS.includes(sort) ? "on" : ""}`}>
+              <div className="skill-panel-head"><span className="chip chip-ok">Match</span><span className="muted small">mandatory skills the candidate already meets</span>
+                {matchFiltered && <button className="btn btn-link btn-sm" onClick={() => { setMustMeet([]); setMinMatched(0); setVerifiedOnly(false); }}>Clear</button>}</div>
+              <div className="skill-panel-row"><span className="small muted">Must meet</span>
+                <div className="chips">{mandatory.map((x) => (
+                  <button key={x.skill_id} type="button" className={`chip chip-btn ${mustMeet.includes(x.skill_id) ? "chip-ok" : ""}`}
+                          onClick={() => toggle(mustMeet, setMustMeet, x.skill_id)}>{x.name} <b>{x.min_proficiency}+</b></button>))}</div></div>
+              <div className="skill-panel-row">
+                <label className="small">At least <select value={minMatched} onChange={(e) => setMinMatched(Number(e.target.value))}>
+                  {Array.from({ length: mandatory.length + 1 }, (_, i) => <option key={i} value={i}>{i}</option>)}</select> of {mandatory.length} met</label>
+                <label className="check small"><input type="checkbox" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} /> Verified skills only</label>
+                <label className="small">Sort <select value={MATCH_SORTS.includes(sort) ? sort : ""} onChange={(e) => setSort(e.target.value || "rank")}>
+                  <option value="">—</option>{MATCH_SORTS.map((k) => <option key={k} value={k}>{SORTS[k][0]}</option>)}</select></label>
+              </div>
+            </div>
+            <div className={`skill-panel ${gapFiltered || GAP_SORTS.includes(sort) ? "on" : ""}`}>
+              <div className="skill-panel-head"><span className="chip chip-miss">Gap</span><span className="muted small">mandatory skills to learn or level up</span>
+                {gapFiltered && <button className="btn btn-link btn-sm" onClick={() => { setGapType("any"); setMaxDays(""); setReadyOnly(false); setGapIn([]); }}>Clear</button>}</div>
+              <div className="skill-panel-row"><span className="small muted">Gap in</span>
+                <div className="chips">{mandatory.map((x) => (
+                  <button key={x.skill_id} type="button" className={`chip chip-btn ${gapIn.includes(x.skill_id) ? "chip-miss" : ""}`}
+                          onClick={() => toggle(gapIn, setGapIn, x.skill_id)}>{x.name}</button>))}</div></div>
+              <div className="skill-panel-row">
+                <label className="small">Type <select value={gapType} onChange={(e) => setGapType(e.target.value)}>
+                  {GAP_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+                <label className="small">Training <select value={maxDays} onChange={(e) => setMaxDays(e.target.value)}>
+                  {MAX_DAYS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+                <label className="check small"><input type="checkbox" checked={readyOnly} onChange={(e) => setReadyOnly(e.target.checked)} /> Ready by need date</label>
+                <label className="small">Sort <select value={GAP_SORTS.includes(sort) ? sort : ""} onChange={(e) => setSort(e.target.value || "rank")}>
+                  <option value="">—</option>{GAP_SORTS.map((k) => <option key={k} value={k}>{SORTS[k][0]}</option>)}</select></label>
+              </div>
+            </div>
+          </div>)}
+        {m.data && sort !== "rank" && <div className="small muted sort-note">Sorted by <b>{SORTS[sort][0].toLowerCase()}</b> ·{" "}
+          <button className="btn btn-link btn-sm" onClick={() => setSort("rank")}>back to rank</button></div>}
         {m.loading && !m.data ? <Loading /> : (
           <table className="table match-table">
-            <thead><tr><th>#</th><th>Candidate</th><th>Score</th><th>Availability</th><th>Mandatory skills</th><th>Gap → ready by</th><th>Status</th><th /></tr></thead>
+            <thead>
+              <tr><th rowSpan={2}>#</th><th rowSpan={2}>Candidate</th><th rowSpan={2} className="sortable" onClick={() => setSort("rank")}>Score{sort === "rank" ? " ↓" : ""}</th>
+                <th rowSpan={2} className="sortable num" title="Share of the mandatory skills met at the required level. Click to sort."
+                    onClick={() => setSort("pct")}>% match{sort === "pct" ? " ↓" : ""}
+                  <span className="th-filter-wrap" onClick={(e) => e.stopPropagation()}>
+                    <input type="number" min="0" max="100" step="1" list="pct-presets" placeholder="From" aria-label="% match from"
+                           className={`th-filter ${minPct ? "on" : ""}`} value={minPct || ""}
+                           onChange={(e) => setMinPct(e.target.value === "" ? 0 : Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))))} />
+                    <span className="th-to">–</span>
+                    <input type="number" min="0" max="100" step="1" list="pct-presets" placeholder="To" aria-label="% match to"
+                           className={`th-filter ${maxPct < 100 ? "on" : ""}`} value={maxPct < 100 ? maxPct : ""}
+                           onChange={(e) => setMaxPct(e.target.value === "" ? 100 : Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))))} />
+                    {pctFiltered && <button type="button" className="th-clear" title="Clear" onClick={() => { setMinPct(0); setMaxPct(100); }}>×</button>}
+                    <datalist id="pct-presets">{[100, 80, 60, 50].map((v) => <option key={v} value={v} />)}</datalist>
+                  </span></th>
+                <th rowSpan={2}>Availability</th><th colSpan={2} className="th-group">Mandatory skills</th><th rowSpan={2}>Status</th><th rowSpan={2} /></tr>
+              <tr><th className="sortable" title="Click to sort: most matched → highest levels → most verified" onClick={sortHead(MATCH_SORTS, "matched")}>
+                  Match{MATCH_SORTS.includes(sort) ? ` · ${SORTS[sort][0].toLowerCase()} ↓` : ""}</th>
+                <th className="sortable" title="Click to sort: fewest gaps → least training → ready soonest" onClick={sortHead(GAP_SORTS, "gaps")}>
+                  Gap{GAP_SORTS.includes(sort) ? ` · ${SORTS[sort][0].toLowerCase()} ↑` : ""}</th></tr>
+            </thead>
             <tbody>
-              {cands.map((c) => (
+              {shown.map((c) => (
                 <Fragment key={c.emp_id}>
                   <tr className={open === c.emp_id ? "selected" : ""}>
                     <td className="num">{c.rank}</td>
@@ -180,17 +286,24 @@ export default function DemandDetail() {
                       ) : why.loading && c.rank <= 15 && !["rejected", "release_rejected", "client_rejected"].includes(c.status) ? <div className="why muted">Writing explanation…</div> : null}</td>
                     <td><div className="score"><span style={{ width: `${c.score}%` }} /></div>
                       <b>{c.score}</b> <Badge tone={FIT_TONE[c.fit_label]}>{c.fit_label}</Badge></td>
-                    <td><Badge tone={POOL_TONE[c.pool]}>{label(c.pool)}</Badge>
+                    <td className="num pct-cell" title={`${c.mandatory_met} of ${c.mandatory_total} mandatory skills met at the required level`}>
+                      <b className={c.pct === 100 ? "text-green" : c.pct < 50 ? "text-red" : ""}>{c.pct}%</b>
+                      <div className="muted small">{c.mandatory_met} of {c.mandatory_total}</div></td>
+                    <td><Badge tone={POOL_TONE[c.pool]}>{poolLabel(c.pool)}</Badge>
                       <div className="small">{c.availability_label}</div><div className="muted small">from {fmtDate(c.availability_date)}</div>
                       {c.requires_approval && <Badge tone="amber" title={`Approver: ${c.approver_name || c.approver_id}`}>Approval needed</Badge>}
                       {c.rotation_due && <div className="muted small">{fmtMonths(c.account_residency_months)} on account</div>}</td>
-                    <td><b>{c.mandatory_met}/{c.mandatory_total}</b>
-                      <div className="chips">{c.matched.map((s) => (
-                        <span key={s.skill_id} className={`chip ${s.met ? "chip-ok" : s.actual ? "chip-warn" : "chip-miss"}`}
-                              title={s.via ? `Related: ${s.via}` : `${s.actual}/${s.required}${s.verified ? " verified" : ""}`}>
-                          {s.name} <b>{s.actual || "–"}/{s.required}</b>{s.verified && <span className="tick">✓</span>}</span>))}</div></td>
-                    <td>{c.gaps.length === 0 ? <span className="text-green">No gaps</span> : (<>
-                      <div className="small">{c.training_days} training days</div>
+                    <td className="skills-cell"><b>{c.mandatory_met}/{c.mandatory_total}</b> <span className="muted small">met</span>
+                      <div className="chips">{c.met.length === 0 ? <span className="muted small">None yet</span> : c.met.map((s) => (
+                        <span key={s.skill_id} className={`chip chip-ok ${mustMeet.includes(s.skill_id) ? "chip-hl" : ""}`}
+                              title={`Has level ${s.actual}, needs ${s.required}${s.verified ? " · verified" : ""}`}>
+                          {s.name} <b>{s.actual}/{s.required}</b>{s.verified && <span className="tick">✓</span>}</span>))}</div></td>
+                    <td className="skills-cell">{c.gaps.length === 0 ? <span className="text-green">No gaps</span> : (<>
+                      <b>{c.gaps.length}</b> <span className="muted small">to close · {c.training_days} training days</span>
+                      <div className="chips">{c.gaps.map((g) => (
+                        <span key={g.skill_id} className={`chip ${g.kind === "upskill" ? "chip-warn" : "chip-miss"} ${gapIn.includes(g.skill_id) ? "chip-hl" : ""}`}
+                              title={`${g.kind === "upskill" ? `Upskill ${g.actual} → ${g.required}` : `New skill, needs ${g.required}`}${g.via ? ` · has related ${g.via}` : ""} · ${g.course_title || "self-study"}, ${g.training_days} days`}>
+                          {g.name} <b>{g.actual || "–"}/{g.required}</b></span>))}</div>
                       <div className={`small ${c.ready_in_time ? "text-green" : "text-red"}`}>ready {fmtDate(c.ready_by)} {c.ready_in_time ? "✓" : "(late)"}</div></>)}</td>
                     <td><Badge tone={STATUS_TONE[c.status]}>{label(c.status)}</Badge>
                       {c.status === "release_requested" && <div className="muted small">awaiting {c.approver_name}</div>}
@@ -204,7 +317,7 @@ export default function DemandDetail() {
                     </td>
                   </tr>
                   {open === c.emp_id && (
-                    <tr className="explain"><td /><td colSpan={7}>
+                    <tr className="explain"><td /><td colSpan={8}>
                       <div className="grid-2">
                         <div>
                           <h4>Score breakdown</h4>
@@ -236,10 +349,12 @@ export default function DemandDetail() {
                   )}
                 </Fragment>
               ))}
-              {cands.length === 0 && <tr><td colSpan={8} className="muted">No candidates for this filter{minScore > 0 || maxScore < 100 ? ` — try widening the score range (now ${minScore}–${maxScore})` : ""}.</td></tr>}
+              {cands.length === 0 && <tr><td colSpan={9} className="muted">No candidates for this filter{minScore > 0 || maxScore < 100 ? ` — try widening the score range (now ${minScore}–${maxScore})` : ""}{matchFiltered || gapFiltered ? " — or clear the Match / Gap filters" : ""}{pctFiltered ? ` — or clear the % match range (now ${minPct}–${maxPct}%)` : ""}.</td></tr>}
             </tbody>
           </table>
         )}
+        {capped && <div className="show-all"><button className="btn btn-sm" onClick={() => setShowAll(true)}>Show all {cands.length} candidates</button></div>}
+        {showAll && !pctFiltered && cands.length > TOP && <div className="show-all"><button className="btn btn-link btn-sm" onClick={() => setShowAll(false)}>Show top {TOP} only</button></div>}
       </Card>
       {sharing && <ShareDialog demand={dem} candidates={m.data?.candidates || []} onClose={() => setSharing(false)} />}
     </div>

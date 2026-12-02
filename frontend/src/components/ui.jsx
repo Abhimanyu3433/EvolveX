@@ -77,7 +77,10 @@ export function BarList({ data, labelKey = "label", valueKey = "value", tone = (
 }
 
 const STATUS_TONE = { allocated: "green", bench: "amber", training: "blue", notice: "red", corporate: "grey" };
-export const StatusBadge = ({ status }) => <span className={`badge badge-${STATUS_TONE[status] || "grey"}`}>{status}</span>;
+// Employees with status "bench" are shown as "available" everywhere.
+export const statusLabel = (s) => (s === "bench" ? "available" : s);
+export const poolLabel = (p) => (p === "bench" ? "available" : (p || "").replace(/_/g, " "));
+export const StatusBadge = ({ status }) => <span className={`badge badge-${STATUS_TONE[status] || "grey"}`}>{statusLabel(status)}</span>;
 export const Badge = ({ tone = "grey", children, title }) => <span className={`badge badge-${tone}`} title={title}>{children}</span>;
 
 export function ProfDots({ level, max = 5 }) {

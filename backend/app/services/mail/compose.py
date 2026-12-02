@@ -35,7 +35,7 @@ DEFAULTS = {
 }
 FIELD_NAMES = {"role_title": "the role", "positions": "how many people", "mandatory": "the mandatory skills",
                "engagement": "the client (or 'none')", "locations": "the location", "needed_by": "the start date"}
-POOL = {"bench": "On bench", "training": "In training", "rolling_off": "Rolling off", "rotation": "Rotation due (24m+)",
+POOL = {"bench": "Available", "training": "In training", "rolling_off": "Rolling off", "rotation": "Rotation due (24m+)",
         "allocated": "Allocated"}
 
 CSS_P = "margin:0 0 12px"

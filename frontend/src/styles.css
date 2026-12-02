@@ -687,3 +687,54 @@ tr.clickable:hover td { background: var(--panel-2); }
 .cv-file iframe { flex: 1; }
 .create-ways { margin-bottom: 0; }
 .h1-sub { font-weight: 500; }
+
+/* Demand matching: Match / Gap sections of the mandatory skills */
+.skill-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.skill-panel { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.skill-panel.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.skill-panel-head { display: flex; align-items: center; gap: 8px; }
+.skill-panel-head .btn { margin-left: auto; }
+.skill-panel-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.skill-panel-row > .small.muted:first-child { min-width: 62px; }
+.skill-panel-row select { margin-left: 4px; }
+.chip-btn { cursor: pointer; border: 1px solid var(--line); background: var(--panel); font: inherit; font-size: 12px; }
+.chip-btn:hover { border-color: var(--accent); }
+.match-table th.th-group { text-align: center; border-bottom: 1px solid var(--line); }
+.match-table th.sortable { cursor: pointer; user-select: none; }
+.match-table th.sortable:hover { color: var(--accent); }
+.skills-cell { min-width: 190px; }
+.skills-cell .chips { margin: 3px 0; }
+.sort-note { margin: -4px 0 8px; }
+@media (max-width: 1100px) { .skill-panels { grid-template-columns: 1fr; } }
+.skill-panel-row label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--ink); }
+.skill-panel-row select { width: auto; min-width: 0; padding: 4px 26px 4px 8px; height: 30px; font-size: 12.5px; margin: 0; }
+.skill-panel-row label.check input { margin: 0; }
+.chip-btn.chip-ok { background: var(--green-soft); color: #2c5716; border-color: #2c5716; font-weight: 600; }
+.chip-btn.chip-miss { background: var(--red-soft); color: #7a1a12; border-color: #7a1a12; font-weight: 600; }
+.skills-cell .chip-hl.chip-ok { background: var(--green-soft); border-color: #2c5716; color: #2c5716; }
+.skills-cell .chip-hl.chip-miss, .skills-cell .chip-hl.chip-warn { border-color: currentColor; }
+.skills-cell .chip-hl.chip-miss { background: var(--red-soft); color: #7a1a12; }
+.skills-cell .chip-hl.chip-warn { background: var(--amber-soft); color: #6f3d05; }
+.inline-sort { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; color: var(--ink); }
+.inline-sort select { width: auto; }
+.gap-filters { margin: 6px 0 10px; flex-wrap: wrap; }
+.gap-table tr.row-off td { opacity: .5; }
+.gap-table td:first-child { width: 28px; }
+.mand-pct { margin-top: 4px; }
+.pct-cell b { font-size: 16px; }
+.match-table th .th-filter { display: block; margin-top: 4px; width: auto; height: 26px; padding: 2px 22px 2px 6px; font-size: 11.5px;
+  text-transform: none; letter-spacing: 0; font-weight: 500; }
+.match-table th .th-filter.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.th-filter-wrap { display: flex; align-items: center; gap: 2px; margin-top: 4px; }
+.match-table th input.th-filter { margin-top: 0; width: 64px; padding: 2px 6px; }
+.th-clear { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 2px; }
+.th-clear:hover { color: var(--ink); }
+
+/* % match from–to range in the column heading */
+.match-table th input.th-filter { width: 52px; }
+.th-to { margin: 0 2px; color: var(--muted, #888); font-weight: 400; }
+.show-all { text-align: center; padding: 10px 0 2px; }
+
+/* skill filters in the Open demands column headings */
+th .th-select { font-size: 12px; font-weight: 400; padding: 2px 4px; max-width: 190px; }
+th .th-select.on { border-color: var(--primary, #4f46e5); background: var(--primary-soft, #eef2ff); }
