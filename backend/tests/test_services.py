@@ -14,7 +14,7 @@ from app.services.skills import get_index
 
 @pytest.fixture(scope="module")
 def conn(tmp_path_factory):
-    db = tmp_path_factory.mktemp("db") / "coforce.db"
+    db = tmp_path_factory.mktemp("db") / "evolvex.db"
     shutil.copy(config.DB_PATH, db)
     c = connect(str(db))
     ensure_schema(c, refresh_residency=True)
@@ -80,12 +80,12 @@ def test_search_unknown_skill(conn):
 
 # ---------------- profile & self-service
 def test_profile(conn):
-    p = employees.profile(conn, "CF100300")
+    p = employees.profile(conn, "EX100300")
     assert p["skills"] and "residency" in p and isinstance(p["allocations"], list)
 
 
 def test_add_update_remove_skill(conn):
-    emp = "CF100300"
+    emp = "EX100300"
     have = {s["name"] for s in employees.profile(conn, emp)["skills"]}
     target = next(n for n in ["LangGraph", "Flutter", "Looker", "ArgoCD"] if n not in have)
     r = employees.add_or_update_skill(conn, emp, target.lower(), 2, 0.5)
@@ -97,7 +97,7 @@ def test_add_update_remove_skill(conn):
 
 
 def test_cannot_overwrite_project_skill(conn):
-    emp = "CF100300"
+    emp = "EX100300"
     proj = next(s for s in employees.profile(conn, emp)["skills"] if s["source"] == "project")
     with pytest.raises(Conflict):
         employees.add_or_update_skill(conn, emp, proj["name"], 5)
@@ -106,7 +106,7 @@ def test_cannot_overwrite_project_skill(conn):
 
 
 def test_certification_flow(conn):
-    emp = "CF100300"
+    emp = "EX100300"
     c = employees.add_certification(conn, emp, "SnowPro Core Certification", "Snowflake", ["snowflake"], "2026-10-01", "2028-10-01", "SNO-1")
     assert c["verification_status"] == "pending" and c["needs_proof"]
     png = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 64).decode()
@@ -150,7 +150,7 @@ def test_added_synonyms_are_recognised_and_idempotent(tmp_path):
     from app.migrations import ensure_schema
     from app.services import skills
     from app.services.chat.rules import scan_skills
-    db = tmp_path / "coforce.db"
+    db = tmp_path / "evolvex.db"
     shutil.copy(config.DB_PATH, db)
     c = connect(str(db))
     ensure_schema(c)

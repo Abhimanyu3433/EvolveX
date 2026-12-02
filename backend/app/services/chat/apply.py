@@ -166,7 +166,7 @@ def apply_patch(state: dict, patch: dict, ctx) -> tuple[list[str], list[str]]:
         if locs:
             d["locations"] = list(dict.fromkeys(locs))
         else:
-            issues.append(f"I don't know the location(s) {', '.join(patch['locations'])}. Coforce locations include "
+            issues.append(f"I don't know the location(s) {', '.join(patch['locations'])}. EvolveX locations include "
                           f"{', '.join(ctx.locations[:8])}.")
     if patch.get("work_mode"):
         wm = WORK_MODES.get(str(patch["work_mode"]).lower(), patch["work_mode"])

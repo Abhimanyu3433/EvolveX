@@ -13,8 +13,8 @@ from app.services import employees, matching, semantic
 @pytest.fixture(scope="module")
 def conn(tmp_path_factory):
     d = tmp_path_factory.mktemp("sem")
-    shutil.copy(config.DB_PATH, d / "coforce.db")
-    c = connect(str(d / "coforce.db"))
+    shutil.copy(config.DB_PATH, d / "evolvex.db")
+    c = connect(str(d / "evolvex.db"))
     ensure_schema(c)
     yield c
     c.close()

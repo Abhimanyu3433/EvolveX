@@ -34,8 +34,8 @@ class ImapSmtpTransport:
     name = "imap"
 
     def __init__(self):
-        missing = [k for k, v in (("COFORCE_MAIL_IMAP_HOST", config.MAIL_IMAP_HOST), ("COFORCE_MAIL_SMTP_HOST", config.MAIL_SMTP_HOST),
-                                  ("COFORCE_MAIL_PASSWORD", config.MAIL_PASSWORD)) if not v]
+        missing = [k for k, v in (("EVOLVEX_MAIL_IMAP_HOST", config.MAIL_IMAP_HOST), ("EVOLVEX_MAIL_SMTP_HOST", config.MAIL_SMTP_HOST),
+                                  ("EVOLVEX_MAIL_PASSWORD", config.MAIL_PASSWORD)) if not v]
         if missing:
             raise MailConfigError("Set " + ", ".join(missing) + " in backend/.env to use a real mailbox")
 

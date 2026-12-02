@@ -110,7 +110,7 @@ export function Pagination({ page, pageSize, total, onPage }) {
   );
 }
 
-export const Loading = () => <div className="muted pad">Loading…</div>;
+export const Loading = () => <div className="loading" role="status"><span className="spinner" aria-hidden="true" />Loading…</div>;
 export const ErrorBox = ({ error }) => (error ? <div className="error">{error.message || String(error)}</div> : null);
 
 export function Select({ value, onChange, options, placeholder = "All", ...rest }) {

@@ -515,4 +515,4 @@ COURSE_DURATION_BY_TYPE = {
     "language": (10, 15), "framework": (7, 10), "library": (3, 5), "tool": (3, 5), "platform": (8, 12),
     "cloud": (6, 10), "database": (5, 7), "methodology": (3, 5), "practice": (5, 8), "domain": (4, 6), "business": (3, 5),
 }
-SELF_PACED_PROVIDERS = ["Coforce LearnHub", "Coursera", "Udemy Business", "Microsoft Learn", "AWS Skill Builder", "Databricks Academy", "LinkedIn Learning"]
+SELF_PACED_PROVIDERS = ["EvolveX LearnHub", "Coursera", "Udemy Business", "Microsoft Learn", "AWS Skill Builder", "Databricks Academy", "LinkedIn Learning"]

@@ -149,7 +149,7 @@ def jd_text(conn, p: dict) -> str:
 
 
 def config_company():
-    return "Coforce"
+    return "EvolveX"
 
 
 def create(conn, user: dict, payload: dict) -> dict:

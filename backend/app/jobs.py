@@ -1,6 +1,6 @@
 """Nightly maintenance (Stage 7).
 
-    python -m app.jobs nightly        # run once from the command line (from coforce/backend)
+    python -m app.jobs nightly        # run once from the command line (from evolvex/backend)
 
 Steps, in order:
   1. training   roll enrolments and batches forward by date (scheduled → in progress → completed); completed courses
@@ -11,8 +11,8 @@ Steps, in order:
   4. matching   re-run matching for every open demand (pipeline statuses are kept)
   5. careers    retrain the career-path GNN if skill history changed (~20 s), otherwise load the saved model
   6. upskilling refresh the bench-wide recommendation snapshot
-  7. digests    on COFORCE_DIGEST_DAY (default Monday) build the weekly digests and email linked addresses
-Each run is logged in `job_runs`. The app also runs this daily at COFORCE_NIGHTLY_AT (default 02:00, "off" disables).
+  7. digests    on EVOLVEX_DIGEST_DAY (default Monday) build the weekly digests and email linked addresses
+Each run is logged in `job_runs`. The app also runs this daily at EVOLVEX_NIGHTLY_AT (default 02:00, "off" disables).
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from .db import connect, rows
 from .migrations import ensure_schema
 from .services import careers, digests, matching, residency, semantic, upskilling
 
-log = logging.getLogger("coforce.jobs")
+log = logging.getLogger("evolvex.jobs")
 LEVEL_FOR_COURSE = {"Beginner": 2, "Intermediate": 3, "Advanced": 4}
 
 
@@ -74,20 +74,20 @@ def rematch_open(conn) -> dict:
 
 def weekly_digests(conn) -> dict:
     if not digests.weekly_due():
-        return {"skipped": f"digests are made on {config.DIGEST_DAY.capitalize()} (COFORCE_DIGEST_DAY)"}
+        return {"skipped": f"digests are made on {config.DIGEST_DAY.capitalize()} (EVOLVEX_DIGEST_DAY)"}
     return digests.generate(conn)
 
 
 def semantic_profiles(conn) -> dict:
     if semantic.backend() == "off":
-        return {"skipped": "COFORCE_SEMANTIC=off"}
+        return {"skipped": "EVOLVEX_SEMANTIC=off"}
     s = semantic.build(conn)
     return {k: s.get(k) for k in ("backend", "model", "profiles", "recomputed")}
 
 
 def career_model(conn) -> dict:
     if not careers.enabled():
-        return {"skipped": "COFORCE_CAREERS=off"}
+        return {"skipped": "EVOLVEX_CAREERS=off"}
     s = careers.build(conn)
     return {k: s.get(k) for k in ("trained_on", "examples", "final_loss")}
 

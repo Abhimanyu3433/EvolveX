@@ -1,8 +1,8 @@
-"""Global configuration for the Coforce synthetic data generator."""
+"""Global configuration for the EvolveX synthetic data generator."""
 from datetime import date
 
-COMPANY = "Coforce"
-EMAIL_DOMAIN = "coforce.com"
+COMPANY = "EvolveX"
+EMAIL_DOMAIN = "evolvex.com"
 TODAY = date(2026, 11, 25)          # "as-of" date of the dataset
 HISTORY_START = date(2016, 1, 1)    # earliest project start
 DEFAULT_EMPLOYEES = 10_000

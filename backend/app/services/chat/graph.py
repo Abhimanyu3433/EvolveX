@@ -5,7 +5,7 @@
                                 └─ check → respond ────→ END
 
 With `langgraph` installed the same node functions are compiled into a LangGraph StateGraph; otherwise a tiny
-runner walks the identical edges. Set COFORCE_USE_LANGGRAPH=0 to force the built-in runner.
+runner walks the identical edges. Set EVOLVEX_USE_LANGGRAPH=0 to force the built-in runner.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from .apply import apply_patch
 
 try:
     from langgraph.graph import END, START, StateGraph
-    HAS_LANGGRAPH = os.getenv("COFORCE_USE_LANGGRAPH", "1") == "1"
+    HAS_LANGGRAPH = os.getenv("EVOLVEX_USE_LANGGRAPH", "1") == "1"
 except ImportError:      # pragma: no cover - depends on environment
     HAS_LANGGRAPH = False
     START, END = "__start__", "__end__"

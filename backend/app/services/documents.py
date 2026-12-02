@@ -1,7 +1,7 @@
 """Uploaded documents: decode, detect type, extract text (PDF via pypdf, DOCX via the standard library), store safely.
 
 Used by resume parsing and certification proofs. Files live under  <folder of the database>/uploads/  (data/ is
-git-ignored), or COFORCE_UPLOADS if set.
+git-ignored), or EVOLVEX_UPLOADS if set.
 """
 from __future__ import annotations
 
@@ -110,8 +110,8 @@ def extract_text(data: bytes, kind: str) -> dict:
 # ------------------------------------------------------------------ storage
 def upload_root(conn=None) -> Path:
     """Next to the database in use (so a test database copy keeps its uploads in its own folder)."""
-    if os.getenv("COFORCE_UPLOADS"):
-        return Path(os.getenv("COFORCE_UPLOADS"))
+    if os.getenv("EVOLVEX_UPLOADS"):
+        return Path(os.getenv("EVOLVEX_UPLOADS"))
     db_file = conn.execute("PRAGMA database_list").fetchone()[2] if conn is not None else ""
     return Path(db_file or config.DB_PATH).resolve().parent / "uploads"
 

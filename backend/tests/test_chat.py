@@ -17,7 +17,7 @@ TODAY = date(2026, 11, 25)
 
 @pytest.fixture(scope="module")
 def conn(tmp_path_factory):
-    db = tmp_path_factory.mktemp("chat") / "coforce.db"
+    db = tmp_path_factory.mktemp("chat") / "evolvex.db"
     shutil.copy(config.DB_PATH, db)
     c = connect(str(db))
     ensure_schema(c, refresh_residency=True)
@@ -234,7 +234,7 @@ def test_gemini_outage_pauses_then_uses_rules(conn, lead, monkeypatch):
     monkeypatch.setattr(llm, "_MODE", "gemini")
     monkeypatch.setattr(llm, "_EXTRACTOR", ex)
     v = chat(conn, lead, ["I need 3 java developers"])
-    assert v["draft"]["positions"] == 3 and v["messages"][-1]["source"] == "rules (Gemini error)"
+    assert v["draft"]["positions"] == 3 and v["messages"][-1]["source"] == "rules (AI error)"
     n = len(ex.calls)
     v = service.post(conn, lead, v["session_id"], "spring boot, java")
     assert len(ex.calls) == n                                  # paused: Gemini not called again

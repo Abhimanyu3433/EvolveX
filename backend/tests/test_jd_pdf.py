@@ -53,7 +53,7 @@ def b64(data: bytes) -> str:
 
 @pytest.fixture(scope="module")
 def conn(tmp_path_factory):
-    db = tmp_path_factory.mktemp("pdf") / "coforce.db"
+    db = tmp_path_factory.mktemp("pdf") / "evolvex.db"
     shutil.copy(config.DB_PATH, db)
     c = connect(str(db))
     ensure_schema(c, refresh_residency=True)

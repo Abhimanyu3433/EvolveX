@@ -9,7 +9,7 @@ const EXAMPLES = [
   "someone who built claims systems for insurers",
 ];
 
-// Plain-English search over employee profiles (transformer embeddings, or the TF-IDF fallback) — hybrid with skill names.
+// Plain-English search over employee profiles — meaning-based, blended with skill names.
 export default function SemanticSearch() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("bench,training");
@@ -29,11 +29,11 @@ export default function SemanticSearch() {
   return (
     <Card title="Describe who you need" actions={res?.ready && (
       <span className="muted small" title={res.backend === "transformer"
-        ? "Sentence-transformer embeddings of every profile, blended with the skills named in the request"
-        : "Word-based fallback; pip install -r requirements-ml.txt for semantic search"}>
+        ? "Understands the meaning of every profile, blended with the skills named in the request"
+        : "Word-based matching, blended with the skills named in the request"}>
         {res.backend === "transformer"
-          ? `${res.mode === "transformer + keywords" ? "semantic + skill names" : "semantic"} · ${res.model.split("/").pop()}`
-          : `word-based (TF-IDF${res.mode === "tfidf + keywords" ? " + skill names" : ""}) — install the transformer for semantic search`}</span>)}>
+          ? (res.mode === "transformer + keywords" ? "meaning + skill names" : "meaning-based")
+          : (res.mode === "tfidf + keywords" ? "word-based + skill names" : "word-based")}</span>)}>
       <form className="form-row" onSubmit={(e) => { e.preventDefault(); run(); }}>
         <input className="grow" value={q} onChange={(e) => setQ(e.target.value)} maxLength={500}
                placeholder="e.g. someone who builds streaming data pipelines on Azure for banks" />

@@ -13,7 +13,7 @@ The model (inductive, LightGCN-style, two rounds of message passing, pure numpy 
         z(skill)  = x(skill) + mean(x of related skills) + mean(h of the people who hold it)
         graph(person, skill) = h(person) · z(skill) + b(skill)
         fit = ½ × standardised graph score + ½ × standardised role/IBU popularity of the skill
-              (COFORCE_CAREERS_GRAPH_WEIGHT, default 0.5; the blend beat either part alone in the offline test)
+              (EVOLVEX_CAREERS_GRAPH_WEIGHT, default 0.5; the blend beat either part alone in the offline test)
     The second hop (people who hold a skill) is what carries "people like you": a skill's vector is pulled towards
     the people who have it, so it lands near people who are one step away from it.
 
@@ -22,9 +22,9 @@ skills they actually picked up in the 12 months after T (from projects, training
 dates are stacked; the loss is BPR (a skill they gained must score above one they didn't). Nothing after the
 cut-off date is ever seen in training, so `python -m app.eval_careers` can test it honestly on the last 12 months.
 
-In upskilling the model adds a bounded "fit by similar careers" component (COFORCE_CAREERS_POINTS, default 15) and
+In upskilling the model adds a bounded "fit by similar careers" component (EVOLVEX_CAREERS_POINTS, default 15) and
 a reason grounded in real outcomes: of the 50 people whose profile a year ago was most like yours today, how many
-actually picked the skill up within a year. COFORCE_CAREERS=off switches it off (upskilling is then exactly the
+actually picked the skill up within a year. EVOLVEX_CAREERS=off switches it off (upskilling is then exactly the
 rule-based score).
 """
 from __future__ import annotations
@@ -44,10 +44,10 @@ import numpy as np
 from .. import config
 from ..db import rows
 
-log = logging.getLogger("coforce.careers")
+log = logging.getLogger("evolvex.careers")
 
-MODE = os.getenv("COFORCE_CAREERS", "on").lower()
-POINTS = float(os.getenv("COFORCE_CAREERS_POINTS", "15"))
+MODE = os.getenv("EVOLVEX_CAREERS", "on").lower()
+POINTS = float(os.getenv("EVOLVEX_CAREERS_POINTS", "15"))
 HORIZON_DAYS = 365
 SNAPSHOT_STEP_DAYS = 182
 N_SNAPSHOTS = 6
@@ -58,7 +58,7 @@ BATCH = 1024
 LR = 0.01
 L2 = 1e-5
 NEIGHBOURS = 50
-GRAPH_WEIGHT = min(1.0, max(0.0, float(os.getenv("COFORCE_CAREERS_GRAPH_WEIGHT", "0.5"))))  # vs role/IBU popularity
+GRAPH_WEIGHT = min(1.0, max(0.0, float(os.getenv("EVOLVEX_CAREERS_GRAPH_WEIGHT", "0.5"))))  # vs role/IBU popularity
 VERSION = 2
 
 

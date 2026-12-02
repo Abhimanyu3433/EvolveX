@@ -43,9 +43,27 @@ export default function Login() {
 
   return (
     <div className="login-wrap">
-      <form className="login card" onSubmit={submit}>
-        <div className="brand big">Coforce<span>Talent</span></div>
-        <p className="muted">Residency, skills and bench-to-demand matching</p>
+      <aside className="login-aside">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 17l6-6 6 6M6 11l6-6 6 6" /></svg>
+          </span>
+          <span className="brand-word">Evolve<em>X</em></span>
+        </div>
+        <div className="login-statement">
+          <h2>Close to a match is <em>not the end of the search.</em></h2>
+          <p>Residency, skills and bench-to-demand matching in one place: see who is free, describe the role properly, and find the people who are ready or could be.</p>
+        </div>
+        <ul className="login-points">
+          <li><span>01</span>Residency and bench, tracked across every project and account</li>
+          <li><span>02</span>Job descriptions checked for the right skill combination</li>
+          <li><span>03</span>Bench employees matched, trained and upskilled</li>
+        </ul>
+      </aside>
+      <main className="login-main">
+      <form className="login" onSubmit={submit}>
+        <h1>Sign in</h1>
+        <p className="muted">Use your work account, or pick a demo account below.</p>
         <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></label>
         <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
         {error && <div className="error">{error}</div>}
@@ -53,7 +71,7 @@ export default function Login() {
         {backendDown && (
           <div className="error small">
             Can't reach the backend at <code>localhost:8000</code>, so sign-in and the demo accounts aren't available.
-            Start it in a separate PowerShell window: <code>{"cd coforce\\backend"}</code> then{" "}
+            Start it in a separate PowerShell window: <code>{"cd backend"}</code> (from the project folder) then{" "}
             <code>uvicorn app.main:app --reload --port 8000</code> (with the .venv activated). This page retries every 3 seconds.
           </div>
         )}
@@ -69,6 +87,7 @@ export default function Login() {
           </div>
         )}
       </form>
+      </main>
     </div>
   );
 }

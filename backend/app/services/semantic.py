@@ -1,14 +1,14 @@
 """Semantic layer: a text profile per employee, embedded once, compared with a demand (or a plain-English search).
 
-Backends (COFORCE_SEMANTIC):
+Backends (EVOLVEX_SEMANTIC):
   auto         transformer if sentence-transformers is installed, otherwise tfidf          (default)
-  transformer  sentence-transformers, COFORCE_EMBED_MODEL (default all-MiniLM-L6-v2, 384-d). Runs locally on the CPU;
+  transformer  sentence-transformers, EVOLVEX_EMBED_MODEL (default all-MiniLM-L6-v2, 384-d). Runs locally on the CPU;
                the model (~90 MB) is downloaded once on first use. pip install -r backend/requirements-ml.txt
   tfidf        TF-IDF over words and word pairs, no extra packages. Lexical, not semantic — the offline fallback.
   off          no profile similarity (matching is exactly the skill-based engine)
 
 Profiles are rebuilt by the nightly job (only changed profiles are re-embedded; transformer vectors are cached in
-data/embeddings/). In matching the similarity is a bounded adjustment (±COFORCE_SEMANTIC_POINTS, default 6) based on how
+data/embeddings/). In matching the similarity is a bounded adjustment (±EVOLVEX_SEMANTIC_POINTS, default 6) based on how
 far a candidate sits above or below the eligible pool's average — it re-orders people with similar skill scores, it
 never overrides the skill rules.
 """
@@ -30,15 +30,15 @@ import numpy as np
 from .. import config
 from ..db import rows
 
-log = logging.getLogger("coforce.semantic")
+log = logging.getLogger("evolvex.semantic")
 
-MODE = os.getenv("COFORCE_SEMANTIC", "auto").lower()
-MODEL = os.getenv("COFORCE_EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-POINTS = float(os.getenv("COFORCE_SEMANTIC_POINTS", "6"))
-KEYWORD_WEIGHT = min(1.0, max(0.0, float(os.getenv("COFORCE_SEARCH_KEYWORD_WEIGHT", "0.5"))))   # search: share given to skill names
+MODE = os.getenv("EVOLVEX_SEMANTIC", "auto").lower()
+MODEL = os.getenv("EVOLVEX_EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+POINTS = float(os.getenv("EVOLVEX_SEMANTIC_POINTS", "6"))
+KEYWORD_WEIGHT = min(1.0, max(0.0, float(os.getenv("EVOLVEX_SEARCH_KEYWORD_WEIGHT", "0.5"))))   # search: share given to skill names
 LEVEL = {1: "basic", 2: "beginner", 3: "working", 4: "advanced", 5: "expert"}
 STOP = set("a an and are as at be by for from has have in is it of on or the to with was were will this that their our "
-           "coforce looking engagement experience years year location shift hybrid office remote work mandatory good "
+           "evolvex looking engagement experience years year location shift hybrid office remote work mandatory good "
            "level verified skills skill".split())
 
 

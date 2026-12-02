@@ -15,7 +15,7 @@ from pydantic import BaseModel
 
 from . import rules
 
-log = logging.getLogger("coforce.chat")
+log = logging.getLogger("evolvex.chat")
 
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
@@ -201,7 +201,7 @@ def mode() -> dict:
                 _EXTRACTOR = GeminiExtractor(key)
                 _MODE = "gemini"
             except Exception as e:  # SDK missing etc.
-                _MODE = f"rules: Gemini unavailable ({e.__class__.__name__}: {e})"
+                _MODE = f"rules: AI unavailable ({e.__class__.__name__}: {e})"
     if _MODE == "gemini":
         return {"mode": "gemini", "model": GEMINI_MODEL, "reason": None}
     return {"mode": "rules", "model": None, "reason": _MODE.split(": ", 1)[1]}
@@ -226,14 +226,14 @@ def understand(text: str, asked: str | None, ctx, draft: dict) -> tuple[dict, st
     if mode()["mode"] != "gemini" or rb.get("intent") in ("cancel", "confirm", "skip"):
         return rb, "rules"
     if time.monotonic() < _COOLDOWN_UNTIL:
-        return rb, "rules (Gemini paused after an outage)"
+        return rb, "rules (AI paused after an outage)"
     try:
         g = _EXTRACTOR.extract(text, asked, ctx, draft)
     except Exception as e:
         log.warning("Gemini extraction failed, using rules: %s", str(e)[:300])
         if _kind(e) == "busy":
             _COOLDOWN_UNTIL = time.monotonic() + COOLDOWN_S
-        return rb, "rules (Gemini error)"
+        return rb, "rules (AI error)"
     merged = dict(rb)
     merged.update(g)
     if g.get("intent") in (None, "unknown") and rb.get("intent") not in (None, "unknown"):
@@ -248,11 +248,11 @@ def generate_json(system: str, prompt: str, schema) -> tuple[dict | list | None,
     if mode()["mode"] != "gemini":
         return None, "template"
     if time.monotonic() < _COOLDOWN_UNTIL:
-        return None, "template (Gemini paused after an outage)"
+        return None, "template (AI paused after an outage)"
     try:
         return _EXTRACTOR.generate(system, prompt, schema), "gemini"
     except Exception as e:
         log.warning("Gemini generation failed, using template: %s", str(e)[:300])
         if _kind(e) == "busy":
             _COOLDOWN_UNTIL = time.monotonic() + COOLDOWN_S
-        return None, "template (Gemini error)"
+        return None, "template (AI error)"

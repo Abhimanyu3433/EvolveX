@@ -13,11 +13,11 @@ from app import config  # noqa: E402
 
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
-    db = tmp_path_factory.mktemp("api") / "coforce.db"
+    db = tmp_path_factory.mktemp("api") / "evolvex.db"
     shutil.copy(config.DB_PATH, db)
     config.DB_PATH = str(db)
     import os
-    os.environ["COFORCE_NIGHTLY_AT"] = "off"           # no background scheduler during tests
+    os.environ["EVOLVEX_NIGHTLY_AT"] = "off"           # no background scheduler during tests
     from app.main import app
     with TestClient(app) as c:
         yield c
@@ -48,7 +48,7 @@ def test_auth_required(client):
 
 
 def test_bad_login(client):
-    assert client.post("/api/auth/login", json={"email": "nobody@coforce.com", "password": "x"}).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "nobody@evolvex.com", "password": "x"}).status_code == 401
 
 
 def test_manager_dashboard_and_search(client):
@@ -158,7 +158,7 @@ def test_employee_permissions_and_self_service(client):
     assert client.get("/api/employees", headers=h).status_code == 403
     assert client.get("/api/residency/summary", headers=h).status_code == 403
     assert client.get("/api/me/profile", headers=h).json()["emp_id"] == user["user_id"]
-    other = "CF100001" if user["user_id"] != "CF100001" else "CF100002"
+    other = "EX100001" if user["user_id"] != "EX100001" else "EX100002"
     assert client.get(f"/api/employees/{other}", headers=h).status_code == 403
     r = client.post("/api/me/skills", json={"skill": "langgraph", "proficiency": 2}, headers=h)
     assert r.status_code in (200, 409), r.text

@@ -16,8 +16,8 @@ from app.services.mail import intake
 @pytest.fixture(scope="module")
 def conn(tmp_path_factory):
     d = tmp_path_factory.mktemp("ai")
-    shutil.copy(config.DB_PATH, d / "coforce.db")
-    c = connect(str(d / "coforce.db"))
+    shutil.copy(config.DB_PATH, d / "evolvex.db")
+    c = connect(str(d / "evolvex.db"))
     ensure_schema(c)
     yield c
     c.close()
@@ -38,7 +38,7 @@ class FakeGemini:
     def __call__(self, system, prompt, schema):
         self.calls += 1
         if self.fail:
-            return None, "template (Gemini error)"
+            return None, "template (AI error)"
         data = json.loads(prompt)
         if "candidates" in data:
             return {"items": [{"emp_id": c["emp_id"],
@@ -96,7 +96,7 @@ def test_gemini_outage_falls_back(conn, demand, gemini_on):
     conn.execute("DELETE FROM match_explanations WHERE demand_id=?", (demand,))
     gemini_on(FakeGemini(fail=True))
     ex = explain.for_demand(conn, demand, top=3)["explanations"]
-    assert all(e["source"] == "template (Gemini error)" and e["text"] for e in ex.values())
+    assert all(e["source"] == "template (AI error)" and e["text"] for e in ex.values())
 
 
 def test_share_snapshot_and_email_carry_explanations(conn, demand, monkeypatch):

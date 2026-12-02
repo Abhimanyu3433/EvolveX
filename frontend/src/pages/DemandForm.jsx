@@ -195,7 +195,7 @@ export default function DemandForm() {
               <label className="span2"><span className="jd-head">Job description (optional — generated from the fields if left empty)
                 <button type="button" className="btn btn-ghost btn-sm" disabled={jdBusy || !f.role_title || !payload.mandatory_skills.length} onClick={writeJd}
                         title="Draft a clean JD from the fields above">{jdBusy ? "Writing…" : f.jd_text ? "Rewrite JD" : "Write JD"}</button>
-                {jdSource && <span className={jdSource === "gemini" ? "ai-tag" : "muted small"}>{jdSource === "gemini" ? "Gemini" : "template"}</span>}</span>
+                {jdSource && <span className={jdSource === "gemini" ? "ai-tag" : "muted small"}>{jdSource === "gemini" ? "AI" : "template"}</span>}</span>
                 <textarea rows={f.jd_text ? 14 : 3} value={f.jd_text} onChange={(e) => { set("jd_text", e.target.value); setJdSource(null); }} /></label>
             </div>
           </Card>

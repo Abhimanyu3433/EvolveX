@@ -14,7 +14,7 @@ export default function SharedShortlist() {
   useEffect(() => { api(`/api/share/${token}`).then(setData).catch(setError); }, [token]);
 
   if (error) return (
-    <div className="share-page"><div className="share-card"><h1>Coforce Talent</h1><p>{error.message}</p></div></div>);
+    <div className="share-page"><div className="share-card"><h1>EvolveX</h1><p>{error.message}</p></div></div>);
   if (!data) return <div className="share-page"><div className="muted">Loading…</div></div>;
   const d = data.demand;
   const st = data.stats || {};
@@ -22,7 +22,7 @@ export default function SharedShortlist() {
     <div className="share-page">
       <div className="share-card">
         <div className="share-top">
-          <div className="brand">Coforce<span>Talent</span></div>
+          <div className="brand"><span className="brand-word">Evolve<em>X</em></span></div>
           <div className="share-actions no-print">
             <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>Print / save as PDF</button>
             <a className="btn btn-ghost btn-sm" href={data.app_url}>Open in the app</a>
@@ -49,7 +49,7 @@ export default function SharedShortlist() {
               <tr key={c.emp_id}>
                 <td className="num">{i + 1}</td>
                 <td><b>{c.name}</b><div className="muted small">{c.emp_id} · {c.designation} · {c.grade} · {c.experience_years} yrs · {c.location}</div>
-                  {c.why && <div className="why">{c.why}{c.why_source === "gemini" && <span className="ai-tag">Gemini</span>}</div>}
+                  {c.why && <div className="why">{c.why}{c.why_source === "gemini" && <span className="ai-tag">AI</span>}</div>}
                   {c.note && <div className="share-note">{c.note}</div>}</td>
                 <td><Badge tone={FIT_TONE[c.fit]}>{c.fit}</Badge><div className="small">{c.score} · {c.mandatory_met}/{c.mandatory_total} mandatory</div></td>
                 <td className="small">{POOL[c.pool] || c.pool}<div>{c.availability}</div>
@@ -63,7 +63,7 @@ export default function SharedShortlist() {
         </table>
         <div className="small muted share-foot">
           Shared by {data.shared_by.name}{data.shared_by.designation ? `, ${data.shared_by.designation}` : ""} on {fmtDate(data.created_on.slice(0, 10))}
-          {" "}· a snapshot as of {fmtDate(data.as_of)} · link valid until {fmtDate(data.expires_on.slice(0, 10))} · internal — do not forward outside Coforce
+          {" "}· a snapshot as of {fmtDate(data.as_of)} · link valid until {fmtDate(data.expires_on.slice(0, 10))} · internal — do not forward outside EvolveX
         </div>
       </div>
     </div>

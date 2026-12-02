@@ -30,7 +30,7 @@ def account_residency(alloc: pd.DataFrame, gap_days: int = 30) -> pd.DataFrame:
 
 
 def build_report(out_dir: str) -> str:
-    con = sqlite3.connect(os.path.join(out_dir, "coforce.db"))
+    con = sqlite3.connect(os.path.join(out_dir, "evolvex.db"))
     q = lambda s: pd.read_sql(s, con)
     emp = q("select * from employees")
     alloc = q("select * from allocations")

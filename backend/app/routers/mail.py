@@ -18,7 +18,7 @@ def status(user=Depends(current_user)):
 
 @router.post("/poll")
 async def poll(user=Depends(admins)):
-    """Check the real mailbox now (also runs every COFORCE_MAIL_POLL_SECONDS)."""
+    """Check the real mailbox now (also runs every EVOLVEX_MAIL_POLL_SECONDS)."""
     return await asyncio.to_thread(intake.poll_once)
 
 

@@ -19,7 +19,7 @@ jobs:
       - name: Tests
         working-directory: backend
         env:
-          COFORCE_NIGHTLY_AT: "off"
+          EVOLVEX_NIGHTLY_AT: "off"
         run: python -m pytest
 
   frontend:
@@ -37,4 +37,4 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --build-arg WITH_ML=0 -t coforce-talent .   # the ML layer is only skipped to keep CI fast
+      - run: docker build --build-arg WITH_ML=0 -t evolvex .   # the ML layer is only skipped to keep CI fast

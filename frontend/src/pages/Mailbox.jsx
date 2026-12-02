@@ -108,7 +108,7 @@ export default function Mailbox() {
           </div>
           <p className="small muted">Accepted senders: app users and addresses linked to them. Others from {s.allowed_domains.join(", ")} get a
             "not registered" note; anyone else is ignored. Auto-replies and bounces are never answered{s.require_auth ? "; SPF/DKIM must pass" : ""}.
-            {s.mode === "test" && " To use a real mailbox set COFORCE_MAIL_MODE=imap and the mailbox settings in backend/.env (see README)."}</p>
+            {s.mode === "test" && " To use a real mailbox set EVOLVEX_MAIL_MODE=imap and the mailbox settings in backend/.env (see README)."}</p>
         </Card>
       )}
 
@@ -119,7 +119,7 @@ export default function Mailbox() {
               <div className="small muted">From <b>{aliases.data?.find((a) => a.user_id === user.user_id)?.address || user.email}</b> to <b>{s.address}</b></div>
               <label>Thread<select value={f.reply_to} onChange={(e) => setF({ ...f, reply_to: e.target.value })}>
                 <option value="">New email (new request)</option>
-                {threads.map((t) => <option key={t.id} value={t.id}>Reply to: {t.subject.replace(/\s*\[Coforce [^\]]+\]/, "")}</option>)}
+                {threads.map((t) => <option key={t.id} value={t.id}>Reply to: {t.subject.replace(/\s*\[EvolveX [^\]]+\]/, "")}</option>)}
               </select></label>
               {!replyTo && <label>Subject<input value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} placeholder="Need 3 data engineers for Halion" /></label>}
               <label>Message<textarea rows={7} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })}
@@ -151,7 +151,7 @@ export default function Mailbox() {
 
         <Card title="Linked email addresses">
           <p className="small muted">Link a real address (e.g. your Gmail) to your profile: emails from it count as you, and your weekly digest is
-            sent to it. Demo users have made-up @coforce.com addresses, so link one to try real email.</p>
+            sent to it. Demo users have made-up @evolvex.com addresses, so link one to try real email.</p>
           <table className="table compact">
             <tbody>
               {(aliases.data || []).map((a) => (

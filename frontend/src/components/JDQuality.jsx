@@ -77,10 +77,10 @@ export default function JDQuality({ payload, demandId, onApply, fixes, title = "
           {q.verdict !== "incomplete" && (
             <div className="jdq-ai">
               {!ai ? <button type="button" className="btn btn-ghost btn-sm" disabled={aiBusy} onClick={review}>
-                {aiBusy ? "Asking Gemini…" : "Ask AI to review the skills"}</button> : !ai.available ? (
+                {aiBusy ? "Asking AI…" : "Ask AI to review the skills"}</button> : !ai.available ? (
                 <div className="small muted">{ai.message}</div>) : (
                 <div className="jdq-ai-box">
-                  <div className="small"><b>AI review</b> <span className="ai-tag">Gemini</span></div>
+                  <div className="small"><b>AI review</b> <span className="ai-tag">AI</span></div>
                   {ai.missing_must_have.length > 0 && <div className="small">Should be mandatory:{" "}
                     {ai.missing_must_have.map((s) => can("add_mandatory") ? chipAdd(s, "add_mandatory") : <span key={s.skill_id} className="chip" title={s.note}>{s.name}</span>)}</div>}
                   {ai.questionable.length > 0 && <div className="small">Questionable as mandatory:{" "}
@@ -90,7 +90,7 @@ export default function JDQuality({ payload, demandId, onApply, fixes, title = "
                     {ai.add_nice.map((s) => can("add_nice") ? chipAdd(s, "add_nice") : <span key={s.skill_id} className="chip" title={s.note}>{s.name}</span>)}</div>}
                   {ai.notes.map((n, k) => <div key={k} className="small muted">• {n}</div>)}
                   {!ai.missing_must_have.length && !ai.questionable.length && !ai.add_nice.length && !ai.notes.length &&
-                    <div className="small muted">Gemini agrees with the skills as entered.</div>}
+                    <div className="small muted">The AI agrees with the skills as entered.</div>}
                 </div>)}
             </div>)}
           {children}

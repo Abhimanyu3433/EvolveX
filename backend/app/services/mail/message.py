@@ -10,7 +10,7 @@ from email.parser import BytesParser
 from email.utils import formataddr, getaddresses, make_msgid, parseaddr
 
 REPLY_MARKER = "##- Please type your reply above this line -##"
-TAG_RE = re.compile(r"\[Coforce (CH[0-9a-f]{12})\]")
+TAG_RE = re.compile(r"\[EvolveX (CH[0-9a-f]{12})\]")
 PREFIX_RE = re.compile(r"^\s*((re|fw|fwd|aw|sv|antw)\s*(\[\d+\])?\s*:\s*)+", re.I)
 
 WROTE_RE = re.compile(r"^On\b.{0,300}\bwrote:$", re.I)                          # Gmail / Apple Mail
@@ -127,12 +127,12 @@ def auth_passed(inc: Incoming) -> bool:
 
 
 def build(sender: str, to: str, subject: str, text: str, html_body: str | None = None, in_reply_to: str | None = None,
-          references: list[str] | None = None, sender_name: str = "Coforce Talent") -> EmailMessage:
+          references: list[str] | None = None, sender_name: str = "EvolveX") -> EmailMessage:
     m = EmailMessage()
     m["From"] = formataddr((sender_name, sender))
     m["To"] = to
     m["Subject"] = subject
-    m["Message-ID"] = make_msgid(domain=sender.split("@")[-1] or "coforce.local")
+    m["Message-ID"] = make_msgid(domain=sender.split("@")[-1] or "evolvex.local")
     m["Auto-Submitted"] = "auto-replied" if in_reply_to else "auto-generated"     # stops other robots replying to us
     m["X-Auto-Response-Suppress"] = "All"
     if in_reply_to:

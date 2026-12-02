@@ -1,9 +1,9 @@
-"""Coforce synthetic data generator.
+"""EvolveX synthetic data generator.
 
 Usage (from the project root):
     python -m data_generator.generate --employees 10000 --seed 42 --out data
 
-Writes one CSV per table into <out>/csv/ and a SQLite database <out>/coforce.db.
+Writes one CSV per table into <out>/csv/ and a SQLite database <out>/evolvex.db.
 Only needs numpy + pandas (sqlite3 is in the standard library).
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ def d(x: date | None) -> str | None:
     return x.isoformat() if x else None
 
 
-class CoforceGenerator:
+class EvolveXGenerator:
     def __init__(self, n_employees: int = C.DEFAULT_EMPLOYEES, seed: int = C.DEFAULT_SEED):
         self.n = n_employees
         self.rng = np.random.default_rng(seed)
@@ -126,9 +126,9 @@ class CoforceGenerator:
         for s in T.SKILLS:
             sp, ilt = T.COURSE_DURATION_BY_TYPE[s["type"]]
             variants = [("Foundations", "Beginner", "self-paced", sp, str(self.rng.choice(T.SELF_PACED_PROVIDERS))),
-                        ("Practitioner Bootcamp", "Intermediate", "instructor-led", ilt, "Coforce Academy")]
+                        ("Practitioner Bootcamp", "Intermediate", "instructor-led", ilt, "EvolveX Academy")]
             if s["type"] in {"framework", "platform", "cloud", "practice"} and self.rng.random() < 0.5:
-                variants.append(("Advanced Masterclass", "Advanced", "instructor-led", ilt + 3, "Coforce Academy"))
+                variants.append(("Advanced Masterclass", "Advanced", "instructor-led", ilt + 3, "EvolveX Academy"))
             for title, level, mode, dur, prov in variants:
                 rows.append({"course_id": f"CR{cid:04d}", "title": f"{s['name']} - {title}", "skill_id": s["skill_id"],
                              "level": level, "mode": mode, "duration_days": int(dur), "provider": prov,
@@ -188,7 +188,7 @@ class CoforceGenerator:
             grade, desig = self.designation(fam, grade)
             _, lo, hi = C.GRADES[grade]
             exp = round(float(self.rng.uniform(lo, hi)), 1)
-            # tenure at Coforce
+            # tenure at EvolveX
             if grade == "A1":
                 tenure = float(self.rng.uniform(0, max(exp, 0.15)))
             else:
@@ -215,7 +215,7 @@ class CoforceGenerator:
             used_email[base] += 1
             email = f"{base}{'' if used_email[base] == 1 else used_email[base]}@{C.EMAIL_DOMAIN}"
             emps.append({
-                "emp_id": f"CF{100001 + i}", "first_name": first, "last_name": last, "email": email,
+                "emp_id": f"EX{100001 + i}", "first_name": first, "last_name": last, "email": email,
                 "function": "Corporate" if corporate else "Delivery",
                 "ibu_id": ibu, "role_family": fkey, "role_family_name": fam["name"],
                 "grade": grade, "designation": desig, "total_exp_years": exp,
@@ -799,7 +799,7 @@ class CoforceGenerator:
 def write_outputs(tables: dict[str, pd.DataFrame], out_dir: str):
     csv_dir = os.path.join(out_dir, "csv")
     os.makedirs(csv_dir, exist_ok=True)
-    db_path = os.path.join(out_dir, "coforce.db")
+    db_path = os.path.join(out_dir, "evolvex.db")
     if os.path.exists(db_path):
         os.remove(db_path)
     with sqlite3.connect(db_path) as con:
@@ -810,13 +810,13 @@ def write_outputs(tables: dict[str, pd.DataFrame], out_dir: str):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate Coforce synthetic HR/resource data")
+    ap = argparse.ArgumentParser(description="Generate EvolveX synthetic HR/resource data")
     ap.add_argument("--employees", type=int, default=C.DEFAULT_EMPLOYEES)
     ap.add_argument("--seed", type=int, default=C.DEFAULT_SEED)
     ap.add_argument("--out", default="data")
     args = ap.parse_args()
     print(f"Generating {C.COMPANY} data: {args.employees} employees, seed={args.seed}")
-    tables = CoforceGenerator(args.employees, args.seed).run()
+    tables = EvolveXGenerator(args.employees, args.seed).run()
     db = write_outputs(tables, args.out)
     print(f"Wrote {len(tables)} tables → {args.out}/csv and {db}")
     from .report import build_report

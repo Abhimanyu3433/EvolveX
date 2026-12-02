@@ -376,7 +376,7 @@ def ai_review(conn, payload: dict) -> dict:
         return _REVIEW_CACHE[key]
     data, source = llm.generate_json(REVIEW_SYSTEM, json.dumps(facts, ensure_ascii=False, default=str), _Review)
     if not data:
-        return {"source": source, "available": False, "message": "Gemini isn't available — the checks above are data-driven."}
+        return {"source": source, "available": False, "message": "The AI review isn't available — the checks above are data-driven."}
     allowed = {e["name"].lower(): e for e in base["expected"]} | {m["name"].lower(): m for m in d["mandatory"] + d["nice"]}
 
     def clean(items):

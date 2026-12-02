@@ -129,7 +129,7 @@ export default function DemandDetail() {
         </div>
         {jd && (
           <div className="jd-draft">
-            <div className="small">{jd.source === "gemini" ? <span className="ai-tag">Gemini</span> : <span className="muted">template{jd.source !== "template" ? ` (${jd.source.replace("template ", "")})` : ""}</span>}</div>
+            <div className="small">{jd.source === "gemini" ? <span className="ai-tag">AI</span> : <span className="muted">template{jd.source !== "template" ? ` (${jd.source.replace("template ", "")})` : ""}</span>}</div>
             <textarea rows={14} value={jd.text} onChange={(e) => setJd({ ...jd, text: e.target.value })} />
             <div className="form-row">
               <button className="btn btn-primary btn-sm" disabled={jdBusy} onClick={saveJd}>Save as this demand's JD</button>
@@ -160,7 +160,7 @@ export default function DemandDetail() {
                       <div className="small">{c.flags.map((f) => <Badge key={f} tone={f === "rotation_due" ? "red" : "grey"}>{label(f)}</Badge>)}</div>
                       {why.data?.explanations?.[c.emp_id] ? (
                         <div className="why">{why.data.explanations[c.emp_id].text}
-                          {why.data.explanations[c.emp_id].source === "gemini" && <span className="ai-tag" title="Written by Gemini from the match facts, then fact-checked">Gemini</span>}</div>
+                          {why.data.explanations[c.emp_id].source === "gemini" && <span className="ai-tag" title="Written by AI from the match facts, then fact-checked">AI</span>}</div>
                       ) : why.loading && c.rank <= 15 && !["rejected", "release_rejected", "client_rejected"].includes(c.status) ? <div className="why muted">Writing explanation…</div> : null}</td>
                     <td><div className="score"><span style={{ width: `${c.score}%` }} /></div>
                       <b>{c.score}</b> <Badge tone={FIT_TONE[c.fit_label]}>{c.fit_label}</Badge></td>

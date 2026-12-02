@@ -1,6 +1,6 @@
-"""Coforce Talent Platform API.
+"""EvolveX API.
 
-Run from coforce/backend:   uvicorn app.main:app --reload --port 8000
+Run from evolvex/backend:   uvicorn app.main:app --reload --port 8000
 Docs:                       http://localhost:8000/docs
 If frontend/dist exists (npm run build), the app is also served at http://localhost:8000/.
 """
@@ -22,9 +22,9 @@ from .migrations import ensure_schema
 from .routers import admin, auth, chat, demands, digests, employees, mail, reference, residency, share, training, upskilling
 from .services.errors import ServiceError
 
-logging.basicConfig(level=os.getenv("COFORCE_LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("coforce")
-NIGHTLY_AT = os.getenv("COFORCE_NIGHTLY_AT", "02:00")          # local time HH:MM, or "off"
+logging.basicConfig(level=os.getenv("EVOLVEX_LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("evolvex")
+NIGHTLY_AT = os.getenv("EVOLVEX_NIGHTLY_AT", "02:00")          # local time HH:MM, or "off"
 DIST = config.PROJECT_ROOT / "frontend" / "dist"
 
 
@@ -58,7 +58,7 @@ async def _mail_loop():
 async def lifespan(app: FastAPI):
     if not Path(config.DB_PATH).exists():
         raise RuntimeError(f"Database not found at {config.DB_PATH}. Generate it first: "
-                           f"python -m data_generator.generate --out data   (from the coforce folder)")
+                           f"python -m data_generator.generate --out data   (from the evolvex folder)")
     conn = connect()
     try:
         ensure_schema(conn, refresh_residency=True)    # recompute residency on every start
@@ -71,7 +71,7 @@ async def lifespan(app: FastAPI):
     else:
         log.info("semantic matching: %s", semantic.backend())
     from .services import careers
-    if careers.enabled() and os.getenv("COFORCE_CAREERS_BUILD_ON_START", "1") != "0":
+    if careers.enabled() and os.getenv("EVOLVEX_CAREERS_BUILD_ON_START", "1") != "0":
         careers.start_background_build(config.DB_PATH)   # loads the saved model, or trains it once (~20 s)
     tasks = []
     if NIGHTLY_AT.lower() != "off":
@@ -87,7 +87,7 @@ async def lifespan(app: FastAPI):
         t.cancel()
 
 
-app = FastAPI(title="Coforce Talent Platform", version="0.8.0", lifespan=lifespan)
+app = FastAPI(title="EvolveX", version="0.8.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 

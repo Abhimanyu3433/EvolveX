@@ -18,8 +18,8 @@ from app.services.mail import intake, message, transport
 @pytest.fixture(scope="module")
 def db(tmp_path_factory):
     d = tmp_path_factory.mktemp("mail")
-    shutil.copy(config.DB_PATH, d / "coforce.db")
-    return str(d / "coforce.db")
+    shutil.copy(config.DB_PATH, d / "evolvex.db")
+    return str(d / "evolvex.db")
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +34,7 @@ def conn(db):
 def _test_mode(monkeypatch):
     monkeypatch.setattr(config, "MAIL_MODE", "test")
     monkeypatch.setattr(config, "MAIL_REQUIRE_AUTH", False)
-    monkeypatch.setattr(config, "MAIL_ALLOWED_DOMAINS", ["coforce.com"])
+    monkeypatch.setattr(config, "MAIL_ALLOWED_DOMAINS", ["evolvex.com"])
     transport.use(None)
     yield
     transport.use(None)
@@ -52,30 +52,30 @@ def raw(sender, subject, body, **kw):
 
 # ---------------------------------------------------------------- reading email
 def test_strip_quoted_and_subjects():
-    gmail = "Location: Pune\n\nThanks,\nRavi\n\nOn Sun, 29 Nov 2026 at 14:41, Coforce Talent <demands@coforce.com>\nwrote:\n> Positions:"
+    gmail = "Location: Pune\n\nThanks,\nRavi\n\nOn Sun, 29 Nov 2026 at 14:41, EvolveX <demands@evolvex.com>\nwrote:\n> Positions:"
     assert message.strip_quoted(gmail) == "Location: Pune\n\nThanks,\nRavi"
-    outlook = "Go ahead\n\nFrom: Coforce Talent <demands@coforce.com>\nSent: Sunday\nTo: Ravi\nPositions: 9"
+    outlook = "Go ahead\n\nFrom: EvolveX <demands@evolvex.com>\nSent: Sunday\nTo: Ravi\nPositions: 9"
     assert message.strip_quoted(outlook) == "Go ahead"
     assert message.strip_quoted(f"Pune\n{message.REPLY_MARKER}\nPositions: 9") == "Pune"
     assert message.strip_quoted("Need 2 Java devs\n-- \nRavi K, Lead") == "Need 2 Java devs"
     assert message.strip_quoted("ok\n> quoted\nmore") == "ok\nmore"
-    assert message.clean_subject("RE: Fwd: Re: Need data engineers [Coforce CH0123456789ab]") == "Need data engineers"
-    assert message.TAG_RE.search("Re: x [Coforce CH0123456789ab]").group(1) == "CH0123456789ab"
+    assert message.clean_subject("RE: Fwd: Re: Need data engineers [EvolveX CH0123456789ab]") == "Need data engineers"
+    assert message.TAG_RE.search("Re: x [EvolveX CH0123456789ab]").group(1) == "CH0123456789ab"
 
 
 def test_parse_html_attachments_and_auto():
     from email.message import EmailMessage
     m = EmailMessage()
-    m["From"], m["To"], m["Subject"], m["Message-ID"] = "Ravi <ravi@coforce.com>", config.MAIL_ADDRESS, "Re: x", "<a@b>"
+    m["From"], m["To"], m["Subject"], m["Message-ID"] = "Ravi <ravi@evolvex.com>", config.MAIL_ADDRESS, "Re: x", "<a@b>"
     m["Auto-Submitted"] = "auto-replied"
     m.set_content("plain")
     m.add_alternative("<p>Need <b>2</b> testers</p><blockquote>old <b>Positions: 9</b></blockquote>", subtype="html")
     m.add_attachment(b"%PDF-1.4 x", maintype="application", subtype="pdf", filename="jd.pdf")
     inc = message.parse(bytes(m))
-    assert inc.sender == "ravi@coforce.com" and inc.auto and inc.attachments[0].filename == "jd.pdf"
+    assert inc.sender == "ravi@evolvex.com" and inc.auto and inc.attachments[0].filename == "jd.pdf"
     assert message.html_to_text("<p>Need <b>2</b> testers</p><blockquote>old</blockquote>").startswith("Need 2 testers")
     assert "old" not in message.strip_quoted(message.html_to_text("<p>Need 2</p><blockquote>old</blockquote>"))
-    out = message.build("demands@coforce.com", "x@y.com", "Re: hi", "text", "<p>h</p>", in_reply_to="<a@b>", references=["<r@s>"])
+    out = message.build("demands@evolvex.com", "x@y.com", "Re: hi", "text", "<p>h</p>", in_reply_to="<a@b>", references=["<r@s>"])
     assert out["In-Reply-To"] == "<a@b>" and "<r@s>" in out["References"] and out["Auto-Submitted"] == "auto-replied"
 
 
@@ -103,7 +103,7 @@ def test_two_step_thread_to_shortlist(conn):
     # reply on the thread (In-Reply-To only, no tag in the subject) — quoted history must not be re-read
     quoted = "\n".join("> " + l for l in rep["body_text"].splitlines())
     r2 = intake.send_test(conn, lead, "Re: Need 3 data engineers",
-                          f"Location: Pune, Hyderabad\nNeeded by: 15 Jan 2027\nClient interview: no\n\nOn Sun, Coforce wrote:\n{quoted}",
+                          f"Location: Pune, Hyderabad\nNeeded by: 15 Jan 2027\nClient interview: no\n\nOn Sun, EvolveX wrote:\n{quoted}",
                           reply_to=r1["reply_id"])
     assert r2["status"] == "shortlist_sent" and r2["demand_id"]
     d = one(conn, "SELECT * FROM demands WHERE demand_id=?", (r2["demand_id"],))
@@ -134,7 +134,7 @@ def test_who_gets_served(conn):
     n0 = out()
     assert intake.handle(conn, raw("stranger@gmail.com", "Need devs", "need 2 java devs"))["status"] == "ignored"
     assert out() == n0                                                           # no backscatter outside the company
-    r = intake.handle(conn, raw("nobody@coforce.com", "Need devs", "need 2 java devs"))
+    r = intake.handle(conn, raw("nobody@evolvex.com", "Need devs", "need 2 java devs"))
     assert r["status"] == "rejected" and out() == n0 + 1
     emp = user(conn, "employee")
     r = intake.handle(conn, raw(emp["email"], "Need devs", "need 2 java devs"))
@@ -170,7 +170,7 @@ def test_linked_address_and_cancel(conn):
     assert r["status"] == "needs_details"
     assert intake.get_message(conn, {"app_role": "hr"}, r["reply_id"])["to_addr"] == "me.lead@gmail.com"
     sid = one(conn, "SELECT session_id FROM mail_messages WHERE id=?", (r["incoming_id"],))["session_id"]
-    tagged = raw("me.lead@gmail.com", f"Re: Need 2 QA engineers [Coforce {sid}]", "cancel")
+    tagged = raw("me.lead@gmail.com", f"Re: Need 2 QA engineers [EvolveX {sid}]", "cancel")
     intake.handle(conn, tagged)
     st = json.loads(one(conn, "SELECT state FROM chat_sessions WHERE session_id=?", (sid,))["state"])
     assert st["draft"]["mandatory"] == [] and st["phase"] == "collect"
@@ -212,7 +212,7 @@ def test_imap_needs_configuration(monkeypatch):
     monkeypatch.setattr(config, "MAIL_MODE", "imap")
     monkeypatch.setattr(config, "MAIL_IMAP_HOST", "")
     st = intake.status()
-    assert not st["ready"] and "COFORCE_MAIL_IMAP_HOST" in st["config_error"]
+    assert not st["ready"] and "EVOLVEX_MAIL_IMAP_HOST" in st["config_error"]
 
 
 # ---------------------------------------------------------------- shareable shortlists
@@ -246,7 +246,7 @@ def test_share_link_lifecycle(conn):
     with pytest.raises(NotFound, match="expired"):
         sharing.get_public(conn, h["token"])
     with pytest.raises(BadRequest):
-        sharing.create(conn, lead, did, ["CF999999"])
+        sharing.create(conn, lead, did, ["EX999999"])
     with pytest.raises(NotFound):
         sharing.get_public(conn, "nope")
 

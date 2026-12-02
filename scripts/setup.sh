@@ -11,7 +11,7 @@ if [ "$1" != "--no-ml" ]; then
   echo "Installing the transformer for semantic search (sentence-transformers + PyTorch, a few minutes)..."
   .venv/bin/pip install -r backend/requirements-ml.txt
 fi
-[ -f data/coforce.db ] || .venv/bin/python -m data_generator.generate --out data
+[ -f data/evolvex.db ] || .venv/bin/python -m data_generator.generate --out data
 (cd frontend && npm install)
 [ -f backend/.env ] || cp backend/.env.example backend/.env
 echo "Setup done. Start the app with:  sh scripts/dev.sh"

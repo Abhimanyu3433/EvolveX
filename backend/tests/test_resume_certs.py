@@ -22,9 +22,9 @@ b64 = lambda raw: base64.b64encode(raw).decode()  # noqa: E731
 @pytest.fixture(scope="module")
 def conn(tmp_path_factory, monkeypatch_module):
     d = tmp_path_factory.mktemp("resume")
-    shutil.copy(config.DB_PATH, d / "coforce.db")
-    monkeypatch_module.setenv("COFORCE_UPLOADS", str(d / "uploads"))
-    c = connect(str(d / "coforce.db"))
+    shutil.copy(config.DB_PATH, d / "evolvex.db")
+    monkeypatch_module.setenv("EVOLVEX_UPLOADS", str(d / "uploads"))
+    c = connect(str(d / "evolvex.db"))
     ensure_schema(c)
     yield c
     c.close()
@@ -124,7 +124,7 @@ def test_proof_checks_and_access(conn, emp):
     assert data == proof and media == "application/pdf" and name == "snow pro.pdf"
     assert employees.get_proof(conn, {"user_id": emp["emp_id"], "app_role": "employee"}, c["cert_id"])[0] == proof
     with pytest.raises(Forbidden):
-        employees.get_proof(conn, {"user_id": "CF100001", "app_role": "lead"}, c["cert_id"])
+        employees.get_proof(conn, {"user_id": "EX100001", "app_role": "lead"}, c["cert_id"])
     wrong = make_pdf(["Certificate awarded to Somebody Else", "AWS Certified Cloud Practitioner"])
     c2 = employees.add_certification(conn, emp["emp_id"], "SnowPro Core Certification", "Snowflake", ["snowflake"],
                                      "2026-10-01", None, "SNO-9", "x.pdf", b64(wrong))
@@ -146,7 +146,7 @@ def test_review_rules_and_resubmit(conn, emp):
     with pytest.raises(BadRequest, match="PDF, PNG image or JPG image"):
         employees.attach_proof(conn, emp["emp_id"], c["cert_id"], "a.txt", b64(b"just some text"))
     with pytest.raises(NotFound):
-        employees.attach_proof(conn, "CF100001" if emp["emp_id"] != "CF100001" else "CF100002", c["cert_id"], "a.png", b64(PNG))
+        employees.attach_proof(conn, "EX100001" if emp["emp_id"] != "EX100001" else "EX100002", c["cert_id"], "a.png", b64(PNG))
     r = employees.attach_proof(conn, emp["emp_id"], c["cert_id"], "dbt.png", b64(PNG))
     assert r["verification_status"] == "pending" and "Re-submitted" in r["review_note"]
     assert r["proof_checks"][0]["ok"] is None                                         # image → HR checks by eye
@@ -159,7 +159,7 @@ def test_review_rules_and_resubmit(conn, emp):
 
 
 def test_uploads_live_next_to_the_database(tmp_path, monkeypatch):
-    monkeypatch.delenv("COFORCE_UPLOADS", raising=False)
+    monkeypatch.delenv("EVOLVEX_UPLOADS", raising=False)
     c = connect(str(tmp_path / "x.db"))
     assert documents.upload_root(c) == (tmp_path / "uploads").resolve()
     rel = documents.save(c, "certs/CE1", "a.png", PNG)

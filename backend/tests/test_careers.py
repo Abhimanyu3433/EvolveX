@@ -13,7 +13,7 @@ from app.services import careers, upskilling
 
 @pytest.fixture(scope="module")
 def conn(tmp_path_factory):
-    db = tmp_path_factory.mktemp("careers") / "coforce.db"
+    db = tmp_path_factory.mktemp("careers") / "evolvex.db"
     shutil.copy(config.DB_PATH, db)
     c = connect(str(db))
     ensure_schema(c, refresh_residency=True)

@@ -8,7 +8,7 @@ Score (0-100) for each skill s the person doesn't have at level 3+:
     15 · Role fit    s is core/common for their role family (or the role they were hired for)
     −5 · Effort      course days including missing prerequisites (30 working days = full penalty)
    +15 · Careers     fit by similar careers: the career-path GNN's ranking of this skill among the person's candidates
-                     (services/careers.py; only when the model is built and COFORCE_CAREERS isn't off)
+                     (services/careers.py; only when the model is built and EVOLVEX_CAREERS isn't off)
 Only skills on the person's path are scored: part of their role, building on what they know, domain knowledge in an
 industry they already work in, or (with the career model) a skill that people with careers like theirs actually went on
 to learn — anything else would be a career switch, not upskilling.

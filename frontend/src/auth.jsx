@@ -15,8 +15,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const onLogout = () => setUser(null);
-    window.addEventListener("cf-logout", onLogout);
-    return () => window.removeEventListener("cf-logout", onLogout);
+    window.addEventListener("evx-logout", onLogout);
+    return () => window.removeEventListener("evx-logout", onLogout);
   }, []);
 
   const login = useCallback(async (email, password) => {

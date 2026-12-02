@@ -20,7 +20,7 @@ from ..db import one, rows, scalar
 from .errors import BadRequest, Forbidden, NotFound
 
 GRADES = ["A1", "A2", "A3", "B1", "B2", "C1", "C2", "D1", "D2"]
-log = logging.getLogger("coforce.matching")
+log = logging.getLogger("evolvex.matching")
 WEIGHTS = {"mandatory": 40, "nice": 15, "experience": 10, "role": 10, "context": 10, "availability": 10, "location": 5}
 MIN_MANDATORY_COVERAGE = 0.5
 ROLLOFF_WINDOW_DAYS = 30

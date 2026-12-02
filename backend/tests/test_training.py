@@ -14,7 +14,7 @@ from app.services.errors import BadRequest, Forbidden
 
 @pytest.fixture(scope="module")
 def conn(tmp_path_factory):
-    db = tmp_path_factory.mktemp("tr") / "coforce.db"
+    db = tmp_path_factory.mktemp("tr") / "evolvex.db"
     shutil.copy(config.DB_PATH, db)
     c = connect(str(db))
     ensure_schema(c, refresh_residency=True)

@@ -1,6 +1,6 @@
 """Offline test of the career-path model: does it predict the skills people actually picked up?
 
-    python -m app.eval_careers            (from coforce/backend)
+    python -m app.eval_careers            (from evolvex/backend)
 
 Set-up (nothing after the cut-off is seen in training):
   cut-off       12 months before the data date

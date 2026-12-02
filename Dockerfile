@@ -20,6 +20,6 @@ COPY data_generator data_generator
 COPY backend backend
 COPY --from=web /web/dist frontend/dist
 COPY docker/entrypoint.sh /entrypoint.sh
-ENV COFORCE_DB=/app/data/coforce.db PYTHONUNBUFFERED=1
+ENV EVOLVEX_DB=/app/data/evolvex.db PYTHONUNBUFFERED=1
 EXPOSE 8000
 ENTRYPOINT ["sh", "/entrypoint.sh"]

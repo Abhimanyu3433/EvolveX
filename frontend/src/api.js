@@ -1,6 +1,6 @@
 // Small fetch wrapper: adds the JWT, query params and readable errors.
 const BASE = import.meta.env.VITE_API_URL || "";
-const TOKEN_KEY = "cf_token";
+const TOKEN_KEY = "evx_token";
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -32,7 +32,7 @@ export async function api(path, { method = "GET", body, params } = {}) {
   const data = await res.json().catch(() => null);
   if (res.status === 401 && !path.endsWith("/auth/login")) {
     tokenStore.clear();
-    window.dispatchEvent(new Event("cf-logout"));
+    window.dispatchEvent(new Event("evx-logout"));
   }
   if (!res.ok) {
     const d = data?.detail;

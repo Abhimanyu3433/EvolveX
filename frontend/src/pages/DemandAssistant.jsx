@@ -122,14 +122,14 @@ export default function DemandAssistant() {
           <p className="muted">Describe what you need in plain words, paste a JD, or upload a JD as a PDF. I'll ask for anything missing and check internal supply as we go.</p>
         </div>
         <div className="filters-inline">
-          {st && <Badge tone={st.mode === "gemini" ? "green" : "grey"} title={st.reason || ""}>
-            {st.mode === "gemini" ? `Gemini · ${st.model}` : "Built-in parser"} · {st.engine}</Badge>}
+          {st && <Badge tone={st.mode === "gemini" ? "green" : "grey"}>
+            {st.mode === "gemini" ? "AI assistant" : "Basic mode"}</Badge>}
           <button className="btn btn-ghost" onClick={() => { setParams({}); start(); }}>New chat</button>
         </div>
       </div>
       {st?.mode === "rules" && (
-        <div className="callout small">Running on the built-in rule-based parser ({st.reason}). Add <code>GEMINI_API_KEY</code> to the backend
-          environment and restart (or ask a manager/HR to reload) to switch to Gemini — same conversation, better understanding of free text.</div>
+        <div className="callout small">The assistant is running in basic mode, so it understands simpler sentences best.
+          Ask a manager or HR to connect the AI service for better understanding of free text — the conversation stays the same.</div>
       )}
       <ErrorBox error={error} />
 
@@ -152,11 +152,11 @@ export default function DemandAssistant() {
                   {m.role === "user" && m.via === "email" && <span className="via">received by email{m.auto ? " · created automatically" : ""}</span>}
                   {m.kind === "created" && m.demand_id && <Link className="btn btn-primary btn-sm" to={`/demands/${m.demand_id}`}>Open {m.demand_id}</Link>}
                   {m.role === "assistant" && m.source && (
-                    <span className={`via ${m.source === "gemini" ? "via-gemini" : m.source.includes("Gemini") ? "via-error" : ""}`}>
-                      {m.source === "gemini" ? "understood via Gemini"
-                        : m.source.includes("paused") ? "Gemini busy — built-in parser used (retrying in a couple of minutes)"
-                        : m.source.includes("Gemini") ? "Gemini call failed — built-in parser used"
-                        : "understood via built-in parser"}
+                    <span className={`via ${m.source === "gemini" ? "via-gemini" : /AI|Gemini/.test(m.source) ? "via-error" : ""}`}>
+                      {m.source === "gemini" ? "understood by AI"
+                        : m.source.includes("paused") ? "AI busy — basic mode used (retrying in a couple of minutes)"
+                        : /AI|Gemini/.test(m.source) ? "AI unavailable — basic mode used"
+                        : "understood in basic mode"}
                     </span>)}
                 </div>
               </div>

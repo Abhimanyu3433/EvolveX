@@ -1,6 +1,6 @@
-# Coforce Talent Platform
+# EvolveX
 
-Residency tracking, skills, bench-to-demand matching and training planning for **Coforce**, a fictional
+Residency tracking, skills, bench-to-demand matching and training planning for **EvolveX**, a fictional
 IT services company (10,000 employees, 9 IBUs). All people, clients and projects are synthetic.
 
 | Stage | Scope | Status |
@@ -15,12 +15,12 @@ IT services company (10,000 employees, 9 IBUs). All people, clients and projects
 
 ## Layout
 ```
-coforce/
+evolvex/
 ├── scripts/                 # setup / dev / test / reset-data / build (.ps1 + .sh)
 ├── Dockerfile, docker-compose.yml, docker/entrypoint.sh
 ├── .github/workflows/ci.yml
 ├── data_generator/          # Stage 1 — python -m data_generator.generate
-├── data/                    # generated: csv/, coforce.db, data_report.md
+├── data/                    # generated: csv/, evolvex.db, data_report.md
 ├── backend/
 │   ├── app/
 │   │   ├── main.py          # FastAPI app, CORS, error mapping, startup migration + residency refresh
@@ -55,14 +55,14 @@ coforce/
 | Production-style: build the UI, serve everything on :8000 | `.\scripts\build.ps1` | `cd frontend && npm run build` then start uvicorn |
 
 If PowerShell refuses to run scripts: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (once).
-Open http://localhost:5173 — the login page lists a demo account per role (password `Coforce@123`).
+Open http://localhost:5173 — the login page lists a demo account per role (password `EvolveX@123`).
 
 ### Manually
 ```bash
 python -m venv .venv && .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r backend/requirements.txt
 pip install -r backend/requirements-ml.txt               # transformer for semantic search (optional, ~1 GB)
-python -m data_generator.generate --out data              # only if data/coforce.db is missing
+python -m data_generator.generate --out data              # only if data/evolvex.db is missing
 cd backend && uvicorn app.main:app --reload --port 8000   # terminal 1  → http://localhost:8000/docs
 cd frontend && npm install && npm run dev                 # terminal 2  → http://localhost:5173
 cd backend && pytest                                      # tests
@@ -77,19 +77,19 @@ The database lives in `./data` (generated on first start if missing). Pass `GEMI
 `.env` file next to `docker-compose.yml`.
 
 ### Nightly job
-Runs inside the backend every day at `COFORCE_NIGHTLY_AT` (default `02:00`, `off` to disable), or on demand from the
+Runs inside the backend every day at `EVOLVEX_NIGHTLY_AT` (default `02:00`, `off` to disable), or on demand from the
 **System** page (manager/HR) or `python -m app.jobs nightly` (from `backend/`). Steps: roll training forward by date
 (completed courses add/raise skills: Beginner→2, Intermediate→3, Advanced→4) → recompute residency → re-run matching
 for open demands → retrain the career-path model if skill history changed → refresh upskilling recommendations. Every run is logged (`job_runs`). Because the synthetic data is
-dated **2026-11-25**, the clock stays there unless you set `COFORCE_AS_OF=` (empty) in `backend/.env` to use today's date.
+dated **2026-11-25**, the clock stays there unless you set `EVOLVEX_AS_OF=` (empty) in `backend/.env` to use today's date.
 
 ### CI
 `.github/workflows/ci.yml` (GitHub Actions): generates the data and runs the backend tests, builds the frontend, then
 builds the Docker image.
 
 ### Configuration (`backend/.env`, see `.env.example`)
-`GEMINI_API_KEY`, `GEMINI_MODEL`, `COFORCE_JWT_SECRET`, `COFORCE_AS_OF`, `COFORCE_NIGHTLY_AT`, `COFORCE_DB`,
-`COFORCE_DEMO_MODE`, `COFORCE_USE_LANGGRAPH`, `COFORCE_LOG_LEVEL`.
+`GEMINI_API_KEY`, `GEMINI_MODEL`, `EVOLVEX_JWT_SECRET`, `EVOLVEX_AS_OF`, `EVOLVEX_NIGHTLY_AT`, `EVOLVEX_DB`,
+`EVOLVEX_DEMO_MODE`, `EVOLVEX_USE_LANGGRAPH`, `EVOLVEX_LOG_LEVEL`.
 
 ## Roles
 | Role | Who | Can |
@@ -104,7 +104,7 @@ builds the Docker image.
 - **Rotation due** when current account residency > the account's threshold (24 months).
 - Allocated people stay visible for demands but carry **"Approval needed"** — their release needs PM/manager sign-off.
 - Cool-off: after leaving an account, an employee can't be redeployed there for `cool_off_months` (6).
-- The data is generated as of **2026-11-25**; `COFORCE_AS_OF=""` switches the engine to the real date.
+- The data is generated as of **2026-11-25**; `EVOLVEX_AS_OF=""` switches the engine to the real date.
 
 ## Matching engine (Stage 3) — `backend/app/services/matching.py`
 1. **Candidate pool**: bench + in-training + allocated people rolling off before *needed-by + 30 days* + allocated people past
@@ -230,7 +230,7 @@ rule-based upskilling score lacks. Pure numpy, no extra packages; trains in ~20 
   a person's vector is built from their neighbours (inductive), so it follows profile changes and works for new joiners.
   A skill's vector also averages the people who hold it, which is what carries "people like you".
 - **Blend with role + industry popularity:** the final fit is ½ standardised graph score + ½ standardised popularity of the
-  skill among people gaining skills in the same role family and IBU (`COFORCE_CAREERS_GRAPH_WEIGHT`, default 0.5; 1 = graph
+  skill among people gaining skills in the same role family and IBU (`EVOLVEX_CAREERS_GRAPH_WEIGHT`, default 0.5; 1 = graph
   only). Popularity gets the obvious next skill right; the graph adds the career-specific ones. Together they beat both.
 - **Training data**: skill first-used dates rebuild everyone's profile at six past dates (half a year apart) and the skills
   they actually gained in the following year (projects, training, certification) — 36,473+ examples. BPR loss
@@ -238,7 +238,7 @@ rule-based upskilling score lacks. Pure numpy, no extra packages; trains in ~20 
 - **In upskilling**: a bounded **+0–15 "fit by similar careers"** component (the skill's rank among the person's own
   candidates, scaled down when the model is unsure), plus a reason grounded in real outcomes: *"12 of the 50 most similar
   profiles picked it up within a year"*. A skill the rules consider off-path is allowed only with that evidence (5+ of 50);
-  domain skills still need an industry the person works in. `COFORCE_CAREERS=off` restores the pure rule-based score.
+  domain skills still need an industry the person works in. `EVOLVEX_CAREERS=off` restores the pure rule-based score.
 - **Retrained** by the nightly job when skill history changes, from the System page ("Retrain now"), or on first start.
 
 Offline test (`python -m app.eval_careers`): profiles at 2025-11-25 → the skills 4,879 people really gained in
@@ -268,9 +268,9 @@ once and refreshed nightly (only changed profiles are re-embedded).
   few minutes and is cached in `data/embeddings/`). Without it, `tfidf` (word-based, no extra packages) is used and labelled as such.
 - **Matching:** profile similarity to the demand text is a bounded adjustment of up to ±6 points relative to the eligible pool
   (shown as "Profile similarity" in the score breakdown). It re-orders people with similar skill scores; it never overrides
-  the skill rules and the fit labels still describe skill fit. `COFORCE_SEMANTIC=off` gives exactly the skill engine.
+  the skill rules and the fit labels still describe skill fit. `EVOLVEX_SEMANTIC=off` gives exactly the skill engine.
 - **Talent search (transformer + keywords, the default):** *Talent explorer → Describe who you need* — plain-English search
-  over profile embeddings, blended 50/50 with skill-name scores when the request names skills (`COFORCE_SEARCH_KEYWORD_WEIGHT`).
+  over profile embeddings, blended 50/50 with skill-name scores when the request names skills (`EVOLVEX_SEARCH_KEYWORD_WEIGHT`).
   The result header says which mode ran ("semantic + skill names"); the System page shows the search setting.
 - **Evaluation:** `cd backend && python -m app.eval_semantic` compares the old skill-keyword approach, TF-IDF and the
   transformer on 18 labelled plain-English requests (half naming skills, half paraphrased) and reports how matching rankings
@@ -293,7 +293,7 @@ once and refreshed nightly (only changed profiles are re-embedded).
 ## Email intake, shareable shortlists and weekly digests — `backend/app/services/mail/`, `sharing.py`, `digests.py`
 People keep emailing HR instead of opening a tool, so the tool answers email.
 
-**Email intake.** A lead, manager or HR person emails the demand inbox (`COFORCE_MAIL_ADDRESS`) in plain words, optionally with
+**Email intake.** A lead, manager or HR person emails the demand inbox (`EVOLVEX_MAIL_ADDRESS`) in plain words, optionally with
 the JD attached (PDF/Word). The email thread becomes a demand-assistant chat (same Gemini + rules parser):
 - everything needed is there → the demand is created (optional details default), matching runs, and the reply has the top 10
   internal candidates, a shareable shortlist link and a link to the demand;
@@ -301,21 +301,21 @@ the JD attached (PDF/Word). The email thread becomes a demand-assistant chat (sa
   Replying on the same thread continues it (threading by subject tag and `In-Reply-To`; quoted history is ignored).
 
 Safety: only app users (or addresses linked to them) are served and only leads/managers/HR can raise demands; non-users from
-`COFORCE_MAIL_ALLOWED_DOMAINS` get a "not registered" note, anyone else is ignored; auto-replies/bounces are never answered;
-replies are rate-limited per sender; `COFORCE_MAIL_REQUIRE_AUTH=1` acts only on mail that passed SPF/DKIM.
+`EVOLVEX_MAIL_ALLOWED_DOMAINS` get a "not registered" note, anyone else is ignored; auto-replies/bounces are never answered;
+replies are rate-limited per sender; `EVOLVEX_MAIL_REQUIRE_AUTH=1` acts only on mail that passed SPF/DKIM.
 
-Modes (`COFORCE_MAIL_MODE`): **test** (default) — the *Email intake* page has a test mailbox: send an email as yourself, read
+Modes (`EVOLVEX_MAIL_MODE`): **test** (default) — the *Email intake* page has a test mailbox: send an email as yourself, read
 the automatic reply, answer on the thread; nothing leaves the laptop. **imap** — a real mailbox, checked every
-`COFORCE_MAIL_POLL_SECONDS`. With Gmail: turn on 2-step verification, create an app password, then in `backend/.env` set
-`COFORCE_MAIL_MODE=imap`, `COFORCE_MAIL_ADDRESS`, `COFORCE_MAIL_PASSWORD`, `COFORCE_MAIL_IMAP_HOST=imap.gmail.com`,
-`COFORCE_MAIL_SMTP_HOST=smtp.gmail.com` (see `.env.example`). Demo users have made-up `@coforce.com` addresses, so link your
+`EVOLVEX_MAIL_POLL_SECONDS`. With Gmail: turn on 2-step verification, create an app password, then in `backend/.env` set
+`EVOLVEX_MAIL_MODE=imap`, `EVOLVEX_MAIL_ADDRESS`, `EVOLVEX_MAIL_PASSWORD`, `EVOLVEX_MAIL_IMAP_HOST=imap.gmail.com`,
+`EVOLVEX_MAIL_SMTP_HOST=smtp.gmail.com` (see `.env.example`). Demo users have made-up `@evolvex.com` addresses, so link your
 real address to a demo user on the *Email intake* page — mail from it then counts as that user.
 
 **Shareable shortlists.** *Share shortlist* on a demand (and every email reply) makes a read-only link with a frozen snapshot of
 the chosen candidates — work details only, no contact data — that opens without signing in. HR links are marked
 "HR-reviewed"; per-candidate notes, expiry (default 14 days), view counts and revoke are supported.
 
-**Weekly digests.** Every `COFORCE_DIGEST_DAY` (default Monday) the nightly job builds a digest per person: leads/managers get
+**Weekly digests.** Every `EVOLVEX_DIGEST_DAY` (default Monday) the nightly job builds a digest per person: leads/managers get
 their open demands, release approvals waiting and their people past or near 24 months / rolling off; HR gets certificate and
 plan approvals, demands with ready candidates nobody has acted on, and long bench in their IBU; everyone gets where they were
 shortlisted, training starting, certificates needing action and (on bench) the top skill to learn. It's on the *Weekly digest*

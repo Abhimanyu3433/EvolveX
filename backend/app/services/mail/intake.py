@@ -25,7 +25,7 @@ from ..chat import graph, jd_file, service as chat
 from ..errors import BadRequest, Forbidden, NotFound, ServiceError
 from . import compose, message, transport
 
-log = logging.getLogger("coforce.mail")
+log = logging.getLogger("evolvex.mail")
 _LOCK = threading.Lock()
 STATE = {"last_poll": None, "last_error": None, "last_count": 0}
 MAX_INPUT = jd_file.MAX_CHARS
@@ -36,7 +36,7 @@ def _now() -> str:
 
 
 def tag(session_id: str) -> str:
-    return f"[Coforce {session_id}]"
+    return f"[EvolveX {session_id}]"
 
 
 # ---------------------------------------------------------------- people & aliases
@@ -206,7 +206,7 @@ def handle(conn, raw: bytes) -> dict:
     if not user:
         domain = inc.sender.split("@")[-1]
         if domain in config.MAIL_ALLOWED_DOMAINS:
-            out = reply(compose.notice(None, "I couldn't find a Coforce Talent user with this email address. Sign in to the app "
+            out = reply(compose.notice(None, "I couldn't find a EvolveX user with this email address. Sign in to the app "
                                              "and link this address on the Email intake page, or write from your company address."),
                         kind="notice")
             return done("rejected", error="unknown sender", reply_id=out.get("id"))
@@ -341,7 +341,7 @@ def send_test(conn, user: dict, subject: str, body: str, reply_to: int | None = 
               attachment_name: str | None = None, attachment_base64: str | None = None) -> dict:
     """Test mailbox: build a real email from the signed-in user to the demand inbox and process it right away."""
     if config.MAIL_MODE != "test":
-        raise BadRequest("The test mailbox is only available when COFORCE_MAIL_MODE=test — send a real email instead")
+        raise BadRequest("The test mailbox is only available when EVOLVEX_MAIL_MODE=test — send a real email instead")
     in_reply_to, refs = None, []
     if reply_to:
         prev = one(conn, "SELECT * FROM mail_messages WHERE id=? AND direction='out'", (reply_to,))

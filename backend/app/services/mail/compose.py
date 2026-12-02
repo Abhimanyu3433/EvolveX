@@ -56,12 +56,12 @@ def _html(md: str) -> str:
 def _wrap(inner: str) -> str:
     return (f'<div style="font-family:Segoe UI,Arial,sans-serif;color:#111827;font-size:14px;line-height:1.5;max-width:760px">'
             f'<p style="color:#9ca3af;font-size:11px;margin:0 0 12px">{html.escape(REPLY_MARKER)}</p>{inner}'
-            f'<p style="color:#9ca3af;font-size:12px;margin-top:20px">Coforce Talent · automatic reply from {html.escape(config.MAIL_ADDRESS)}'
+            f'<p style="color:#9ca3af;font-size:12px;margin-top:20px">EvolveX · automatic reply from {html.escape(config.MAIL_ADDRESS)}'
             f' · reply to this email to continue</p></div>')
 
 
 def _footer_text() -> str:
-    return (f"\n--\nCoforce Talent · automatic reply from {config.MAIL_ADDRESS}. Reply to this email (keep the subject) to continue, "
+    return (f"\n--\nEvolveX · automatic reply from {config.MAIL_ADDRESS}. Reply to this email (keep the subject) to continue, "
             f"or reply 'cancel' to discard this request.")
 
 
@@ -210,9 +210,9 @@ def notice(first_name: str | None, message: str) -> tuple[str, str]:
 # ---------------------------------------------------------------- weekly digest
 def digest(first_name: str, period: str, headline: str, sections: list[dict], summary: str | None = None) -> tuple[str, str]:
     url = f"{config.PUBLIC_URL}/digest"
-    lines = [f"Hi {first_name},", "", f"Your Coforce Talent digest for the week of {period}: {headline}", ""]
+    lines = [f"Hi {first_name},", "", f"Your EvolveX digest for the week of {period}: {headline}", ""]
     h = [f"<p style='{CSS_P}'>Hi {html.escape(first_name)},</p>",
-         f"<p style='{CSS_P}'>Your Coforce Talent digest for the week of {html.escape(period)}: <b>{html.escape(headline)}</b></p>"]
+         f"<p style='{CSS_P}'>Your EvolveX digest for the week of {html.escape(period)}: <b>{html.escape(headline)}</b></p>"]
     if summary:
         lines += [summary, ""]
         h.append(f"<p style='{CSS_P};background:#f3f4f6;padding:8px 10px;border-radius:6px'>{html.escape(summary)}</p>")
@@ -228,9 +228,9 @@ def digest(first_name: str, period: str, headline: str, sections: list[dict], su
             lis.append(f"<li style='color:#6b7280'>… and {s['more']} more</li>")
         lines.append("")
         h.append(f"<p style='margin:16px 0 4px'><b>{html.escape(s['title'])}</b></p><ul style='margin:0 0 8px'>{''.join(lis)}</ul>")
-    lines += [f"See it in the app: {url}", "", f"--\nCoforce Talent weekly digest · sent to the address linked to your profile."]
+    lines += [f"See it in the app: {url}", "", f"--\nEvolveX weekly digest · sent to the address linked to your profile."]
     h.append(f"<p style='{CSS_P}'><a href='{html.escape(url)}'>Open your digest in the app</a></p>")
     inner = "".join(h)
     return "\n".join(lines), (f'<div style="font-family:Segoe UI,Arial,sans-serif;color:#111827;font-size:14px;line-height:1.5;'
-                              f'max-width:760px">{inner}<p style="color:#9ca3af;font-size:12px;margin-top:20px">Coforce Talent '
+                              f'max-width:760px">{inner}<p style="color:#9ca3af;font-size:12px;margin-top:20px">EvolveX '
                               f'weekly digest · sent to the address linked to your profile</p></div>')

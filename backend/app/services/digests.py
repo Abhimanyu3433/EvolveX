@@ -8,8 +8,8 @@
                     and (on bench) their top skill to learn
 
 Everyone with something to report gets a digest in the app (Weekly digest page). It is also emailed to people who have
-linked an email address (Email intake page → linked addresses) — synthetic @coforce.com addresses are never mailed.
-Generated weekly with the nightly job (COFORCE_DIGEST_DAY, default Monday) or on demand.
+linked an email address (Email intake page → linked addresses) — synthetic @evolvex.com addresses are never mailed.
+Generated weekly with the nightly job (EVOLVEX_DIGEST_DAY, default Monday) or on demand.
 """
 from __future__ import annotations
 
@@ -272,7 +272,7 @@ def generate(conn, send_email: bool = True) -> dict:
                 continue
             d = ensure_ai_summary(conn, d)
             text, h = compose.digest(names.get(uid, ""), _fmt(period), d["headline"], json.loads(d["items"]), d.get("summary"))
-            res = intake.send(conn, addr, f"Your Coforce Talent digest — week of {_fmt(period)}: {d['headline']}", text, h,
+            res = intake.send(conn, addr, f"Your EvolveX digest — week of {_fmt(period)}: {d['headline']}", text, h,
                               "digest", user_id=uid)
             ok = res.get("status") not in ("failed", "off")
             emailed += ok

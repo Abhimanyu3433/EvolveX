@@ -13,7 +13,7 @@ if (-not $NoML) {
   Write-Host "Installing the transformer for semantic search (sentence-transformers + PyTorch, a few minutes)..."
   & .\.venv\Scripts\python.exe -m pip install -r backend\requirements-ml.txt
 }
-if (-not (Test-Path data\coforce.db)) {
+if (-not (Test-Path data\evolvex.db)) {
   Write-Host "Generating synthetic data (about 30 s)..."
   & .\.venv\Scripts\python.exe -m data_generator.generate --out data
 }

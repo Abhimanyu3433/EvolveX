@@ -73,7 +73,7 @@ export default function UpskillRecs({ empId, editable = false, onStarted }) {
                           style={{ width: `${Math.min(100, (100 * Math.abs(r.components[k])) / MAX[k])}%` }} /></span>
                         <span className="bar-value">{r.components[k]}</span>
                       </div>))}
-                    {r.career && <p className="small muted">Fit by similar careers comes from a graph model trained on who learned
+                    {r.career && <p className="small muted">Fit by similar careers comes from a model trained on who learned
                       what next: of the {r.career.similar} people whose profile a year ago looked most like yours now, {r.career.similar_gained} picked
                       up {r.skill} within the year.</p>}
                     {r.demands.length > 0 && <>

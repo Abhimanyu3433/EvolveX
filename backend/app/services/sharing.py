@@ -1,7 +1,7 @@
 """Shareable shortlists: a frozen, read-only snapshot of a demand's candidates behind an unguessable link.
 
 The snapshot is taken when the link is made, so what HR reviewed is exactly what the recipient sees (re-running matching
-later doesn't change it). Links expire (COFORCE_SHARE_DAYS, default 14) and can be revoked. The public page shows work
+later doesn't change it). Links expire (EVOLVEX_SHARE_DAYS, default 14) and can be revoked. The public page shows work
 details only — no email addresses, phone numbers or other personal data.
 """
 from __future__ import annotations
