@@ -1,0 +1,322 @@
+role_family,role_family_name,skill_id,tier
+DATA_ENG,Data Engineering,SK0001,core
+DATA_ENG,Data Engineering,SK0004,core
+DATA_ENG,Data Engineering,SK0023,core
+DATA_ENG,Data Engineering,SK0022,core
+DATA_ENG,Data Engineering,SK0040,common
+DATA_ENG,Data Engineering,SK0032,common
+DATA_ENG,Data Engineering,SK0031,common
+DATA_ENG,Data Engineering,SK0039,common
+DATA_ENG,Data Engineering,SK0025,common
+DATA_ENG,Data Engineering,SK0033,common
+DATA_ENG,Data Engineering,SK0041,common
+DATA_ENG,Data Engineering,SK0034,common
+DATA_ENG,Data Engineering,SK0046,common
+DATA_ENG,Data Engineering,SK0047,common
+DATA_ENG,Data Engineering,SK0070,common
+DATA_ENG,Data Engineering,SK0065,common
+DATA_ENG,Data Engineering,SK0066,common
+DATA_ENG,Data Engineering,SK0028,common
+DATA_ENG,Data Engineering,SK0003,common
+DATA_ENG,Data Engineering,SK0062,common
+DATA_ENG,Data Engineering,SK0063,common
+DATA_ENG,Data Engineering,SK0035,optional
+DATA_ENG,Data Engineering,SK0036,optional
+DATA_ENG,Data Engineering,SK0042,optional
+DATA_ENG,Data Engineering,SK0043,optional
+DATA_ENG,Data Engineering,SK0044,optional
+DATA_ENG,Data Engineering,SK0071,optional
+DATA_ENG,Data Engineering,SK0074,optional
+DATA_ENG,Data Engineering,SK0050,optional
+DATA_ENG,Data Engineering,SK0049,optional
+DATA_ENG,Data Engineering,SK0045,optional
+DATA_ENG,Data Engineering,SK0026,optional
+DATA_ENG,Data Engineering,SK0024,optional
+DATA_ENG,Data Engineering,SK0027,optional
+DATA_ENG,Data Engineering,SK0029,optional
+DATA_SCI,Data Science & ML,SK0001,core
+DATA_SCI,Data Science & ML,SK0119,core
+DATA_SCI,Data Science & ML,SK0121,core
+DATA_SCI,Data Science & ML,SK0122,core
+DATA_SCI,Data Science & ML,SK0004,core
+DATA_SCI,Data Science & ML,SK0029,common
+DATA_SCI,Data Science & ML,SK0030,common
+DATA_SCI,Data Science & ML,SK0120,common
+DATA_SCI,Data Science & ML,SK0123,common
+DATA_SCI,Data Science & ML,SK0124,common
+DATA_SCI,Data Science & ML,SK0125,common
+DATA_SCI,Data Science & ML,SK0128,common
+DATA_SCI,Data Science & ML,SK0129,common
+DATA_SCI,Data Science & ML,SK0130,common
+DATA_SCI,Data Science & ML,SK0127,common
+DATA_SCI,Data Science & ML,SK0131,common
+DATA_SCI,Data Science & ML,SK0040,common
+DATA_SCI,Data Science & ML,SK0126,optional
+DATA_SCI,Data Science & ML,SK0134,optional
+DATA_SCI,Data Science & ML,SK0133,optional
+DATA_SCI,Data Science & ML,SK0132,optional
+DATA_SCI,Data Science & ML,SK0136,optional
+DATA_SCI,Data Science & ML,SK0071,optional
+DATA_SCI,Data Science & ML,SK0096,optional
+DATA_SCI,Data Science & ML,SK0072,optional
+DATA_SCI,Data Science & ML,SK0013,optional
+DATA_SCI,Data Science & ML,SK0112,optional
+GENAI,Generative AI Engineering,SK0001,core
+GENAI,Generative AI Engineering,SK0131,core
+GENAI,Generative AI Engineering,SK0132,core
+GENAI,Generative AI Engineering,SK0134,core
+GENAI,Generative AI Engineering,SK0133,core
+GENAI,Generative AI Engineering,SK0135,common
+GENAI,Generative AI Engineering,SK0136,common
+GENAI,Generative AI Engineering,SK0096,common
+GENAI,Generative AI Engineering,SK0125,common
+GENAI,Generative AI Engineering,SK0069,common
+GENAI,Generative AI Engineering,SK0071,common
+GENAI,Generative AI Engineering,SK0062,common
+GENAI,Generative AI Engineering,SK0070,common
+GENAI,Generative AI Engineering,SK0124,optional
+GENAI,Generative AI Engineering,SK0128,optional
+GENAI,Generative AI Engineering,SK0072,optional
+GENAI,Generative AI Engineering,SK0099,optional
+GENAI,Generative AI Engineering,SK0129,optional
+GENAI,Generative AI Engineering,SK0130,optional
+GENAI,Generative AI Engineering,SK0051,optional
+BI,BI & Analytics,SK0004,core
+BI,BI & Analytics,SK0112,core
+BI,BI & Analytics,SK0047,core
+BI,BI & Analytics,SK0114,common
+BI,BI & Analytics,SK0113,common
+BI,BI & Analytics,SK0118,common
+BI,BI & Analytics,SK0046,common
+BI,BI & Analytics,SK0048,common
+BI,BI & Analytics,SK0117,common
+BI,BI & Analytics,SK0039,common
+BI,BI & Analytics,SK0054,common
+BI,BI & Analytics,SK0115,optional
+BI,BI & Analytics,SK0116,optional
+BI,BI & Analytics,SK0001,optional
+BI,BI & Analytics,SK0037,optional
+BI,BI & Analytics,SK0042,optional
+BI,BI & Analytics,SK0045,optional
+BI,BI & Analytics,SK0034,optional
+JAVA_FS,Java Full Stack,SK0002,core
+JAVA_FS,Java Full Stack,SK0086,core
+JAVA_FS,Java Full Stack,SK0089,core
+JAVA_FS,Java Full Stack,SK0004,core
+JAVA_FS,Java Full Stack,SK0088,common
+JAVA_FS,Java Full Stack,SK0087,common
+JAVA_FS,Java Full Stack,SK0099,common
+JAVA_FS,Java Full Stack,SK0100,common
+JAVA_FS,Java Full Stack,SK0008,common
+JAVA_FS,Java Full Stack,SK0009,common
+JAVA_FS,Java Full Stack,SK0070,common
+JAVA_FS,Java Full Stack,SK0071,common
+JAVA_FS,Java Full Stack,SK0025,common
+JAVA_FS,Java Full Stack,SK0051,common
+JAVA_FS,Java Full Stack,SK0053,common
+JAVA_FS,Java Full Stack,SK0083,common
+JAVA_FS,Java Full Stack,SK0143,common
+JAVA_FS,Java Full Stack,SK0072,common
+JAVA_FS,Java Full Stack,SK0063,common
+JAVA_FS,Java Full Stack,SK0062,common
+JAVA_FS,Java Full Stack,SK0076,common
+JAVA_FS,Java Full Stack,SK0055,optional
+JAVA_FS,Java Full Stack,SK0057,optional
+JAVA_FS,Java Full Stack,SK0090,optional
+JAVA_FS,Java Full Stack,SK0011,optional
+JAVA_FS,Java Full Stack,SK0060,optional
+JAVA_FS,Java Full Stack,SK0102,optional
+JAVA_FS,Java Full Stack,SK0094,optional
+DOTNET,.NET Development,SK0007,core
+DOTNET,.NET Development,SK0091,core
+DOTNET,.NET Development,SK0054,core
+DOTNET,.NET Development,SK0093,common
+DOTNET,.NET Development,SK0092,common
+DOTNET,.NET Development,SK0062,common
+DOTNET,.NET Development,SK0089,common
+DOTNET,.NET Development,SK0100,common
+DOTNET,.NET Development,SK0099,common
+DOTNET,.NET Development,SK0008,common
+DOTNET,.NET Development,SK0009,common
+DOTNET,.NET Development,SK0078,common
+DOTNET,.NET Development,SK0068,common
+DOTNET,.NET Development,SK0088,common
+DOTNET,.NET Development,SK0070,common
+DOTNET,.NET Development,SK0006,common
+DOTNET,.NET Development,SK0071,optional
+DOTNET,.NET Development,SK0072,optional
+DOTNET,.NET Development,SK0059,optional
+DOTNET,.NET Development,SK0057,optional
+DOTNET,.NET Development,SK0090,optional
+DOTNET,.NET Development,SK0102,optional
+FRONTEND,Frontend Engineering,SK0008,core
+FRONTEND,Frontend Engineering,SK0102,core
+FRONTEND,Frontend Engineering,SK0009,core
+FRONTEND,Frontend Engineering,SK0099,common
+FRONTEND,Frontend Engineering,SK0100,common
+FRONTEND,Frontend Engineering,SK0103,common
+FRONTEND,Frontend Engineering,SK0104,common
+FRONTEND,Frontend Engineering,SK0101,common
+FRONTEND,Frontend Engineering,SK0094,common
+FRONTEND,Frontend Engineering,SK0070,common
+FRONTEND,Frontend Engineering,SK0105,common
+FRONTEND,Frontend Engineering,SK0089,common
+FRONTEND,Frontend Engineering,SK0090,optional
+FRONTEND,Frontend Engineering,SK0106,optional
+FRONTEND,Frontend Engineering,SK0140,optional
+FRONTEND,Frontend Engineering,SK0141,optional
+FRONTEND,Frontend Engineering,SK0095,optional
+MOBILE,Mobile Engineering,SK0089,core
+MOBILE,Mobile Engineering,SK0070,core
+MOBILE,Mobile Engineering,SK0107,common
+MOBILE,Mobile Engineering,SK0011,common
+MOBILE,Mobile Engineering,SK0108,common
+MOBILE,Mobile Engineering,SK0012,common
+MOBILE,Mobile Engineering,SK0109,common
+MOBILE,Mobile Engineering,SK0110,common
+MOBILE,Mobile Engineering,SK0111,common
+MOBILE,Mobile Engineering,SK0008,common
+MOBILE,Mobile Engineering,SK0009,optional
+MOBILE,Mobile Engineering,SK0150,optional
+MOBILE,Mobile Engineering,SK0090,optional
+MOBILE,Mobile Engineering,SK0106,optional
+DEVOPS,Cloud & DevOps,SK0071,core
+DEVOPS,Cloud & DevOps,SK0072,core
+DEVOPS,Cloud & DevOps,SK0084,core
+DEVOPS,Cloud & DevOps,SK0070,core
+DEVOPS,Cloud & DevOps,SK0074,common
+DEVOPS,Cloud & DevOps,SK0075,common
+DEVOPS,Cloud & DevOps,SK0076,common
+DEVOPS,Cloud & DevOps,SK0077,common
+DEVOPS,Cloud & DevOps,SK0078,common
+DEVOPS,Cloud & DevOps,SK0063,common
+DEVOPS,Cloud & DevOps,SK0062,common
+DEVOPS,Cloud & DevOps,SK0064,common
+DEVOPS,Cloud & DevOps,SK0073,common
+DEVOPS,Cloud & DevOps,SK0081,common
+DEVOPS,Cloud & DevOps,SK0082,common
+DEVOPS,Cloud & DevOps,SK0014,common
+DEVOPS,Cloud & DevOps,SK0001,common
+DEVOPS,Cloud & DevOps,SK0080,common
+DEVOPS,Cloud & DevOps,SK0079,common
+DEVOPS,Cloud & DevOps,SK0015,optional
+DEVOPS,Cloud & DevOps,SK0010,optional
+DEVOPS,Cloud & DevOps,SK0167,optional
+DEVOPS,Cloud & DevOps,SK0176,optional
+DEVOPS,Cloud & DevOps,SK0067,optional
+DEVOPS,Cloud & DevOps,SK0068,optional
+QA,Quality Engineering,SK0137,core
+QA,Quality Engineering,SK0138,core
+QA,Quality Engineering,SK0180,core
+QA,Quality Engineering,SK0139,common
+QA,Quality Engineering,SK0002,common
+QA,Quality Engineering,SK0142,common
+QA,Quality Engineering,SK0144,common
+QA,Quality Engineering,SK0145,common
+QA,Quality Engineering,SK0146,common
+QA,Quality Engineering,SK0147,common
+QA,Quality Engineering,SK0004,common
+QA,Quality Engineering,SK0001,common
+QA,Quality Engineering,SK0140,common
+QA,Quality Engineering,SK0141,common
+QA,Quality Engineering,SK0076,common
+QA,Quality Engineering,SK0177,common
+QA,Quality Engineering,SK0148,optional
+QA,Quality Engineering,SK0149,optional
+QA,Quality Engineering,SK0150,optional
+QA,Quality Engineering,SK0008,optional
+QA,Quality Engineering,SK0078,optional
+QA,Quality Engineering,SK0191,optional
+SALESFORCE,Salesforce,SK0151,core
+SALESFORCE,Salesforce,SK0019,core
+SALESFORCE,Salesforce,SK0153,core
+SALESFORCE,Salesforce,SK0152,common
+SALESFORCE,Salesforce,SK0020,common
+SALESFORCE,Salesforce,SK0008,common
+SALESFORCE,Salesforce,SK0089,common
+SALESFORCE,Salesforce,SK0070,common
+SALESFORCE,Salesforce,SK0154,optional
+SALESFORCE,Salesforce,SK0177,optional
+SAP,SAP,SK0155,core
+SAP,SAP,SK0156,common
+SAP,SAP,SK0157,common
+SAP,SAP,SK0158,common
+SAP,SAP,SK0018,common
+SAP,SAP,SK0159,common
+SAP,SAP,SK0004,optional
+SAP,SAP,SK0187,optional
+INS_PLATFORMS,Insurance Platforms,SK0021,core
+INS_PLATFORMS,Insurance Platforms,SK0160,core
+INS_PLATFORMS,Insurance Platforms,SK0161,common
+INS_PLATFORMS,Insurance Platforms,SK0002,common
+INS_PLATFORMS,Insurance Platforms,SK0004,common
+INS_PLATFORMS,Insurance Platforms,SK0162,common
+INS_PLATFORMS,Insurance Platforms,SK0089,common
+INS_PLATFORMS,Insurance Platforms,SK0070,optional
+INS_PLATFORMS,Insurance Platforms,SK0076,optional
+SERVICENOW,ServiceNow & ITSM,SK0163,core
+SERVICENOW,ServiceNow & ITSM,SK0008,core
+SERVICENOW,ServiceNow & ITSM,SK0174,core
+SERVICENOW,ServiceNow & ITSM,SK0175,common
+SERVICENOW,ServiceNow & ITSM,SK0089,common
+SERVICENOW,ServiceNow & ITSM,SK0164,optional
+SECURITY,Cybersecurity,SK0165,core
+SECURITY,Cybersecurity,SK0166,core
+SECURITY,Cybersecurity,SK0169,core
+SECURITY,Cybersecurity,SK0167,common
+SECURITY,Cybersecurity,SK0168,common
+SECURITY,Cybersecurity,SK0170,common
+SECURITY,Cybersecurity,SK0171,common
+SECURITY,Cybersecurity,SK0062,common
+SECURITY,Cybersecurity,SK0063,common
+SECURITY,Cybersecurity,SK0084,common
+SECURITY,Cybersecurity,SK0001,optional
+SECURITY,Cybersecurity,SK0015,optional
+MAINFRAME,Mainframe,SK0016,core
+MAINFRAME,Mainframe,SK0017,core
+MAINFRAME,Mainframe,SK0061,core
+MAINFRAME,Mainframe,SK0172,common
+MAINFRAME,Mainframe,SK0173,common
+MAINFRAME,Mainframe,SK0002,optional
+MAINFRAME,Mainframe,SK0004,optional
+APP_SUPPORT,Application Support,SK0174,core
+APP_SUPPORT,Application Support,SK0175,core
+APP_SUPPORT,Application Support,SK0004,core
+APP_SUPPORT,Application Support,SK0084,core
+APP_SUPPORT,Application Support,SK0167,common
+APP_SUPPORT,Application Support,SK0176,common
+APP_SUPPORT,Application Support,SK0163,common
+APP_SUPPORT,Application Support,SK0014,common
+APP_SUPPORT,Application Support,SK0085,common
+APP_SUPPORT,Application Support,SK0053,common
+APP_SUPPORT,Application Support,SK0002,common
+APP_SUPPORT,Application Support,SK0001,common
+APP_SUPPORT,Application Support,SK0062,optional
+APP_SUPPORT,Application Support,SK0063,optional
+APP_SUPPORT,Application Support,SK0015,optional
+BA,Business Analysis,SK0187,core
+BA,Business Analysis,SK0188,core
+BA,Business Analysis,SK0189,core
+BA,Business Analysis,SK0180,core
+BA,Business Analysis,SK0190,common
+BA,Business Analysis,SK0191,common
+BA,Business Analysis,SK0004,common
+BA,Business Analysis,SK0181,common
+BA,Business Analysis,SK0177,common
+BA,Business Analysis,SK0118,common
+BA,Business Analysis,SK0112,common
+BA,Business Analysis,SK0114,optional
+BA,Business Analysis,SK0186,optional
+PM,Project & Delivery Management,SK0177,core
+PM,Project & Delivery Management,SK0183,core
+PM,Project & Delivery Management,SK0186,core
+PM,Project & Delivery Management,SK0180,core
+PM,Project & Delivery Management,SK0184,common
+PM,Project & Delivery Management,SK0185,common
+PM,Project & Delivery Management,SK0182,common
+PM,Project & Delivery Management,SK0181,common
+PM,Project & Delivery Management,SK0179,common
+PM,Project & Delivery Management,SK0178,common
+PM,Project & Delivery Management,SK0174,common
+PM,Project & Delivery Management,SK0078,optional
+PM,Project & Delivery Management,SK0112,optional

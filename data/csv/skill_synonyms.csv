@@ -1,0 +1,238 @@
+skill_id,synonym
+SK0001,py
+SK0001,python3
+SK0002,core java
+SK0002,j2ee
+SK0002,java 8
+SK0002,java 17
+SK0004,ansi sql
+SK0004,sql queries
+SK0005,plsql
+SK0005,oracle pl/sql
+SK0006,tsql
+SK0006,transact-sql
+SK0007,c sharp
+SK0007,csharp
+SK0008,js
+SK0008,ecmascript
+SK0008,es6
+SK0009,ts
+SK0010,golang
+SK0013,r programming
+SK0014,bash
+SK0014,shell
+SK0014,unix scripting
+SK0018,sap abap
+SK0019,salesforce apex
+SK0022,spark
+SK0022,spark core
+SK0023,py spark
+SK0023,spark python
+SK0024,spark streaming
+SK0024,structured streaming
+SK0025,kafka
+SK0025,confluent kafka
+SK0026,flink
+SK0027,hdfs
+SK0027,mapreduce
+SK0028,hive
+SK0028,hiveql
+SK0029,python pandas
+SK0030,numpy
+SK0031,airflow
+SK0031,mwaa
+SK0032,adf
+SK0032,data factory
+SK0033,glue
+SK0034,data build tool
+SK0034,dbt core
+SK0034,dbt cloud
+SK0035,informatica
+SK0035,iics
+SK0037,sql server integration services
+SK0038,step functions
+SK0039,snowflake db
+SK0039,snowpark
+SK0040,azure databricks
+SK0040,databricks lakehouse
+SK0041,delta tables
+SK0042,synapse
+SK0042,azure synapse
+SK0043,redshift
+SK0044,bigquery
+SK0044,bq
+SK0045,fabric
+SK0045,ms fabric
+SK0046,dwh
+SK0046,edw
+SK0047,data modelling
+SK0047,erwin
+SK0048,star schema
+SK0048,kimball
+SK0049,unity catalog
+SK0049,data catalog
+SK0050,great expectations
+SK0050,dq
+SK0051,postgres
+SK0051,psql
+SK0053,oracle
+SK0053,oracle db
+SK0054,mssql
+SK0054,ms sql server
+SK0055,mongo
+SK0056,apache cassandra
+SK0058,amazon dynamodb
+SK0059,cosmos db
+SK0059,cosmosdb
+SK0060,elastic
+SK0060,elk
+SK0060,opensearch
+SK0061,ibm db2
+SK0062,azure
+SK0063,amazon web services
+SK0064,gcp
+SK0064,google cloud
+SK0065,adls
+SK0065,adls gen2
+SK0066,s3
+SK0067,lambda
+SK0069,azure openai
+SK0069,aoai
+SK0070,github
+SK0070,gitlab
+SK0070,bitbucket
+SK0071,containers
+SK0072,k8s
+SK0072,aks
+SK0072,eks
+SK0072,gke
+SK0074,iac
+SK0074,hcl
+SK0077,gh actions
+SK0078,ado
+SK0078,vsts
+SK0078,azure pipelines
+SK0079,gitlab ci/cd
+SK0080,argo cd
+SK0080,gitops
+SK0083,gradle
+SK0084,linux
+SK0084,rhel
+SK0084,unix
+SK0086,spring
+SK0086,spring framework
+SK0086,springboot
+SK0087,jpa
+SK0088,microservice architecture
+SK0089,rest
+SK0089,restful api
+SK0089,rest apis
+SK0091,.net core
+SK0091,asp.net
+SK0091,dotnet core
+SK0091,.net 8
+SK0092,.net
+SK0092,dotnet
+SK0093,ef core
+SK0094,node
+SK0094,nodejs
+SK0095,express
+SK0099,reactjs
+SK0099,react.js
+SK0100,angularjs
+SK0100,angular 2+
+SK0101,vue
+SK0101,vuejs
+SK0102,html
+SK0102,css
+SK0102,html5
+SK0102,css3
+SK0102,scss
+SK0104,nextjs
+SK0107,android sdk
+SK0108,ios sdk
+SK0108,swiftui
+SK0110,dart
+SK0112,powerbi
+SK0112,power bi desktop
+SK0116,qlikview
+SK0116,qlik
+SK0117,sql server reporting services
+SK0118,excel
+SK0118,ms excel
+SK0118,vba
+SK0119,ml
+SK0120,dl
+SK0120,neural networks
+SK0121,statistical analysis
+SK0122,sklearn
+SK0123,keras
+SK0123,tf
+SK0124,torch
+SK0125,natural language processing
+SK0126,cv
+SK0126,opencv
+SK0127,forecasting
+SK0129,azure ml
+SK0129,aml
+SK0130,sagemaker
+SK0131,genai
+SK0131,gen ai
+SK0131,llms
+SK0131,llm
+SK0133,retrieval augmented generation
+SK0136,pinecone
+SK0136,faiss
+SK0136,pgvector
+SK0136,chromadb
+SK0137,functional testing
+SK0138,test design
+SK0139,selenium webdriver
+SK0144,bdd
+SK0144,gherkin
+SK0146,restassured
+SK0148,apache jmeter
+SK0151,salesforce
+SK0151,sfdc
+SK0153,lwc
+SK0154,mule
+SK0155,s4hana
+SK0155,sap s4
+SK0156,fico
+SK0160,policycenter
+SK0161,claimcenter
+SK0163,snow
+SK0163,servicenow itsm
+SK0164,pega bpm
+SK0165,iam
+SK0165,okta
+SK0165,azure ad
+SK0165,entra id
+SK0168,azure sentinel
+SK0169,qualys
+SK0169,nessus
+SK0170,pen testing
+SK0170,vapt
+SK0171,owasp top 10
+SK0174,itil v4
+SK0176,appdynamics
+SK0176,apm
+SK0177,agile
+SK0177,scrum
+SK0179,scaled agile
+SK0180,atlassian jira
+SK0183,project management
+SK0185,estimation
+SK0186,client management
+SK0187,ba
+SK0188,requirements elicitation
+SK0190,bpmn
+SK0190,visio
+SK0191,user acceptance testing
+SK0192,recruitment
+SK0192,hiring
+SK0194,workday
+SK0194,successfactors
+SK0195,resource management
+SK0195,rmg
+SK0196,l&d

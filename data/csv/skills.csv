@@ -1,0 +1,252 @@
+skill_id,name,type,category
+SK0001,Python,language,Programming
+SK0002,Java,language,Programming
+SK0003,Scala,language,Programming
+SK0004,SQL,language,Programming
+SK0005,PL/SQL,language,Programming
+SK0006,T-SQL,language,Programming
+SK0007,C#,language,Programming
+SK0008,JavaScript,language,Programming
+SK0009,TypeScript,language,Programming
+SK0010,Go,language,Programming
+SK0011,Kotlin,language,Programming
+SK0012,Swift,language,Programming
+SK0013,R,language,Programming
+SK0014,Shell Scripting,language,Programming
+SK0015,PowerShell,language,Programming
+SK0016,COBOL,language,Mainframe
+SK0017,JCL,language,Mainframe
+SK0018,ABAP,language,SAP
+SK0019,Apex,language,Salesforce
+SK0020,SOQL,language,Salesforce
+SK0021,Gosu,language,Insurance Platforms
+SK0022,Apache Spark,framework,Data Processing
+SK0023,PySpark,framework,Data Processing
+SK0024,Spark Structured Streaming,framework,Data Processing
+SK0025,Apache Kafka,platform,Data Processing
+SK0026,Apache Flink,framework,Data Processing
+SK0027,Hadoop,platform,Data Processing
+SK0028,Apache Hive,tool,Data Processing
+SK0029,pandas,library,Data Processing
+SK0030,NumPy,library,Data Processing
+SK0031,Apache Airflow,tool,Orchestration & ETL
+SK0032,Azure Data Factory,tool,Orchestration & ETL
+SK0033,AWS Glue,tool,Orchestration & ETL
+SK0034,dbt,tool,Orchestration & ETL
+SK0035,Informatica PowerCenter,tool,Orchestration & ETL
+SK0036,Talend,tool,Orchestration & ETL
+SK0037,SSIS,tool,Orchestration & ETL
+SK0038,AWS Step Functions,tool,Orchestration & ETL
+SK0039,Snowflake,platform,Cloud Data Platforms
+SK0040,Databricks,platform,Cloud Data Platforms
+SK0041,Delta Lake,platform,Cloud Data Platforms
+SK0042,Azure Synapse Analytics,platform,Cloud Data Platforms
+SK0043,Amazon Redshift,platform,Cloud Data Platforms
+SK0044,Google BigQuery,platform,Cloud Data Platforms
+SK0045,Microsoft Fabric,platform,Cloud Data Platforms
+SK0046,Data Warehousing,practice,Data Management
+SK0047,Data Modeling,practice,Data Management
+SK0048,Dimensional Modeling,practice,Data Management
+SK0049,Data Governance,practice,Data Management
+SK0050,Data Quality,practice,Data Management
+SK0051,PostgreSQL,database,Databases
+SK0052,MySQL,database,Databases
+SK0053,Oracle Database,database,Databases
+SK0054,SQL Server,database,Databases
+SK0055,MongoDB,database,Databases
+SK0056,Cassandra,database,Databases
+SK0057,Redis,database,Databases
+SK0058,DynamoDB,database,Databases
+SK0059,Azure Cosmos DB,database,Databases
+SK0060,Elasticsearch,database,Databases
+SK0061,DB2,database,Mainframe
+SK0062,Microsoft Azure,cloud,Cloud
+SK0063,AWS,cloud,Cloud
+SK0064,Google Cloud Platform,cloud,Cloud
+SK0065,Azure Data Lake Storage,cloud,Cloud
+SK0066,Amazon S3,cloud,Cloud
+SK0067,AWS Lambda,cloud,Cloud
+SK0068,Azure Functions,cloud,Cloud
+SK0069,Azure OpenAI Service,cloud,AI & ML
+SK0070,Git,tool,DevOps
+SK0071,Docker,tool,DevOps
+SK0072,Kubernetes,platform,DevOps
+SK0073,Helm,tool,DevOps
+SK0074,Terraform,tool,DevOps
+SK0075,Ansible,tool,DevOps
+SK0076,Jenkins,tool,DevOps
+SK0077,GitHub Actions,tool,DevOps
+SK0078,Azure DevOps,tool,DevOps
+SK0079,GitLab CI,tool,DevOps
+SK0080,ArgoCD,tool,DevOps
+SK0081,Prometheus,tool,DevOps
+SK0082,Grafana,tool,DevOps
+SK0083,Maven,tool,DevOps
+SK0084,Linux Administration,practice,Infrastructure
+SK0085,Windows Server,platform,Infrastructure
+SK0086,Spring Boot,framework,Backend
+SK0087,Hibernate,framework,Backend
+SK0088,Microservices,practice,Backend
+SK0089,REST API Design,practice,Backend
+SK0090,GraphQL,framework,Backend
+SK0091,ASP.NET Core,framework,Backend
+SK0092,.NET Framework,framework,Backend
+SK0093,Entity Framework,framework,Backend
+SK0094,Node.js,framework,Backend
+SK0095,Express.js,framework,Backend
+SK0096,FastAPI,framework,Backend
+SK0097,Django,framework,Backend
+SK0098,Flask,framework,Backend
+SK0099,React,framework,Frontend
+SK0100,Angular,framework,Frontend
+SK0101,Vue.js,framework,Frontend
+SK0102,HTML/CSS,language,Frontend
+SK0103,Redux,library,Frontend
+SK0104,Next.js,framework,Frontend
+SK0105,Jest,tool,Frontend
+SK0106,Figma,tool,Frontend
+SK0107,Android,platform,Mobile
+SK0108,iOS,platform,Mobile
+SK0109,React Native,framework,Mobile
+SK0110,Flutter,framework,Mobile
+SK0111,Firebase,platform,Mobile
+SK0112,Power BI,tool,BI & Analytics
+SK0113,DAX,language,BI & Analytics
+SK0114,Tableau,tool,BI & Analytics
+SK0115,Looker,tool,BI & Analytics
+SK0116,Qlik Sense,tool,BI & Analytics
+SK0117,SSRS,tool,BI & Analytics
+SK0118,Excel (Advanced),tool,BI & Analytics
+SK0119,Machine Learning,practice,AI & ML
+SK0120,Deep Learning,practice,AI & ML
+SK0121,Statistics,practice,AI & ML
+SK0122,scikit-learn,library,AI & ML
+SK0123,TensorFlow,framework,AI & ML
+SK0124,PyTorch,framework,AI & ML
+SK0125,NLP,practice,AI & ML
+SK0126,Computer Vision,practice,AI & ML
+SK0127,Time Series Forecasting,practice,AI & ML
+SK0128,MLflow,tool,AI & ML
+SK0129,Azure Machine Learning,platform,AI & ML
+SK0130,Amazon SageMaker,platform,AI & ML
+SK0131,Generative AI,practice,AI & ML
+SK0132,Prompt Engineering,practice,AI & ML
+SK0133,RAG,practice,AI & ML
+SK0134,LangChain,framework,AI & ML
+SK0135,LangGraph,framework,AI & ML
+SK0136,Vector Databases,database,AI & ML
+SK0137,Manual Testing,practice,Quality Engineering
+SK0138,Test Case Design,practice,Quality Engineering
+SK0139,Selenium,tool,Quality Engineering
+SK0140,Cypress,tool,Quality Engineering
+SK0141,Playwright,tool,Quality Engineering
+SK0142,TestNG,tool,Quality Engineering
+SK0143,JUnit,tool,Quality Engineering
+SK0144,Cucumber,tool,Quality Engineering
+SK0145,Postman,tool,Quality Engineering
+SK0146,REST Assured,tool,Quality Engineering
+SK0147,API Testing,practice,Quality Engineering
+SK0148,JMeter,tool,Quality Engineering
+SK0149,LoadRunner,tool,Quality Engineering
+SK0150,Appium,tool,Quality Engineering
+SK0151,Salesforce Sales Cloud,platform,Salesforce
+SK0152,Salesforce Service Cloud,platform,Salesforce
+SK0153,Lightning Web Components,framework,Salesforce
+SK0154,MuleSoft,platform,Integration
+SK0155,SAP S/4HANA,platform,SAP
+SK0156,SAP FICO,platform,SAP
+SK0157,SAP MM,platform,SAP
+SK0158,SAP SD,platform,SAP
+SK0159,SAP BTP,platform,SAP
+SK0160,Guidewire PolicyCenter,platform,Insurance Platforms
+SK0161,Guidewire ClaimCenter,platform,Insurance Platforms
+SK0162,Duck Creek,platform,Insurance Platforms
+SK0163,ServiceNow,platform,ITSM
+SK0164,Pega,platform,Integration
+SK0165,Identity & Access Management,practice,Cybersecurity
+SK0166,SIEM,practice,Cybersecurity
+SK0167,Splunk,tool,Cybersecurity
+SK0168,Microsoft Sentinel,tool,Cybersecurity
+SK0169,Vulnerability Management,practice,Cybersecurity
+SK0170,Penetration Testing,practice,Cybersecurity
+SK0171,OWASP,practice,Cybersecurity
+SK0172,CICS,platform,Mainframe
+SK0173,VSAM,platform,Mainframe
+SK0174,ITIL,methodology,ITSM
+SK0175,Incident Management,practice,ITSM
+SK0176,Dynatrace,tool,ITSM
+SK0177,Agile/Scrum,methodology,Delivery Management
+SK0178,Kanban,methodology,Delivery Management
+SK0179,SAFe,methodology,Delivery Management
+SK0180,JIRA,tool,Delivery Management
+SK0181,Confluence,tool,Delivery Management
+SK0182,MS Project,tool,Delivery Management
+SK0183,Project Planning,business,Delivery Management
+SK0184,Risk Management,business,Delivery Management
+SK0185,Budgeting & Estimation,business,Delivery Management
+SK0186,Stakeholder Management,business,Delivery Management
+SK0187,Business Analysis,business,Business Analysis
+SK0188,Requirements Gathering,business,Business Analysis
+SK0189,User Stories,business,Business Analysis
+SK0190,Process Mapping,business,Business Analysis
+SK0191,UAT,business,Business Analysis
+SK0192,Talent Acquisition,business,HR
+SK0193,Employee Relations,business,HR
+SK0194,HRIS,tool,HR
+SK0195,Workforce Planning,business,HR
+SK0196,Learning & Development,business,HR
+SK0197,HL7,domain,Domain: HLS
+SK0198,FHIR,domain,Domain: HLS
+SK0199,HIPAA Compliance,domain,Domain: HLS
+SK0200,Claims Adjudication,domain,Domain: HLS
+SK0201,EHR/EMR Systems,domain,Domain: HLS
+SK0202,ICD-10 Coding,domain,Domain: HLS
+SK0203,Clinical Trials Data (CDISC),domain,Domain: HLS
+SK0204,Passenger Service Systems,domain,Domain: TTA
+SK0205,Amadeus Altea,domain,Domain: TTA
+SK0206,Sabre,domain,Domain: TTA
+SK0207,IATA NDC,domain,Domain: TTA
+SK0208,Crew Scheduling,domain,Domain: TTA
+SK0209,MRO Systems,domain,Domain: TTA
+SK0210,Airline Revenue Management,domain,Domain: TTA
+SK0211,Precision Agriculture,domain,Domain: AGR
+SK0212,Farm Management Systems,domain,Domain: AGR
+SK0213,Agri Supply Chain,domain,Domain: AGR
+SK0214,Crop Yield Analytics,domain,Domain: AGR
+SK0215,GIS & Remote Sensing,domain,Domain: AGR
+SK0216,IoT Sensor Data,domain,Domain: AGR
+SK0217,Core Banking,domain,Domain: BFS
+SK0218,Payments (ISO 20022),domain,Domain: BFS
+SK0219,AML/KYC,domain,Domain: BFS
+SK0220,Capital Markets,domain,Domain: BFS
+SK0221,Lending & Mortgages,domain,Domain: BFS
+SK0222,Wealth Management,domain,Domain: BFS
+SK0223,Regulatory Reporting,domain,Domain: BFS
+SK0224,P&C Insurance,domain,Domain: INS
+SK0225,Life & Annuities,domain,Domain: INS
+SK0226,Underwriting,domain,Domain: INS
+SK0227,Policy Administration,domain,Domain: INS
+SK0228,Insurance Claims Management,domain,Domain: INS
+SK0229,Reinsurance,domain,Domain: INS
+SK0230,E-commerce Platforms,domain,Domain: RCG
+SK0231,Point of Sale (POS),domain,Domain: RCG
+SK0232,Merchandising,domain,Domain: RCG
+SK0233,Order Management Systems,domain,Domain: RCG
+SK0234,Inventory Management,domain,Domain: RCG
+SK0235,Customer Loyalty Programs,domain,Domain: RCG
+SK0236,MES,domain,Domain: MFG
+SK0237,PLM,domain,Domain: MFG
+SK0238,Industrial IoT,domain,Domain: MFG
+SK0239,Supply Chain Planning,domain,Domain: MFG
+SK0240,Quality Management Systems,domain,Domain: MFG
+SK0241,Connected Vehicle,domain,Domain: MFG
+SK0242,Smart Grid,domain,Domain: ENU
+SK0243,Meter Data Management,domain,Domain: ENU
+SK0244,SCADA,domain,Domain: ENU
+SK0245,Energy Trading,domain,Domain: ENU
+SK0246,Asset Performance Management,domain,Domain: ENU
+SK0247,OSS/BSS,domain,Domain: TMT
+SK0248,5G Networks,domain,Domain: TMT
+SK0249,Network Inventory,domain,Domain: TMT
+SK0250,Telecom Billing & Charging,domain,Domain: TMT
+SK0251,OTT Platforms,domain,Domain: TMT
