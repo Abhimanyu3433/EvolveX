@@ -46,6 +46,7 @@ function navItems(user) {
     { to: "/me/upskilling", label: "Self upskilling", icon: "upskilling" },
   ];
   return [
+    { to: "/me", label: "My profile", icon: "profile", match: (p) => p === "/me" },
     { to: "/dashboard", label: "Residency dashboard", icon: "residency" },
     { key: "pool", label: "Employee pool", icon: "talent", also: (p) => p.startsWith("/employees/"), children: [
       { to: "/talent", label: "All", icon: "talent", match: (p) => p === "/talent" },
