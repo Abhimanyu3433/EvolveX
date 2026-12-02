@@ -1,0 +1,29 @@
+Certifications to add as Harpreet Rao (window 2)
+================================================
+On My profile -> Certifications -> "+ Add certification", fill in exactly as below,
+attach the PDF from this folder as Proof, and submit. All four automatic checks
+(employee name, credential ID, title, issuer) will show green.
+
+--- Certificate 1 ---
+Name:            Oracle Certified Professional: Java SE Developer
+Issuer:          Oracle
+Skills it proves: Java
+Issued on:       20-08-2024
+Valid till:      20-08-2027
+Credential ID:   OCP-JSE-2408-4419
+Proof:           sample_certificate_oracle_java_harpreet_rao.pdf
+
+--- Certificate 2 ---
+Name:            Certified Kubernetes Administrator (CKA)
+Issuer:          CNCF
+Skills it proves: Kubernetes
+Issued on:       12-03-2025
+Valid till:      12-03-2027
+Credential ID:   LF-CKA-2503-7781
+Proof:           sample_certificate_cka_harpreet_rao.pdf
+
+--- Then, to show HR verification ---
+Sign in as HR (gaurav.tiwari@evolvex.com, password EvolveX@123)
+-> Certification reviews -> open the proof, see the green checks, click Verify.
+
+Note: both PDFs are clearly marked SAMPLE and are only for testing EvolveX.

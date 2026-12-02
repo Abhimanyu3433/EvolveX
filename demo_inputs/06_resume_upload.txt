@@ -1,0 +1,11 @@
+Signed in as Harpreet Rao (window 2), on My profile:
+
+Click "Upload resume (PDF / Word)" and choose this file from THIS folder:
+
+sample_resume_harpreet_rao.pdf
+
+(The same file is also in the project's samples folder:
+E:\Projects\coforce\samples\sample_resume_harpreet_rao.pdf)
+
+What you'll see: about 11 new skills suggested (PostgreSQL, Next.js, Jenkins ...),
+each with the line of the resume it came from, plus the 2 certifications it found.

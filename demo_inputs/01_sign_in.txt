@@ -1,0 +1,6 @@
+Window 1 (manager):   nandini.iyengar@evolvex.com
+Window 2 (employee):  harpreet.rao@evolvex.com   (open in a private / incognito window)
+
+Password for both:    EvolveX@123
+
+Tip: you can also click the account under "Demo accounts" on the sign-in page.

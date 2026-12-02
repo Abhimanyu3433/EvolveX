@@ -1,0 +1,7 @@
+Nothing to type here.
+
+1. Open the demand you just created (Demands -> the newest DM number).
+2. Click "Plan training for gaps".
+3. Drag the "Over-provisioning factor" slider to x3.00 so trainees appear.
+4. Point at the trainees, the course bars and the deadline line.
+5. Click "Submit for HR approval".

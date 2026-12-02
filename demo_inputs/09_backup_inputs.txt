@@ -1,0 +1,24 @@
+SPARE INPUTS
+============
+
+Talent search, if the first search looks different:
+someone who builds streaming data pipelines on Azure for banks
+
+Talent search, another option:
+finance and controlling consultant
+
+Shorter demand, if the long message gets an unexpected question:
+I need 3 data engineers with PySpark and Databricks for Halion Financial in Pune, needed by 15 January 2027
+
+Email, if you want a reply that ASKS for missing details (shows the follow-up email):
+Subject: Need a Java developer
+Message: Hi, we need a Java developer with Spring Boot.
+
+Reply on that same thread with the missing details (Email intake -> Thread: pick that thread):
+Client: Halion Financial
+Location: Pune
+Needed by: 20 January 2027
+Positions: 2
+
+Upload a JD instead of typing (Demand assistant -> "Upload JD (PDF)"):
+samples\sample_jd_data_engineer.pdf

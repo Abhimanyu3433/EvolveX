@@ -1,0 +1,9 @@
+The assistant will usually ask two follow-up questions. Click the matching button, or paste the answer.
+
+Which project?            Payments Data Platform Modernization
+Over-provisioning?        1.5
+
+Then click:               Create demand
+Then click:               View matches
+
+If it asks anything else, answer:   none
