@@ -16,6 +16,10 @@ def conn(tmp_path_factory):
     shutil.copy(config.DB_PATH, d / "evolvex.db")
     c = connect(str(d / "evolvex.db"))
     ensure_schema(c)
+    # Check against the generated history only: demands raised in the app (chatbot, form, email…) on a demo
+    # database would otherwise change what counts as "usual" for a role.
+    c.execute("DELETE FROM demand_skills WHERE demand_id IN (SELECT demand_id FROM demands WHERE source IS NOT NULL)")
+    c.commit()
     yield c
     c.close()
 

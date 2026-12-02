@@ -100,7 +100,10 @@ def test_transformer_path_with_fake_encoder(conn, monkeypatch, tmp_path):
     assert semantic._cache_file(conn, "fake/test-model").exists()
     semantic.reset()
     assert semantic.build(conn)["recomputed"] == 0                         # cache: nothing changed
-    eid = one(conn, "SELECT emp_id FROM employees WHERE function='Delivery' ORDER BY emp_id LIMIT 1")["emp_id"]
+    eid = one(conn, """SELECT emp_id FROM employees e WHERE function='Delivery' AND NOT EXISTS (
+                         SELECT 1 FROM employee_skills es JOIN skills s USING(skill_id) WHERE es.emp_id=e.emp_id AND s.name='dbt')
+                       AND (SELECT count(*) FROM employee_skills es WHERE es.emp_id=e.emp_id) < 15
+                       ORDER BY emp_id LIMIT 1""")["emp_id"]           # no dbt yet and under the 15-skill profile cap, so the text changes
     employees.add_or_update_skill(conn, eid, "dbt", 3)
     assert semantic.build(conn)["recomputed"] == 1                         # only the changed profile is re-embedded
     r = semantic.search(conn, "someone who builds large data processing jobs", limit=5)

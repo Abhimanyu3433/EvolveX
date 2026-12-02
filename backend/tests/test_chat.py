@@ -241,18 +241,15 @@ def test_gemini_outage_pauses_then_uses_rules(conn, lead, monkeypatch):
     assert "paused" in v["messages"][-1]["source"]
 
 
-def test_count_words_must_be_whole_words():
+def test_count_words_must_be_whole_words(conn):
     """'automation engineers' is not 'a … engineers' (= 1): the count comes from the '3' in the body."""
-    from app import config
-    from app.db import connect
     from app.services.auth import get_user
     from app.services.chat import rules
     from app.services.chat.context import ChatContext
-    c = connect(config.DB_PATH)
+    c = conn                                   # the module's upgraded copy, not the live database
     lead = get_user(c, c.execute("SELECT user_id FROM users WHERE app_role='lead' ORDER BY user_id LIMIT 1").fetchone()[0])
     ctx = ChatContext(c, lead)
     p = rules.extract("Need QA automation engineers\n\nWe need 3 test automation engineers with Selenium and Java", None, ctx, {})
     assert p["positions"] == 3 and p["role_title"] == "Test Automation Engineer"
     p = rules.extract("need an engineer who knows Kafka", None, ctx, {})
     assert p["positions"] == 1
-    c.close()
